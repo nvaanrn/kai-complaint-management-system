@@ -1297,6 +1297,7 @@ export async function editComplaintDetails(
     daopOrStation?: string;
     source?: string;
     category?: string;
+    categoryId?: string;
     date?: string;
     description?: string;
     picId?: string | null;
@@ -1323,6 +1324,12 @@ export async function editComplaintDetails(
           complaintNumber: true,
           source: true,
           daopOrStation: true,
+          categoryId: true,
+          slaStartAt: true,
+          slaDeadlineInitial: true,
+          slaHours: true,
+          // cek apakah pernah ditolak (ada SlaExtension)
+          _count: { select: { slaExtensions: true } },
         },
       });
 
@@ -1375,9 +1382,70 @@ export async function editComplaintDetails(
           updateData.sourceId = src.id;
         }
       }
-      if (data.category !== undefined) {
+
+      // ----------------------------------------------------------------
+      // Ganti kategori: hitung ulang slaDeadline dari slaStartAt.
+      // Hanya diizinkan jika keluhan BELUM PERNAH ditolak Verifikator
+      // (tidak ada SlaExtension), agar audit trail penolakan tidak ambigu.
+      // ----------------------------------------------------------------
+      let categoryAuditOld: string | null = null;
+      let categoryAuditNew: string | null = null;
+
+      if (data.categoryId !== undefined && data.categoryId !== complaint.categoryId) {
+        const pernah_ditolak = complaint._count.slaExtensions > 0;
+        if (pernah_ditolak) {
+          throw new Error(
+            "Kategori tidak dapat diubah karena keluhan ini sudah pernah ditolak Verifikator. " +
+              "Mengubah kategori pada keluhan yang pernah ditolak akan membingungkan audit trail SLA."
+          );
+        }
+
+        const newCategoryId = data.categoryId.trim();
+        if (!newCategoryId) {
+          throw new Error("ID kategori baru tidak valid.");
+        }
+
+        const newCategory = await tx.complaintCategoryMaster.findUnique({
+          where: { id: newCategoryId },
+          select: { id: true, name: true, slaHours: true, isActive: true },
+        });
+
+        if (!newCategory || !newCategory.isActive) {
+          throw new Error("Kategori keluhan tidak tersedia atau sudah dinonaktifkan. Pilih kategori lain.");
+        }
+
+        // Simpan nilai lama untuk audit log
+        const oldCategory = complaint.categoryId
+          ? await tx.complaintCategoryMaster.findUnique({
+              where: { id: complaint.categoryId },
+              select: { name: true },
+            })
+          : null;
+
+        categoryAuditOld = oldCategory?.name ?? null;
+        categoryAuditNew = newCategory.name;
+
+        // Hitung ulang slaDeadline dari slaStartAt menggunakan kategori baru.
+        // slaDeadlineInitial TIDAK diubah (tetap tenggat awal saat keluhan dicatat).
+        if (complaint.slaStartAt) {
+          const holidayKeys = await loadHolidayKeys(tx);
+          const { slaDeadline: newDeadline } = computeSlaSnapshot(
+            new Date(complaint.slaStartAt),
+            newCategory.slaHours,
+            holidayKeys
+          );
+          updateData.slaDeadline = newDeadline;
+          updateData.slaHours = newCategory.slaHours;
+        }
+
+        updateData.categoryId = newCategory.id;
+        // Sinkronkan kolom enum lama untuk kompatibilitas ekspor/PDF
+        updateData.category = legacyCategoryFromName(newCategory.name) as ComplaintCategory | null;
+      } else if (data.category !== undefined && data.categoryId === undefined) {
+        // Fallback: jika hanya category enum lama yang dikirim (tanpa categoryId), tetap diterima
         updateData.category = (data.category as ComplaintCategory) || null;
       }
+
       if (data.date) updateData.date = new Date(data.date);
       if (data.description) {
         const cleanDesc = data.description.trim();
@@ -1411,7 +1479,7 @@ export async function editComplaintDetails(
         data: updateData,
       });
 
-      // Catat Audit Log
+      // Catat Audit Log utama
       await tx.auditLog.create({
         data: {
           complaintId,
@@ -1424,6 +1492,27 @@ export async function editComplaintDetails(
           },
         },
       });
+
+      // Catat ke ComplaintAuditLog jika kategori berubah (termasuk SLA baru)
+      if (categoryAuditNew !== null) {
+        await tx.complaintAuditLog.create({
+          data: {
+            complaintId,
+            action: "CHANGE_CATEGORY",
+            oldValue: {
+              categoryName: categoryAuditOld,
+              slaHours: complaint.slaHours ?? null,
+              slaDeadline: complaint.slaDeadlineInitial ?? null,
+            },
+            newValue: {
+              categoryName: categoryAuditNew,
+              slaHours: updateData.slaHours ?? null,
+              slaDeadline: updateData.slaDeadline?.toISOString() ?? null,
+            },
+            actorId: user.id,
+          },
+        });
+      }
 
       return updated;
     });

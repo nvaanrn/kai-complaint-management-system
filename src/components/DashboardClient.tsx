@@ -192,6 +192,7 @@ export default function DashboardClient({
     customerContact?: string;
     daopOrStation?: string;
     source: string;
+    categoryId?: string;
     date: string;
     description: string;
     picId?: string | null;

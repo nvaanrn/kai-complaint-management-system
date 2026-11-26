@@ -16,6 +16,7 @@ interface ComplaintActionModalProps {
     customerContact?: string;
     daopOrStation?: string;
     source: string;
+    categoryId?: string;
     date: string;
     description: string;
     picId?: string | null;
@@ -78,6 +79,9 @@ export default function ComplaintActionModal({
   // Opsi: master aktif + nilai yang sedang dipakai keluhan ini (walau sudah nonaktif)
   const areaOptions = buildSelectOptions(masterData.areas, complaint.daopOrStation);
   const sourceOptions = buildSelectOptions(masterData.sources, complaint.source);
+  // Kategori: hanya tampilkan yang aktif (+ kategori yang sedang dipakai walau nonaktif)
+  const activeCategories = masterData.categories.filter((c) => c.isActive || c.id === complaint.categoryId);
+  const [adminCategoryId, setAdminCategoryId] = useState<string>(complaint.categoryId || "");
   const [adminDate, setAdminDate] = useState(
     complaint.date ? new Date(complaint.date).toISOString().split("T")[0] : ""
   );
@@ -155,6 +159,7 @@ export default function ComplaintActionModal({
       customerContact: adminCustomerContact.trim() || undefined,
       daopOrStation: adminDaopOrStation,
       source: adminSource,
+      categoryId: adminCategoryId || undefined,
       date: adminDate,
       description: adminDescription.trim(),
       picId: adminPicId ? adminPicId : null,
@@ -400,6 +405,30 @@ export default function ComplaintActionModal({
                     ))}
                   </select>
                 </div>
+              </div>
+
+              {/* Dropdown Kategori */}
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Kategori Keluhan <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  value={adminCategoryId}
+                  onChange={(e) => setAdminCategoryId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  <option value="">-- Pilih kategori keluhan --</option>
+                  {activeCategories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+                {adminCategoryId && adminCategoryId !== complaint.categoryId && (
+                  <p className="text-[11px] text-amber-700 mt-1">
+                    ⚠️ Mengubah kategori akan menghitung ulang tenggat SLA dari awal (dari waktu keluhan dicatat).
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
