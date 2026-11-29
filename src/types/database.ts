@@ -95,6 +95,13 @@ export interface ReopenRequestData {
   reviewer?: UserSummary | null;
 }
 
+export interface SlaExtensionData {
+  id: string;
+  extraWorkingDays: number;
+  rejectedAt: Date | string;
+  newDeadline: Date | string;
+}
+
 export interface ComplaintData {
   id: string;
   complaintNumber: string;
@@ -107,10 +114,13 @@ export interface ComplaintData {
   areaId?: string | null;          // FK ke OperationalArea (nullable di migration pertama)
   sourceId?: string | null;        // FK ke ComplaintSource (nullable di migration pertama)
   categoryId?: string;             // FK ke ComplaintCategoryMaster (non‑null setelah backfill)
-  slaHours?: number;               // Snapshot target SLA dalam jam (hari kerja x 24)
-  slaStartAt?: Date | string;      // Saat SLA mulai dihitung
-  slaDeadlineInitial?: Date | string; // Deadline awal (calendar)
-  slaDeadline?: Date | string;     // Deadline efektif (setelah extend)
+  complaintCategory?: { id: string; name: string; slaHours?: number } | null;
+  slaHours?: number | null;               // Snapshot target SLA dalam jam (hari kerja x 24)
+  slaStartAt?: Date | string | null;      // Saat SLA mulai dihitung
+  slaDeadlineInitial?: Date | string | null; // Deadline awal
+  slaDeadline?: Date | string | null;     // Deadline efektif (setelah extend)
+  slaExtensions?: SlaExtensionData[];
+  rejectionCount?: number;
   category?: ComplaintCategory | null;
   description: string;
   status: ComplaintStatus;
@@ -151,6 +161,12 @@ export interface ComplaintSnapshotItem {
   verifierName?: string | null;
   verificationFeedback?: string | null;
   cycle?: number;
+  slaHours?: number | null;
+  slaStartAt?: Date | string | null;
+  slaDeadlineInitial?: Date | string | null;
+  slaDeadline?: Date | string | null;
+  completedAt?: Date | string | null;
+  rejectionCount?: number;
 }
 
 export interface DocumentData {

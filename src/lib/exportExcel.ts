@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { ComplaintData } from "@/components/DashboardClient";
 import { KAI_LOGO_BASE64 } from "@/lib/kaiLogoBase64";
 import { DOCUMENT_HEADER } from "@/config/documentTemplate";
+import { evaluateComplaintSla, formatSlaSummaryLines } from "@/lib/slaStatus";
 
 export interface ExcelExportOptions {
   documentDate?: string;
@@ -9,6 +10,7 @@ export interface ExcelExportOptions {
   managementRep?: string;
   pageInfo?: string;
   filenamePrefix?: string;
+  holidays?: readonly string[];
 }
 
 // Helper untuk menerapkan border ke cell
@@ -99,7 +101,7 @@ export async function exportComplaintsToExcel(
     { key: "verifTgl", width: 13 }, // G: Verification -> Tgl (6.0%)
     { key: "verifPic", width: 14 }, // H: Verification -> PIC (6.0%)
     { key: "verifHasil", width: 22 }, // I: Verification -> Hasil (Dilebarkan agar muat rapi)
-    { key: "keterangan", width: 18 }, // J: Keterangan (9.5%)
+    { key: "keterangan", width: 30 }, // J: Keterangan + ringkasan SLA & penolakan
   ];
 
   // 2. KOP DOKUMEN RESMI PT KAI (PERSERO) — Baris 1 sampai 4
@@ -366,11 +368,14 @@ export async function exportComplaintsToExcel(
         }
       }
 
-      // 5.7 Format Keterangan (Nomor Keluhan tebal + Catatan)
+      // 5.7 Format Keterangan (Nomor Keluhan + Catatan + Target/Tenggat/Status SLA & Penolakan)
+      const sla = evaluateComplaintSla(item, { holidays: opts.holidays });
+      const slaLines = formatSlaSummaryLines(sla);
       let notesText = item.complaintNumber;
       if (item.notes) {
         notesText += `\n${item.notes}`;
       }
+      notesText += `\n${slaLines.join("\n")}`;
 
       // Col A: No
       const cA = ws.getCell(`A${currentRow}`);
@@ -453,12 +458,15 @@ export async function exportComplaintsToExcel(
       applyCellBorder(cJ);
 
       // Estimasi tinggi baris dinamis agar konten panjang tidak terpotong
+      const notesLineCount = notesText
+        .split("\n")
+        .reduce((acc, line) => acc + Math.max(1, Math.ceil(line.length / 26)), 0);
       const lineCounts = [
         customerText.split("\n").length,
         Math.ceil(item.description.length / 32),
         actionsText.split("\n").length,
         picText.split("\n").length,
-        notesText.split("\n").length,
+        notesLineCount,
       ];
       const maxLines = Math.max(1, ...lineCounts);
       row.height = Math.max(22, maxLines * 13.5);

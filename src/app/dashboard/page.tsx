@@ -29,6 +29,13 @@ export default async function DashboardPage() {
         pic: {
           select: { id: true, name: true, nipp: true, role: true },
         },
+        complaintCategory: {
+          select: { id: true, name: true, slaHours: true },
+        },
+        slaExtensions: {
+          orderBy: { rejectedAt: "desc" },
+          select: { id: true, extraWorkingDays: true, rejectedAt: true, newDeadline: true },
+        },
         verifications: {
           orderBy: { verifiedAt: "desc" },
           include: {
@@ -62,6 +69,10 @@ export default async function DashboardPage() {
 
     rawPicList = usersData as unknown as UserSummary[];
 
+    // Daftar hari libur dipakai semua role untuk menghitung lama keterlambatan SLA pada tampilan
+    const holidayRows = await prisma.holiday.findMany({ orderBy: { date: "asc" } });
+    holidays = holidayRows.map(toHolidayItem);
+
     // 3. Data master (wilayah, kategori, sumber) hanya dimuat untuk Admin
     if (user.role === Role.ADMIN) {
       const countComplaints = { _count: { select: { complaints: true } } };
@@ -75,8 +86,6 @@ export default async function DashboardPage() {
         sources: sources.map(toMasterItem),
         categories: categories.map(toMasterItem),
       };
-      const holidayRows = await prisma.holiday.findMany({ orderBy: { date: "asc" } });
-      holidays = holidayRows.map(toHolidayItem);
     }
   } catch (err: any) {
     console.error("Terjadi kendala koneksi database:", err);

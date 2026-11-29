@@ -98,6 +98,8 @@ export default function DashboardClient({
     setToast({ message, type });
   };
 
+  const holidayKeys = React.useMemo(() => holidays.map((h) => h.date), [holidays]);
+
   // Helper check if complaint is assigned to current user
   const isAssignedToCurrentUser = (item: ComplaintData) => {
     if (!item.pic) return false;
@@ -556,12 +558,14 @@ export default function DashboardClient({
                     exportComplaintsToExcel(displayedComplaints, {
                       creatorName: currentUser.name || "Administrator SPKP",
                       filenamePrefix: "FR_SM_TI_033_001_Keluhan_Pelanggan_KAI",
+                      holidays: holidayKeys,
                     });
                     showToast("Rekapitulasi keluhan berhasil diekspor ke Excel (.xlsx)!");
                   }
                 : undefined
             }
             isAssignedToCurrentUser={isAssignedToCurrentUser}
+            holidayKeys={holidayKeys}
           />
           </>
           )}
@@ -602,6 +606,7 @@ export default function DashboardClient({
       {selectedViewComplaint && (
         <ComplaintDetailModal
           complaint={selectedViewComplaint}
+          holidayKeys={holidayKeys}
           onClose={() => setSelectedViewComplaint(null)}
           onOpenEditMode={(comp) => setSelectedComplaint(comp)}
           isReadOnly={activeMenu === "verifications" && currentUser.role === Role.ADMIN}
@@ -623,6 +628,7 @@ export default function DashboardClient({
         <KaiDocumentModal
           complaints={complaints}
           currentUser={currentUser}
+          holidayKeys={holidayKeys}
           onClose={() => setIsDocModalOpen(false)}
           onDocumentPublished={() => router.refresh()}
         />

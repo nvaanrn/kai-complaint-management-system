@@ -1050,9 +1050,9 @@ export async function createDocumentBatch(data: {
         where: { id: { in: data.complaintIds } },
         include: {
           pic: { select: { name: true, nipp: true } },
+          slaExtensions: { select: { id: true } },
           verifications: {
             orderBy: { verifiedAt: "desc" },
-            take: 1,
             include: { verifier: { select: { name: true } } },
           },
         },
@@ -1071,27 +1071,38 @@ export async function createDocumentBatch(data: {
       }
 
       // 4. Buat Snapshot Data Beku Lengkap (Immutable Snapshot)
-      const frozenSnapshot = complaints.map((c) => ({
-        complaintId: c.id,
-        complaintNumber: c.complaintNumber,
-        date: c.date,
-        customerName: c.customerName,
-        customerContact: c.customerContact,
-        daopOrStation: c.daopOrStation,
-        source: c.source,
-        category: c.category,
-        description: c.description,
-        picName: c.pic?.name || "Tidak ditentukan",
-        correctiveAction: c.correctiveAction,
-        preventiveAction: c.preventiveAction,
-        proofImageUrl: c.proofImageUrl,
-        notes: c.notes,
-        status: c.status,
-        verifiedAt: c.verifications[0]?.verifiedAt || c.completedAt,
-        verifierName: c.verifications[0]?.verifier?.name || "Verifikator Mutu",
-        verificationFeedback: c.verifications[0]?.feedback || "Disetujui",
-        cycle: c.verifications[0]?.cycle || 1,
-      }));
+      const frozenSnapshot = complaints.map((c) => {
+        const rejectedCount = c.verifications.filter(
+          (v) => v.result === VerificationResult.REJECTED
+        ).length;
+        return {
+          complaintId: c.id,
+          complaintNumber: c.complaintNumber,
+          date: c.date,
+          customerName: c.customerName,
+          customerContact: c.customerContact,
+          daopOrStation: c.daopOrStation,
+          source: c.source,
+          category: c.category,
+          description: c.description,
+          picName: c.pic?.name || "Tidak ditentukan",
+          correctiveAction: c.correctiveAction,
+          preventiveAction: c.preventiveAction,
+          proofImageUrl: c.proofImageUrl,
+          notes: c.notes,
+          status: c.status,
+          verifiedAt: c.verifications[0]?.verifiedAt || c.completedAt,
+          verifierName: c.verifications[0]?.verifier?.name || "Verifikator Mutu",
+          verificationFeedback: c.verifications[0]?.feedback || "Disetujui",
+          cycle: c.verifications[0]?.cycle || 1,
+          slaHours: c.slaHours,
+          slaStartAt: c.slaStartAt,
+          slaDeadlineInitial: c.slaDeadlineInitial,
+          slaDeadline: c.slaDeadline,
+          completedAt: c.completedAt,
+          rejectionCount: Math.max(rejectedCount, c.slaExtensions.length),
+        };
+      });
 
       // 5. Buat dokumen arsip resmi permanen
       const newDoc = await tx.document.create({

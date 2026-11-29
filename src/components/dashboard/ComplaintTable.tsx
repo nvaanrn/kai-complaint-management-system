@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { ComplaintData, UserSummary, Role, ComplaintStatus } from "@/types/database";
 import { VALID_SOURCES, normalizeComplaintSource } from "@/lib/validation";
+import { evaluateComplaintSla } from "@/lib/slaStatus";
 import StatusBadge from "./StatusBadge";
 
 interface ComplaintTableProps {
@@ -23,6 +24,7 @@ interface ComplaintTableProps {
   onExportExcel?: () => void;
   onOpenDocModal?: () => void;
   isAssignedToCurrentUser: (item: ComplaintData) => boolean;
+  holidayKeys?: readonly string[];
 }
 
 export default function ComplaintTable({
@@ -43,6 +45,7 @@ export default function ComplaintTable({
   onExportExcel,
   onOpenDocModal,
   isAssignedToCurrentUser,
+  holidayKeys,
 }: ComplaintTableProps) {
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -327,20 +330,21 @@ export default function ComplaintTable({
 
       {/* 3. Table Container */}
       <div className="w-full overflow-x-auto">
-        <table className="w-full table-fixed text-left text-sm text-slate-600 min-w-[760px] lg:min-w-full">
+        <table className="w-full table-fixed text-left text-sm text-slate-600 min-w-[940px] lg:min-w-full">
           <thead className="bg-slate-50 text-[11px] uppercase tracking-wider font-semibold text-slate-500 border-b border-slate-200/80">
             <tr>
-              <th scope="col" className="px-4 py-3.5 w-[22%]">Tiket & Saluran</th>
-              <th scope="col" className="px-4 py-3.5 w-[30%]">Pelapor & Masalah</th>
-              <th scope="col" className="px-4 py-3.5 w-[18%]">Petugas PIC</th>
-              <th scope="col" className="px-3 py-3.5 w-[18%]">Status</th>
-              <th scope="col" className="px-4 py-3.5 w-[12%] text-right">Aksi</th>
+              <th scope="col" className="px-4 py-3.5 w-[17%]">Tiket & Saluran</th>
+              <th scope="col" className="px-4 py-3.5 w-[24%]">Pelapor & Masalah</th>
+              <th scope="col" className="px-4 py-3.5 w-[15%]">Petugas PIC</th>
+              <th scope="col" className="px-3 py-3.5 w-[20%]">SLA & Tenggat</th>
+              <th scope="col" className="px-3 py-3.5 w-[13%]">Status</th>
+              <th scope="col" className="px-4 py-3.5 w-[11%] text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-16 text-center text-slate-400">
+                <td colSpan={6} className="px-4 py-16 text-center text-slate-400">
                   <div className="max-w-sm mx-auto space-y-2">
                     <span className="text-3xl block">📋</span>
                     <p className="text-sm font-bold text-slate-700">
@@ -370,7 +374,9 @@ export default function ComplaintTable({
                 </td>
               </tr>
             ) : (
-              paginatedData.map((item) => (
+              paginatedData.map((item) => {
+                const sla = evaluateComplaintSla(item, { holidays: holidayKeys });
+                return (
                 <tr
                   key={item.id}
                   onClick={() => onViewDetail(item)}
@@ -431,7 +437,50 @@ export default function ComplaintTable({
                     )}
                   </td>
 
-                  {/* 4. Status */}
+                  {/* 4. SLA & Tenggat */}
+                  <td className="px-3 py-3.5 text-[11px] align-top">
+                    <div className="flex items-center gap-1 flex-wrap">
+                      <span
+                        className={`inline-flex items-center px-1.5 py-0.5 rounded font-bold text-[10px] border ${
+                          sla.status === "ON_TIME"
+                            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                            : sla.status === "OVERDUE"
+                            ? "bg-rose-50 text-rose-800 border-rose-200"
+                            : "bg-slate-100 text-slate-600 border-slate-200"
+                        }`}
+                      >
+                        {sla.statusLabel}
+                      </span>
+                      <span
+                        className={`inline-flex items-center px-1.5 py-0.5 rounded font-semibold text-[10px] border ${
+                          sla.rejectionCount > 0
+                            ? "bg-amber-50 text-amber-800 border-amber-200"
+                            : "bg-slate-50 text-slate-500 border-slate-200"
+                        }`}
+                        title="Jumlah penolakan Verifikator"
+                      >
+                        Tolak: {sla.rejectionCount}x
+                      </span>
+                    </div>
+                    <div className="text-slate-600 font-medium mt-1 truncate">
+                      Target: {sla.targetLabel}
+                    </div>
+                    {sla.hasSla && (
+                      <div className="text-[10px] text-slate-500 mt-0.5 space-y-0.5">
+                        <div className="truncate" title={`Tenggat awal: ${sla.initialDeadlineLabel}`}>
+                          Awal: {sla.initialDeadlineLabel}
+                        </div>
+                        <div
+                          className={`truncate ${sla.isExtended ? "font-semibold text-blue-800" : ""}`}
+                          title={`Tenggat efektif: ${sla.effectiveDeadlineLabel}`}
+                        >
+                          Efektif: {sla.effectiveDeadlineLabel}
+                        </div>
+                      </div>
+                    )}
+                  </td>
+
+                  {/* 5. Status */}
                   <td className="px-3 py-3.5">
                     <StatusBadge
                       status={item.status}
@@ -518,7 +567,8 @@ export default function ComplaintTable({
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

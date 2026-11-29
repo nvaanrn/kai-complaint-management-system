@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import { ComplaintData, VerificationResult } from "@/types/database";
+import { evaluateComplaintSla, formatSlaDateWib } from "@/lib/slaStatus";
 import StatusBadge from "./StatusBadge";
 
 interface ComplaintDetailModalProps {
@@ -10,6 +11,7 @@ interface ComplaintDetailModalProps {
   onClose: () => void;
   onOpenEditMode: (complaint: ComplaintData) => void;
   isReadOnly?: boolean;
+  holidayKeys?: readonly string[];
 }
 
 export default function ComplaintDetailModal({
@@ -17,7 +19,9 @@ export default function ComplaintDetailModal({
   onClose,
   onOpenEditMode,
   isReadOnly = false,
+  holidayKeys,
 }: ComplaintDetailModalProps) {
+  const sla = evaluateComplaintSla(complaint, { holidays: holidayKeys });
   // ESC key listener to close modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -100,6 +104,96 @@ export default function ComplaintDetailModal({
                 {complaint.source}
               </span>
             </div>
+          </div>
+
+          {/* Informasi SLA & Tenggat Penanganan */}
+          <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  Informasi SLA &amp; Tenggat Penanganan
+                </span>
+                {complaint.complaintCategory?.name && (
+                  <span className="text-[10px] font-semibold text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    {complaint.complaintCategory.name}
+                  </span>
+                )}
+              </div>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${
+                  sla.status === "ON_TIME"
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : sla.status === "OVERDUE"
+                    ? "bg-rose-50 text-rose-800 border-rose-200"
+                    : "bg-slate-100 text-slate-600 border-slate-200"
+                }`}
+              >
+                {sla.statusLabel}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                <span className="text-[10px] font-semibold text-slate-400 uppercase block">
+                  Target SLA
+                </span>
+                <span className="font-bold text-slate-800 mt-0.5 block">
+                  {sla.targetLabel}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                <span className="text-[10px] font-semibold text-slate-400 uppercase block">
+                  Tenggat Awal
+                </span>
+                <span className="font-semibold text-slate-800 mt-0.5 block text-[11px]">
+                  {sla.initialDeadlineLabel}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                <span className="text-[10px] font-semibold text-slate-400 uppercase block">
+                  Tenggat Efektif
+                </span>
+                <span
+                  className={`font-bold mt-0.5 block text-[11px] ${
+                    sla.isExtended ? "text-blue-800" : "text-slate-800"
+                  }`}
+                >
+                  {sla.effectiveDeadlineLabel}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                <span className="text-[10px] font-semibold text-slate-400 uppercase block">
+                  Jumlah Penolakan
+                </span>
+                <span
+                  className={`font-bold mt-0.5 block ${
+                    sla.rejectionCount > 0 ? "text-rose-700" : "text-slate-800"
+                  }`}
+                >
+                  {sla.rejectionCount} kali
+                </span>
+              </div>
+            </div>
+
+            {complaint.slaExtensions && complaint.slaExtensions.length > 0 && (
+              <div className="pt-2 border-t border-slate-100 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Riwayat Perpanjangan SLA:
+                </span>
+                <ul className="space-y-1 text-[11px] text-slate-600">
+                  {complaint.slaExtensions.map((ext) => (
+                    <li key={ext.id} className="flex items-center justify-between gap-2 flex-wrap">
+                      <span>
+                        Ditolak {formatSlaDateWib(ext.rejectedAt)} (+{ext.extraWorkingDays} hari kerja)
+                      </span>
+                      <span className="font-mono font-semibold text-slate-800">
+                        &rarr; {formatSlaDateWib(ext.newDeadline)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           {/* Lifecycle Timeline */}
