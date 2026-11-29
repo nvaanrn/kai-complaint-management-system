@@ -19,7 +19,6 @@ interface KaiDocumentModalProps {
     role?: string;
   };
   onDocumentPublished?: () => void;
-  holidayKeys?: readonly string[];
 }
 
 export default function KaiDocumentModal({
@@ -27,7 +26,6 @@ export default function KaiDocumentModal({
   onClose,
   currentUser,
   onDocumentPublished,
-  holidayKeys,
 }: KaiDocumentModalProps) {
   // Helper untuk memetakan snapshot beku ke struktur data tampilan ComplaintData
   function mapSnapshotToComplaints(snapshotData: any[]): ComplaintData[] {
@@ -263,7 +261,6 @@ export default function KaiDocumentModal({
       creatorName: currentUser.name || "Administrator KAI",
       pageInfo: "1 dari 1",
       filenamePrefix: safePrefix,
-      holidays: holidayKeys,
     });
   };
 
@@ -294,7 +291,6 @@ export default function KaiDocumentModal({
           managementRep={managementRep}
           creatorName={currentUser.name || "Administrator KAI"}
           logoUrl={logoUrl}
-          holidayKeys={holidayKeys}
         />
       ).toBlob();
 
@@ -925,7 +921,6 @@ export default function KaiDocumentModal({
               creatorName={currentUser.name || "Administrator KAI"}
               pageInfo="1 dari 1"
               isPublished={isPublished}
-              holidayKeys={holidayKeys}
             />
           </div>
         </div>

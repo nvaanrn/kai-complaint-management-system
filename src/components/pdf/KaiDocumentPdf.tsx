@@ -2,7 +2,6 @@ import React from "react";
 import { Document, Page, Text, View, StyleSheet, Image as PdfImage } from "@react-pdf/renderer";
 import { ComplaintData } from "@/components/DashboardClient";
 import { DOCUMENT_HEADER } from "@/config/documentTemplate";
-import { evaluateComplaintSla, formatSlaSummaryLines } from "@/lib/slaStatus";
 
 const styles = StyleSheet.create({
   page: {
@@ -239,7 +238,6 @@ interface KaiDocumentPdfProps {
   managementRep?: string;
   creatorName?: string;
   logoUrl?: string;
-  holidayKeys?: readonly string[];
 }
 
 export function KaiDocumentPdf({
@@ -248,21 +246,20 @@ export function KaiDocumentPdf({
   managementRep = "Ir. Bambang Triyono (MR)",
   creatorName = "Petugas SPKP KAI",
   logoUrl,
-  holidayKeys,
 }: KaiDocumentPdfProps) {
-  // Lebar kolom persis proporsional standar KAI (diperlebar sedikit pada Keterangan untuk info SLA)
+  // Lebar kolom persis proporsional standar KAI (disesuaikan agar Hasil Verifikasi tidak meluber)
   const colWidths = {
     no: "3%",
     tanggal: "7.5%",
-    pelanggan: "11%",
-    sumber: "7%",
-    deskripsi: "17.5%",
-    tindakan: "17%",
-    verifGroup: "24%",
+    pelanggan: "11.5%",
+    sumber: "7.5%",
+    deskripsi: "19%",
+    tindakan: "18.5%",
+    verifGroup: "24.5%",
     verifTgl: "5.5%",
     verifPic: "6.5%",
-    verifHasil: "12%",
-    keterangan: "13%",
+    verifHasil: "12.5%",
+    keterangan: "8.5%",
   };
 
   return (
@@ -342,13 +339,13 @@ export function KaiDocumentPdf({
                 <Text>Verification</Text>
               </View>
               <View style={{ flexDirection: "row", flex: 1 }}>
-                <View style={{ width: "22.92%", borderRightWidth: 0.5, borderRightColor: "#000000", padding: 2.5, alignItems: "center", justifyContent: "center", flexShrink: 0, flexGrow: 0 }}>
+                <View style={{ width: "22.45%", borderRightWidth: 0.5, borderRightColor: "#000000", padding: 2.5, alignItems: "center", justifyContent: "center", flexShrink: 0, flexGrow: 0 }}>
                   <Text>Tgl</Text>
                 </View>
-                <View style={{ width: "27.08%", borderRightWidth: 0.5, borderRightColor: "#000000", padding: 2.5, alignItems: "center", justifyContent: "center", flexShrink: 0, flexGrow: 0 }}>
+                <View style={{ width: "26.53%", borderRightWidth: 0.5, borderRightColor: "#000000", padding: 2.5, alignItems: "center", justifyContent: "center", flexShrink: 0, flexGrow: 0 }}>
                   <Text>PIC</Text>
                 </View>
-                <View style={{ width: "50%", padding: 2.5, alignItems: "center", justifyContent: "center", flexShrink: 0, flexGrow: 0 }}>
+                <View style={{ width: "51.02%", padding: 2.5, alignItems: "center", justifyContent: "center", flexShrink: 0, flexGrow: 0 }}>
                   <Text>Hasil</Text>
                 </View>
               </View>
@@ -392,9 +389,6 @@ export function KaiDocumentPdf({
               (item.correctiveAction ? `Perbaikan: ${item.correctiveAction}\n` : "") +
               (item.preventiveAction ? `Pencegahan: ${item.preventiveAction}` : "") ||
               "Belum ada tindakan";
-
-            const sla = evaluateComplaintSla(item, { holidays: holidayKeys });
-            const slaLines = formatSlaSummaryLines(sla);
 
             return (
               <View key={item.id} style={styles.tableRow} wrap={false}>
@@ -464,27 +458,6 @@ export function KaiDocumentPdf({
                 <View style={[styles.td, { width: colWidths.keterangan, borderRightWidth: 0 }]}>
                   <Text style={{ fontFamily: "Helvetica-Bold" }}>{item.complaintNumber}</Text>
                   {item.notes ? <Text style={{ fontSize: 5.5, color: "#475569", marginTop: 2 }}>{item.notes.replace(/\n/g, " ")}</Text> : null}
-                  <View style={{ marginTop: 2, paddingTop: 2, borderTopWidth: 0.5, borderTopColor: "#cbd5e1" }}>
-                    {slaLines.map((line, i) => (
-                      <Text
-                        key={i}
-                        style={{
-                          fontSize: 5,
-                          lineHeight: 1.25,
-                          fontFamily: line.startsWith("Status SLA:") ? "Helvetica-Bold" : "Helvetica",
-                          color: line.startsWith("Status SLA:")
-                            ? sla.status === "OVERDUE"
-                              ? "#b91c1c"
-                              : sla.status === "ON_TIME"
-                              ? "#047857"
-                              : "#475569"
-                            : "#334155",
-                        }}
-                      >
-                        {line}
-                      </Text>
-                    ))}
-                  </View>
                 </View>
               </View>
             );

@@ -62,7 +62,7 @@ export function formatSlaDateWib(val: Date | string | null | undefined): string 
 }
 
 /**
- * Menghitung ringkasan SLA untuk tampilan tabel, detail, PDF, dan Excel.
+ * Menghitung ringkasan SLA untuk tampilan tabel dan detail keluhan.
  *
  * Aturan status:
  * - Keluhan TERVERIFIKASI dinilai terhadap waktu selesai (completedAt, cadangan verifiedAt / submittedAt).
@@ -150,22 +150,4 @@ export function evaluateComplaintSla(
     lateWorkingDays,
     rejectionCount,
   };
-}
-
-/** Baris teks ringkas SLA untuk kolom Keterangan pada PDF, Print, dan Excel. */
-export function formatSlaSummaryLines(summary: ComplaintSlaSummary): string[] {
-  if (!summary.hasSla) {
-    return [
-      `Target SLA: ${summary.targetLabel}`,
-      `Status SLA: ${summary.statusLabel}`,
-      `Penolakan: ${summary.rejectionCount}x`,
-    ];
-  }
-  return [
-    `Target SLA: ${summary.targetLabel}`,
-    `Tenggat Awal: ${summary.initialDeadlineLabel}`,
-    `Tenggat Efektif: ${summary.effectiveDeadlineLabel}`,
-    `Status SLA: ${summary.statusLabel}`,
-    `Penolakan: ${summary.rejectionCount}x`,
-  ];
 }

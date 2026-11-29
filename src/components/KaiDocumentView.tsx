@@ -3,7 +3,6 @@
 import React from "react";
 import { ComplaintData } from "@/types/database";
 import { DOCUMENT_HEADER } from "@/config/documentTemplate";
-import { evaluateComplaintSla, formatSlaSummaryLines } from "@/lib/slaStatus";
 
 export interface KaiDocumentViewProps {
   complaints: ComplaintData[];
@@ -12,7 +11,6 @@ export interface KaiDocumentViewProps {
   creatorName?: string;
   pageInfo?: string;
   isPublished?: boolean;
-  holidayKeys?: readonly string[];
 }
 
 export default function KaiDocumentView({
@@ -22,7 +20,6 @@ export default function KaiDocumentView({
   creatorName = "Petugas SPKP KAI",
   pageInfo = "1 dari 1",
   isPublished = false,
-  holidayKeys,
 }: KaiDocumentViewProps) {
   const formatItemDate = (val: Date | string | null | undefined) => {
     if (!val) return "-";
@@ -146,42 +143,42 @@ export default function KaiDocumentView({
             </th>
             <th
               rowSpan={2}
-              style={{ width: "11%" }}
+              style={{ width: "11.5%" }}
               className="border border-black px-2 py-1.5 text-center align-middle"
             >
               Pelanggan
             </th>
             <th
               rowSpan={2}
-              style={{ width: "7%" }}
+              style={{ width: "7.5%" }}
               className="border border-black px-1.5 py-1.5 text-center align-middle"
             >
               Sumber
             </th>
             <th
               rowSpan={2}
-              style={{ width: "17.5%" }}
+              style={{ width: "19%" }}
               className="border border-black px-2 py-1.5 text-center align-middle"
             >
               Deskripsi Keluhan
             </th>
             <th
               rowSpan={2}
-              style={{ width: "17%" }}
+              style={{ width: "18.5%" }}
               className="border border-black px-2 py-1.5 text-center align-middle"
             >
               Tindakan perbaikan dan pencegahan yang diambil
             </th>
             <th
               colSpan={3}
-              style={{ width: "24%" }}
+              style={{ width: "24.5%" }}
               className="border border-black px-1 py-1 text-center align-middle"
             >
               Verification
             </th>
             <th
               rowSpan={2}
-              style={{ width: "13%" }}
+              style={{ width: "8.5%" }}
               className="border border-black px-1.5 py-1.5 text-center align-middle"
             >
               Keterangan
@@ -203,7 +200,7 @@ export default function KaiDocumentView({
               PIC
             </th>
             <th
-              style={{ width: "12%" }}
+              style={{ width: "12.5%" }}
               className="border border-black px-1 py-1 text-center align-middle"
             >
               Hasil
@@ -231,9 +228,6 @@ export default function KaiDocumentView({
                   ? item.verifications[0].feedback
                   : "Disetujui"
                 : item.status;
-
-            const sla = evaluateComplaintSla(item, { holidays: holidayKeys });
-            const slaLines = formatSlaSummaryLines(sla);
 
             return (
               <tr key={item.id} className="align-top hover:bg-slate-50 break-inside-avoid">
@@ -305,24 +299,6 @@ export default function KaiDocumentView({
                 <td className="border border-black p-1.5 font-mono text-[9px] break-words">
                   <div className="font-bold text-slate-900 break-words">{item.complaintNumber}</div>
                   {item.notes && <div className="text-slate-600 mt-0.5 break-words">{item.notes}</div>}
-                  <div className="mt-1 pt-1 border-t border-slate-200 font-sans text-[8px] leading-snug space-y-0.5">
-                    {slaLines.map((line, i) => (
-                      <div
-                        key={i}
-                        className={
-                          line.startsWith("Status SLA:")
-                            ? sla.status === "OVERDUE"
-                              ? "font-bold text-rose-700"
-                              : sla.status === "ON_TIME"
-                              ? "font-bold text-emerald-700"
-                              : "text-slate-500"
-                            : "text-slate-700"
-                        }
-                      >
-                        {line}
-                      </div>
-                    ))}
-                  </div>
                 </td>
               </tr>
             );

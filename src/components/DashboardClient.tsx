@@ -558,7 +558,6 @@ export default function DashboardClient({
                     exportComplaintsToExcel(displayedComplaints, {
                       creatorName: currentUser.name || "Administrator SPKP",
                       filenamePrefix: "FR_SM_TI_033_001_Keluhan_Pelanggan_KAI",
-                      holidays: holidayKeys,
                     });
                     showToast("Rekapitulasi keluhan berhasil diekspor ke Excel (.xlsx)!");
                   }
@@ -628,7 +627,6 @@ export default function DashboardClient({
         <KaiDocumentModal
           complaints={complaints}
           currentUser={currentUser}
-          holidayKeys={holidayKeys}
           onClose={() => setIsDocModalOpen(false)}
           onDocumentPublished={() => router.refresh()}
         />

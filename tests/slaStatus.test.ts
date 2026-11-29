@@ -1,11 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { evaluateComplaintSla, formatSlaSummaryLines } from "@/lib/slaStatus";
-import { exportComplaintsToExcel } from "@/lib/exportExcel";
-import { ComplaintStatus, Role, VerificationResult } from "@/types/database";
+import { evaluateComplaintSla } from "@/lib/slaStatus";
+import { ComplaintStatus, VerificationResult } from "@/types/database";
 
 const wib = (text: string) => new Date(`${text.replace(" ", "T")}:00+07:00`);
 
-describe("evaluateComplaintSla & formatSlaSummaryLines", () => {
+describe("evaluateComplaintSla", () => {
   it("menampilkan status Tepat Waktu saat keluhan aktif masih sebelum tenggat efektif", () => {
     const res = evaluateComplaintSla(
       {
@@ -68,13 +67,6 @@ describe("evaluateComplaintSla & formatSlaSummaryLines", () => {
     expect(res.isExtended).toBe(true);
     expect(res.status).toBe("ON_TIME");
     expect(res.rejectionCount).toBe(2);
-
-    const lines = formatSlaSummaryLines(res);
-    expect(lines.some((l) => l.startsWith("Target SLA: 1 hari kerja"))).toBe(true);
-    expect(lines.some((l) => l.startsWith("Tenggat Awal:"))).toBe(true);
-    expect(lines.some((l) => l.startsWith("Tenggat Efektif:"))).toBe(true);
-    expect(lines.some((l) => l === "Status SLA: Tepat Waktu")).toBe(true);
-    expect(lines.some((l) => l === "Penolakan: 2x")).toBe(true);
   });
 
   it("menangani keluhan lama tanpa snapshot SLA secara aman", () => {
@@ -88,55 +80,5 @@ describe("evaluateComplaintSla & formatSlaSummaryLines", () => {
     expect(res.status).toBe("NO_SLA");
     expect(res.statusLabel).toBe("Belum Dihitung");
     expect(res.rejectionCount).toBe(0);
-  });
-
-  it("ekspor Excel menampilkan target SLA, tenggat awal/efektif, status SLA, dan jumlah penolakan di kolom Keterangan", async () => {
-    const { workbook } = await exportComplaintsToExcel([
-      {
-        id: "c-sla-1",
-        complaintNumber: "CMP-2026-099",
-        date: wib("2026-11-23 09:00"),
-        customerName: "Penumpang Uji",
-        source: "Telepon",
-        description: "AC tidak dingin di gerbong eksekutif",
-        status: ComplaintStatus.TERVERIFIKASI,
-        correctiveAction: "Perbaikan kompresor AC",
-        preventiveAction: "Pemeriksaan rutin sebelum dinas",
-        notes: "Catatan tambahan",
-        picId: "pic-1",
-        pic: { id: "pic-1", name: "Budi", nipp: "9987459002", role: Role.PIC },
-        slaHours: 48,
-        slaStartAt: wib("2026-11-23 09:00"),
-        slaDeadlineInitial: wib("2026-11-25 09:00"),
-        slaDeadline: wib("2026-11-26 14:00"),
-        completedAt: wib("2026-11-26 11:00"),
-        verifications: [
-          {
-            id: "v-2",
-            result: VerificationResult.APPROVED,
-            feedback: "Disetujui",
-            verifiedAt: wib("2026-11-26 11:00"),
-            verifier: { name: "Verif", role: Role.VERIFIKATOR },
-          },
-          {
-            id: "v-1",
-            result: VerificationResult.REJECTED,
-            feedback: "Kurang jelas",
-            verifiedAt: wib("2026-11-24 14:00"),
-            verifier: { name: "Verif", role: Role.VERIFIKATOR },
-          },
-        ],
-        createdAt: wib("2026-11-23 09:00"),
-      },
-    ]);
-
-    const ws = workbook.getWorksheet("FR.SM.TI.033.001")!;
-    const ket = ws.getCell("J8").value?.toString() ?? "";
-    expect(ket).toContain("CMP-2026-099");
-    expect(ket).toContain("Target SLA: 2 hari kerja");
-    expect(ket).toContain("Tenggat Awal:");
-    expect(ket).toContain("Tenggat Efektif:");
-    expect(ket).toContain("Status SLA: Tepat Waktu");
-    expect(ket).toContain("Penolakan: 1x");
   });
 });
