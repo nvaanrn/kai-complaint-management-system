@@ -100,6 +100,12 @@ export default function DashboardClient({
 
   const holidayKeys = React.useMemo(() => holidays.map((h) => h.date), [holidays]);
 
+  // Sumber aktif dari Master Data untuk filter dan grafik sumber.
+  const sourceNames = React.useMemo(
+    () => masterData.sources.filter((s) => s.isActive).map((s) => s.name),
+    [masterData.sources]
+  );
+
   // Helper check if complaint is assigned to current user
   const isAssignedToCurrentUser = (item: ComplaintData) => {
     if (!item.pic) return false;
@@ -435,6 +441,7 @@ export default function DashboardClient({
                     setStatusFilter(status);
                   }}
                   onSelectSourceFilter={(source) => setSourceFilter(source)}
+                  sourceNames={sourceNames}
                   onFilterUnassigned={handleFilterUnassigned}
                   activeSpecialFilter={
                     activeSpecialFilter === "unassigned" ? "unassigned" : null
@@ -565,6 +572,7 @@ export default function DashboardClient({
             }
             isAssignedToCurrentUser={isAssignedToCurrentUser}
             holidayKeys={holidayKeys}
+            sourceNames={sourceNames}
           />
           </>
           )}

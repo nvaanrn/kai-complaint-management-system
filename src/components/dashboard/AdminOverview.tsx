@@ -10,6 +10,7 @@ interface AdminOverviewProps {
   onSelectSourceFilter: (source: string) => void;
   onFilterUnassigned: () => void;
   activeSpecialFilter?: "unassigned" | null;
+  sourceNames?: readonly string[];
 }
 
 export default function AdminOverview({
@@ -20,6 +21,7 @@ export default function AdminOverview({
   onSelectSourceFilter,
   onFilterUnassigned,
   activeSpecialFilter,
+  sourceNames,
 }: AdminOverviewProps) {
   // Hitung metrik status
   const countBelum = complaints.filter((c) => c.status === "BELUM_DITANGANI").length;
@@ -165,6 +167,7 @@ export default function AdminOverview({
           complaints={complaints}
           activeFilter={sourceFilter}
           onSelectSource={(src) => onSelectSourceFilter(src)}
+          sourceNames={sourceNames}
         />
       </div>
     </div>

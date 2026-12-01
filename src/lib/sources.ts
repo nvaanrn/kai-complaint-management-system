@@ -105,3 +105,101 @@ export function normalizeComplaintSource(source: string | null | undefined): Com
   // 3. Fallback aman
   return "Lainnya";
 }
+
+// =============================================================================
+// Sumber dinamis (Master Data): dipakai filter tabel dan grafik ringkasan.
+// Daftar sumber diambil dari sumber aktif milik Admin; VALID_SOURCES hanya cadangan
+// jika daftar master kosong. Nama yang dipakai keluhan tetapi tidak ada di master
+// (misalnya sumber lama yang sudah dinonaktifkan) tetap tampil sebagai kelompok sendiri.
+// =============================================================================
+
+export const FALLBACK_SOURCE_NAME = "Lainnya";
+
+export interface SourceDisplayMeta {
+  icon: string;
+  color: string;
+  bgColor: string;
+  textColor: string;
+  description: string;
+}
+
+// Kelas Tailwind ditulis utuh (tidak disusun dari string) supaya ikut terbaca saat build.
+const EXTRA_SOURCE_PALETTE = [
+  { color: "bg-rose-600", bgColor: "bg-rose-50", textColor: "text-rose-700" },
+  { color: "bg-teal-600", bgColor: "bg-teal-50", textColor: "text-teal-700" },
+  { color: "bg-violet-600", bgColor: "bg-violet-50", textColor: "text-violet-700" },
+  { color: "bg-orange-600", bgColor: "bg-orange-50", textColor: "text-orange-700" },
+  { color: "bg-cyan-600", bgColor: "bg-cyan-50", textColor: "text-cyan-700" },
+  { color: "bg-lime-600", bgColor: "bg-lime-50", textColor: "text-lime-700" },
+] as const;
+
+function hashName(name: string): number {
+  let h = 0;
+  for (const ch of name.trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+/** Tampilan (ikon dan warna) sebuah sumber. Sumber bawaan memakai metadata lama; sumber baru mendapat warna tetap dari namanya. */
+export function getSourceDisplayMeta(name: string): SourceDisplayMeta {
+  const known = VALID_SOURCES.find((s) => s.toLowerCase() === name.trim().toLowerCase());
+  if (known) return SOURCE_METADATA[known];
+  const tone = EXTRA_SOURCE_PALETTE[hashName(name) % EXTRA_SOURCE_PALETTE.length];
+  return { icon: "📌", ...tone, description: "Sumber keluhan dari Master Data" };
+}
+
+/**
+ * Nama kelompok sumber untuk satu keluhan:
+ * 1) cocok dengan nama resmi (tanpa membedakan huruf besar/kecil),
+ * 2) pemetaan nama lama (Telepon, Email, dst.) ke nama resmi,
+ * 3) selain itu nama aslinya dipertahankan (tidak dilebur ke "Lainnya").
+ */
+export function resolveComplaintSourceName(
+  raw: string | null | undefined,
+  officialNames?: readonly string[]
+): string {
+  const official: readonly string[] = officialNames && officialNames.length > 0 ? officialNames : VALID_SOURCES;
+  const trimmed = raw?.trim();
+  if (!trimmed) return FALLBACK_SOURCE_NAME;
+  const key = trimmed.toLowerCase();
+  const exact = official.find((n) => n.toLowerCase() === key);
+  if (exact) return exact;
+  const mapped = LEGACY_SOURCE_MAPPING[key];
+  if (mapped) {
+    return official.find((n) => n.toLowerCase() === mapped.toLowerCase()) ?? mapped;
+  }
+  return trimmed;
+}
+
+/** Daftar kelompok sumber: nama resmi (urutan master) lalu nama lain yang dipakai keluhan (urut abjad). */
+export function buildSourceList(
+  complaintSources: ReadonlyArray<string | null | undefined>,
+  officialNames?: readonly string[],
+  keep?: string | null
+): string[] {
+  const result: string[] = [...(officialNames && officialNames.length > 0 ? officialNames : VALID_SOURCES)];
+  const seen = new Set(result.map((n) => n.toLowerCase()));
+  const extras: string[] = [];
+  const addExtra = (name: string) => {
+    const k = name.toLowerCase();
+    if (!seen.has(k)) {
+      seen.add(k);
+      extras.push(name);
+    }
+  };
+  for (const raw of complaintSources) addExtra(resolveComplaintSourceName(raw, officialNames));
+  const keepName = keep?.trim();
+  if (keepName && keepName !== "ALL") addExtra(keepName);
+  extras.sort((a, b) => a.localeCompare(b, "id"));
+  return [...result, ...extras];
+}
+
+/** Apakah keluhan masuk filter sumber. Dipakai bersama oleh tabel dan grafik agar hitungannya selalu sama. */
+export function matchesSourceFilter(
+  raw: string | null | undefined,
+  filter: string,
+  officialNames?: readonly string[]
+): boolean {
+  if (filter === "ALL") return true;
+  if (raw === filter) return true;
+  return resolveComplaintSourceName(raw, officialNames).toLowerCase() === filter.trim().toLowerCase();
+}

@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { ComplaintData, UserSummary, Role, ComplaintStatus } from "@/types/database";
-import { VALID_SOURCES, normalizeComplaintSource } from "@/lib/validation";
+import { buildSourceList, matchesSourceFilter } from "@/lib/sources";
 import { evaluateComplaintSla } from "@/lib/slaStatus";
 import StatusBadge from "./StatusBadge";
 
@@ -25,6 +25,8 @@ interface ComplaintTableProps {
   onOpenDocModal?: () => void;
   isAssignedToCurrentUser: (item: ComplaintData) => boolean;
   holidayKeys?: readonly string[];
+  /** Nama sumber aktif dari Master Data untuk filter Sumber. Jika kosong, memakai enam sumber bawaan. */
+  sourceNames?: readonly string[];
 }
 
 export default function ComplaintTable({
@@ -46,6 +48,7 @@ export default function ComplaintTable({
   onOpenDocModal,
   isAssignedToCurrentUser,
   holidayKeys,
+  sourceNames,
 }: ComplaintTableProps) {
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -90,11 +93,8 @@ export default function ComplaintTable({
       }
 
       // 2. Source Filter
-      if (sourceFilter !== "ALL") {
-        const normSource = normalizeComplaintSource(item.source);
-        if (normSource !== sourceFilter && item.source !== sourceFilter) {
-          return false;
-        }
+      if (!matchesSourceFilter(item.source, sourceFilter, sourceNames)) {
+        return false;
       }
 
       // 3. PIC Only Filter (Khusus PIC)
@@ -122,12 +122,24 @@ export default function ComplaintTable({
     complaints,
     statusFilter,
     sourceFilter,
+    sourceNames,
     picOnlyFilter,
     searchQuery,
     isAssignedToCurrentUser,
     isVerificationMenu,
     isAdminVerification,
   ]);
+
+  // Pilihan filter Sumber: sumber aktif Master Data + nama lain yang dipakai keluhan.
+  const sourceOptions = useMemo(
+    () =>
+      buildSourceList(
+        complaints.map((c) => c.source),
+        sourceNames,
+        sourceFilter
+      ),
+    [complaints, sourceNames, sourceFilter]
+  );
 
   React.useEffect(() => {
     setCurrentPage(1);
@@ -310,7 +322,7 @@ export default function ComplaintTable({
               className="py-1 px-2.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
             >
               <option value="ALL">Semua Saluran</option>
-              {VALID_SOURCES.map((s) => (
+              {sourceOptions.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>

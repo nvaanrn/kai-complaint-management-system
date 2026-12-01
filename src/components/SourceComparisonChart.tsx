@@ -2,14 +2,13 @@
 
 import React from "react";
 import {
-  VALID_SOURCES,
-  SOURCE_METADATA,
-  normalizeComplaintSource,
-  ComplaintSource,
+  buildSourceList,
+  getSourceDisplayMeta,
+  resolveComplaintSourceName,
 } from "@/lib/sources";
 
 interface SourceStat {
-  source: ComplaintSource;
+  source: string;
   count: number;
   percentage: number;
   color: string;
@@ -23,21 +22,32 @@ interface SourceComparisonChartProps {
   complaints: Array<{ source: string }>;
   activeFilter: string;
   onSelectSource: (source: string) => void;
+  /** Nama sumber aktif dari Master Data. Jika kosong, memakai enam sumber bawaan. */
+  sourceNames?: readonly string[];
 }
 
 export default function SourceComparisonChart({
   complaints,
   activeFilter,
   onSelectSource,
+  sourceNames,
 }: SourceComparisonChartProps) {
   const total = complaints.length;
 
-  // Hitung metrik analitik berdasarkan sumber data resmi KAI
-  const stats: SourceStat[] = VALID_SOURCES.map((src) => {
-    const meta = SOURCE_METADATA[src];
-    const count = complaints.filter(
-      (c) => normalizeComplaintSource(c.source) === src
-    ).length;
+  // Hitung metrik per sumber (Master Data). Setiap keluhan masuk tepat satu kelompok,
+  // sehingga jumlah semua kelompok selalu sama dengan total.
+  const sourceList = buildSourceList(
+    complaints.map((c) => c.source),
+    sourceNames
+  );
+  const counts = new Map<string, number>();
+  for (const c of complaints) {
+    const key = resolveComplaintSourceName(c.source, sourceNames).toLowerCase();
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const stats: SourceStat[] = sourceList.map((src) => {
+    const meta = getSourceDisplayMeta(src);
+    const count = counts.get(src.toLowerCase()) ?? 0;
     const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
     return {
       source: src,
