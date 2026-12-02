@@ -125,6 +125,7 @@ export default function UserManagementTab({
   const [resetting, setResetting] = useState(false);
   const [toggleTarget, setToggleTarget] = useState<ManagedUserItem | null>(null);
   const [toggling, setToggling] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const summary = useMemo(() => {
     let active = 0;
@@ -278,6 +279,23 @@ export default function UserManagementTab({
     }
   };
 
+  const handleExportExcel = async () => {
+    if (filteredItems.length === 0 || exporting) return;
+    setExporting(true);
+    try {
+      const { exportUsersToExcel } = await import("@/lib/exportAdminExcel");
+      await exportUsersToExcel(filteredItems);
+      onNotify(`Berhasil mengekspor ${filteredItems.length} data pengguna ke Excel (.xlsx).`);
+    } catch (err: unknown) {
+      onNotify(
+        err instanceof Error ? err.message : "Gagal mengekspor data pengguna ke Excel.",
+        "error"
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const inputClass =
     "w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white";
 
@@ -296,13 +314,27 @@ export default function UserManagementTab({
             keluhan dan audit tetap utuh, melainkan dinonaktifkan.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-md cursor-pointer self-start sm:self-auto shrink-0"
-        >
-          + Tambah User
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={exporting || filteredItems.length === 0}
+            title="Unduh daftar pengguna ke Excel (.xlsx) tanpa data password"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>{exporting ? "Mengekspor..." : "Ekspor Excel"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="px-4 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-md cursor-pointer"
+          >
+            + Tambah User
+          </button>
+        </div>
       </div>
 
       {/* Ringkasan */}

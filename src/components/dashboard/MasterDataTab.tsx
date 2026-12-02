@@ -48,6 +48,7 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
   const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState<MasterItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const refresh = () => startTransition(() => router.refresh());
   const activeTab = TABS.find((t) => t.kind === kind) ?? TABS[0];
@@ -125,20 +126,51 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
     }
   };
 
+  const handleExportExcel = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const { exportMasterDataToExcel } = await import("@/lib/exportAdminExcel");
+      await exportMasterDataToExcel(masterData, holidays);
+      onNotify("Master Data berhasil diekspor ke Excel (.xlsx).");
+    } catch (err: unknown) {
+      onNotify(
+        err instanceof Error ? err.message : "Gagal mengekspor Master Data ke Excel.",
+        "error"
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const inputClass =
     "w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white";
 
   return (
     <div className="space-y-5">
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-          Setting &bull; Master Data
-        </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Kelola isi pilihan (dropdown) pada form keluhan dan daftar hari libur untuk SLA. Data yang sudah dipakai keluhan tidak
-          dihapus permanen, tetapi dinonaktifkan agar riwayat tetap utuh. Daftar PIC mengikuti
-          akun pengguna berperan PIC dan dikelola di menu Manajemen User.
-        </p>
+      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            Setting &bull; Master Data
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Kelola isi pilihan (dropdown) pada form keluhan dan daftar hari libur untuk SLA. Data yang sudah dipakai keluhan tidak
+            dihapus permanen, tetapi dinonaktifkan agar riwayat tetap utuh. Daftar PIC mengikuti
+            akun pengguna berperan PIC dan dikelola di menu Manajemen User.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleExportExcel}
+          disabled={exporting}
+          title="Unduh seluruh Master Data (Wilayah, Kategori, Sumber, dan Hari Libur) ke Excel (.xlsx)"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition shadow-2xs cursor-pointer self-start sm:self-auto shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>{exporting ? "Mengekspor..." : "Ekspor Excel"}</span>
+        </button>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
