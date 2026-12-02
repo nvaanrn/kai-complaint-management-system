@@ -10,6 +10,8 @@ import {
   validateUpdateUserInput,
   checkSelfProtection,
   getDefaultPassword,
+  validateNewPassword,
+  listDefaultPasswords,
 } from "@/lib/userRules";
 
 const BCRYPT_ROUNDS = 10;
@@ -367,6 +369,92 @@ export async function resetUserPassword(id: string): Promise<UserActionResult<Ma
       data: toManagedUserItem(updated),
       message:
         "Password pengguna berhasil direset ke password awal dan status kunci dibuka. Pengguna wajib mengganti password saat login berikutnya.",
+    };
+  } catch (error) {
+    return mapUserError(error);
+  }
+}
+
+// 6. Ganti password pertama / setelah reset oleh user yang sedang login (wajib mustChangePassword = true)
+export async function changeOwnPassword(input: {
+  newPassword: string;
+  confirmPassword: string;
+}): Promise<UserActionResult<{ redirectTo: string }>> {
+  const user = await getCurrentUser({ allowPendingPasswordChange: true });
+  if (!user) {
+    return fail("Sesi tidak valid. Silakan login kembali.", "UNAUTHENTICATED");
+  }
+
+  const rawNew = input?.newPassword;
+  const rawConfirm = input?.confirmPassword;
+
+  const parsed = validateNewPassword(rawNew, {
+    nipp: user.nipp,
+    forbidden: listDefaultPasswords(process.env),
+  });
+  if (!parsed.valid) return fail(parsed.error, "VALIDATION_ERROR");
+
+  if (typeof rawConfirm !== "string" || parsed.value !== rawConfirm) {
+    return fail("Konfirmasi password baru tidak cocok.", "VALIDATION_ERROR");
+  }
+
+  try {
+    const existing = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: {
+        id: true,
+        nipp: true,
+        isActive: true,
+        mustChangePassword: true,
+      },
+    });
+
+    if (!existing || !existing.isActive) {
+      return fail("Sesi tidak valid. Silakan login kembali.", "UNAUTHENTICATED");
+    }
+
+    if (!existing.mustChangePassword) {
+      return fail("Akun Anda tidak dalam status wajib ganti password.", "FORBIDDEN");
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.value, BCRYPT_ROUNDS);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: existing.id },
+        data: {
+          password: passwordHash,
+          mustChangePassword: false,
+          failedAttempts: 0,
+          lockedUntil: null,
+        },
+      });
+
+      await tx.complaintAuditLog.create({
+        data: {
+          action: "USER_CHANGE_PASSWORD",
+          oldValue: {
+            targetUserId: existing.id,
+            nipp: existing.nipp,
+            mustChangePassword: true,
+          },
+          newValue: {
+            targetUserId: existing.id,
+            nipp: existing.nipp,
+            mustChangePassword: false,
+          },
+          actorId: existing.id,
+        },
+      });
+    });
+
+    revalidatePath("/dashboard");
+    revalidatePath("/ganti-password");
+
+    return {
+      success: true,
+      data: { redirectTo: "/dashboard" },
+      message: "Password berhasil diperbarui. Mengalihkan ke dashboard...",
     };
   } catch (error) {
     return mapUserError(error);

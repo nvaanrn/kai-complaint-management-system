@@ -10,10 +10,14 @@ import { ManagedUserItem } from "@/app/actions/users";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser({ allowPendingPasswordChange: true });
 
   if (!user) {
     redirect("/login");
+  }
+
+  if (user.mustChangePassword) {
+    redirect("/ganti-password");
   }
 
   let rawComplaints: ComplaintData[] = [];

@@ -8,15 +8,24 @@ export interface AuthenticatedUser {
   name: string;
   nipp: string;
   role: Role;
+  mustChangePassword?: boolean;
+}
+
+export interface GetCurrentUserOptions {
+  /** Izinkan sesi yang masih wajib ganti password (hanya untuk halaman/aksi ganti password & pengecekan redirect). */
+  allowPendingPasswordChange?: boolean;
 }
 
 /**
  * Mendapatkan data pengguna yang sedang login berdasarkan sesi NextAuth (JWT).
  *
  * Setiap pemanggilan memeriksa tabel User: akun yang dinonaktifkan langsung kehilangan akses
- * walau token JWT-nya belum kedaluwarsa, dan role selalu diambil dari database (bukan dari token).
+ * walau token JWT-nya belum kedaluwarsa, role selalu diambil dari database (bukan dari token),
+ * dan akun yang masih wajib ganti password ditolak kecuali `allowPendingPasswordChange` diaktifkan.
  */
-export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+export async function getCurrentUser(
+  options?: GetCurrentUserOptions
+): Promise<AuthenticatedUser | null> {
   try {
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
@@ -27,10 +36,21 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
 
     const dbUser = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, name: true, nipp: true, role: true, isActive: true },
+      select: {
+        id: true,
+        name: true,
+        nipp: true,
+        role: true,
+        isActive: true,
+        mustChangePassword: true,
+      },
     });
 
     if (!dbUser || !dbUser.isActive) {
+      return null;
+    }
+
+    if (dbUser.mustChangePassword && !options?.allowPendingPasswordChange) {
       return null;
     }
 
@@ -47,6 +67,7 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
       name: dbUser.name,
       nipp: dbUser.nipp,
       role,
+      mustChangePassword: dbUser.mustChangePassword,
     };
   } catch (error: any) {
     console.error("Gagal mendapatkan current user dari NextAuth session:", error);
