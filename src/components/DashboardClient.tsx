@@ -31,6 +31,8 @@ import ComplaintDeleteModal from "./dashboard/ComplaintDeleteModal";
 import ToastNotification from "./dashboard/ToastNotification";
 import KaiDocumentModal from "./KaiDocumentModal";
 import MasterDataTab from "./dashboard/MasterDataTab";
+import UserManagementTab from "./dashboard/UserManagementTab";
+import { ManagedUserItem } from "@/app/actions/users";
 import { MasterDataLists, EMPTY_MASTER_DATA } from "@/lib/masterDataRules";
 import { HolidayItem } from "@/lib/holidayRules";
 
@@ -42,6 +44,7 @@ interface DashboardClientProps {
   currentUser: UserSummary;
   masterData?: MasterDataLists;
   holidays?: HolidayItem[];
+  users?: ManagedUserItem[];
 }
 
 export default function DashboardClient({
@@ -50,6 +53,7 @@ export default function DashboardClient({
   currentUser,
   masterData = EMPTY_MASTER_DATA,
   holidays = [],
+  users,
 }: DashboardClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -69,6 +73,7 @@ export default function DashboardClient({
   }, [searchParams]);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isUsersOpen, setIsUsersOpen] = useState(false);
 
   // Filters State
   const [searchQuery, setSearchQuery] = useState("");
@@ -345,6 +350,7 @@ export default function DashboardClient({
         activeMenu={activeMenu}
         setActiveMenu={(m) => {
           setIsSettingsOpen(false);
+          setIsUsersOpen(false);
           setActiveMenu(m);
           if (m === "verifications") {
             if (currentUser.role === Role.ADMIN) {
@@ -363,7 +369,15 @@ export default function DashboardClient({
         onOpenDocModal={() => setIsDocModalOpen(true)}
         onResetSpecialFilters={handleResetSpecialFilters}
         isSettingsActive={isSettingsOpen && currentUser.role === Role.ADMIN}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenSettings={() => {
+          setIsUsersOpen(false);
+          setIsSettingsOpen(true);
+        }}
+        isUsersActive={isUsersOpen && currentUser.role === Role.ADMIN}
+        onOpenUsers={() => {
+          setIsSettingsOpen(false);
+          setIsUsersOpen(true);
+        }}
       />
 
       {/* 2. Main Content Area (Disembunyikan saat mencetak agar hanya modal dokumen KAI yang dicetak) */}
@@ -379,7 +393,9 @@ export default function DashboardClient({
 
         {/* Main Body */}
         <main className="p-4 sm:p-6 md:p-8 space-y-6 max-w-7xl mx-auto w-full">
-          {isSettingsOpen && currentUser.role === Role.ADMIN ? (
+          {isUsersOpen && currentUser.role === Role.ADMIN ? (
+            <UserManagementTab users={users} currentUserId={currentUser.id} onNotify={showToast} />
+          ) : isSettingsOpen && currentUser.role === Role.ADMIN ? (
             <MasterDataTab masterData={masterData} holidays={holidays} onNotify={showToast} />
           ) : (
           <>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ComplaintData, UserSummary, Role } from "@/types/database";
 import { EMPTY_MASTER_DATA, MasterDataLists, toMasterItem } from "@/lib/masterDataRules";
 import { HolidayItem, toHolidayItem } from "@/lib/holidayRules";
+import { ManagedUserItem } from "@/app/actions/users";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export default async function DashboardPage() {
   let rawPicList: UserSummary[] = [];
   let masterData: MasterDataLists = EMPTY_MASTER_DATA;
   let holidays: HolidayItem[] = [];
+  let managedUsers: ManagedUserItem[] = [];
   let dbError: string | null = null;
 
   try {
@@ -73,19 +75,44 @@ export default async function DashboardPage() {
     const holidayRows = await prisma.holiday.findMany({ orderBy: { date: "asc" } });
     holidays = holidayRows.map(toHolidayItem);
 
-    // 3. Data master (wilayah, kategori, sumber) hanya dimuat untuk Admin
+    // 3. Data master (wilayah, kategori, sumber) dan daftar pengguna hanya dimuat untuk Admin
     if (user.role === Role.ADMIN) {
       const countComplaints = { _count: { select: { complaints: true } } };
-      const [areas, sources, categories] = await Promise.all([
+      const [areas, sources, categories, allUsers] = await Promise.all([
         prisma.operationalArea.findMany({ orderBy: { name: "asc" }, include: countComplaints }),
         prisma.complaintSource.findMany({ orderBy: { name: "asc" }, include: countComplaints }),
         prisma.complaintCategoryMaster.findMany({ orderBy: { name: "asc" }, include: countComplaints }),
+        prisma.user.findMany({
+          orderBy: [{ isActive: "desc" }, { name: "asc" }],
+          select: {
+            id: true,
+            nipp: true,
+            name: true,
+            role: true,
+            isActive: true,
+            mustChangePassword: true,
+            failedAttempts: true,
+            lockedUntil: true,
+            createdAt: true,
+          },
+        }),
       ]);
       masterData = {
         areas: areas.map(toMasterItem),
         sources: sources.map(toMasterItem),
         categories: categories.map(toMasterItem),
       };
+      managedUsers = allUsers.map((u) => ({
+        id: u.id,
+        nipp: u.nipp,
+        name: u.name,
+        role: u.role as Role,
+        isActive: u.isActive,
+        mustChangePassword: u.mustChangePassword,
+        failedAttempts: u.failedAttempts,
+        lockedUntil: u.lockedUntil ? u.lockedUntil.toISOString() : null,
+        createdAt: u.createdAt.toISOString(),
+      }));
     }
   } catch (err: any) {
     console.error("Terjadi kendala koneksi database:", err);
@@ -140,6 +167,7 @@ export default async function DashboardPage() {
       currentUser={currentUser}
       masterData={masterData}
       holidays={holidays}
+      users={user.role === Role.ADMIN ? managedUsers : undefined}
     />
   );
 }

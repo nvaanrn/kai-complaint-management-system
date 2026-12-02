@@ -189,8 +189,8 @@ export async function createUser(input: {
   }
 }
 
-// 3. Ubah data pengguna: NIPP, nama, role, atau status aktif (Admin)
-export async function updateUser(
+// Helper internal agar updateUser dan setUserActive tidak saling memanggil antar-export "use server"
+async function performUserUpdate(
   id: string,
   input: { nipp?: string; name?: string; role?: string; isActive?: boolean }
 ): Promise<UserActionResult<ManagedUserItem>> {
@@ -290,12 +290,20 @@ export async function updateUser(
   }
 }
 
-// 4. Aktifkan atau nonaktifkan pengguna (wrapper di atas updateUser)
+// 3. Ubah data pengguna: NIPP, nama, role, atau status aktif (Admin)
+export async function updateUser(
+  id: string,
+  input: { nipp?: string; name?: string; role?: string; isActive?: boolean }
+): Promise<UserActionResult<ManagedUserItem>> {
+  return await performUserUpdate(id, input);
+}
+
+// 4. Aktifkan atau nonaktifkan pengguna (Admin)
 export async function setUserActive(
   id: string,
   isActive: boolean
 ): Promise<UserActionResult<ManagedUserItem>> {
-  return updateUser(id, { isActive });
+  return await performUserUpdate(id, { isActive });
 }
 
 // 5. Reset password ke password awal sesuai role, paksa ganti password, dan buka kunci login
