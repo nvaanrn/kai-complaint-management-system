@@ -20,6 +20,7 @@ import {
 } from "@/lib/userRules";
 import { NIPP_MIN_LENGTH, NIPP_MAX_LENGTH } from "@/config/auth";
 import { Role } from "@/types/database";
+import UserImportModal from "./UserImportModal";
 
 interface UserManagementTabProps {
   users?: ManagedUserItem[];
@@ -126,6 +127,7 @@ export default function UserManagementTab({
   const [toggleTarget, setToggleTarget] = useState<ManagedUserItem | null>(null);
   const [toggling, setToggling] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const summary = useMemo(() => {
     let active = 0;
@@ -315,6 +317,17 @@ export default function UserManagementTab({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsImportOpen(true)}
+            title="Impor pengguna baru dari file Excel (.xlsx) dengan pratinjau"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition shadow-2xs cursor-pointer"
+          >
+            <svg className="w-3.5 h-3.5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Impor Excel</span>
+          </button>
           <button
             type="button"
             onClick={handleExportExcel}
@@ -728,6 +741,19 @@ export default function UserManagementTab({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal Impor Excel */}
+      {isImportOpen && (
+        <UserImportModal
+          existingNipps={items.map((u) => u.nipp)}
+          onClose={() => setIsImportOpen(false)}
+          onImported={(message) => {
+            setIsImportOpen(false);
+            onNotify(message);
+            reloadData();
+          }}
+        />
       )}
     </div>
   );

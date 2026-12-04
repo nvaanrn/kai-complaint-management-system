@@ -36,6 +36,20 @@ export interface ManagedUserItem {
   createdAt: string;
 }
 
+export interface ImportUserInputRow {
+  rowNumber?: number;
+  nipp: string;
+  name: string;
+  role: string;
+}
+
+export interface ImportUsersResult {
+  importedCount: number;
+  users: ManagedUserItem[];
+}
+
+const MAX_IMPORT_ROWS = 500;
+
 const USER_SELECT = {
   id: true,
   nipp: true,
@@ -455,6 +469,138 @@ export async function changeOwnPassword(input: {
       success: true,
       data: { redirectTo: "/dashboard" },
       message: "Password berhasil diperbarui. Mengalihkan ke dashboard...",
+    };
+  } catch (error) {
+    return mapUserError(error);
+  }
+}
+
+// 7. Impor banyak pengguna baru dari hasil pratinjau Excel (Admin).
+// Password awal selalu diambil dari konfigurasi server (tidak menerima password dari input/file).
+export async function importUsers(
+  rows: ImportUserInputRow[]
+): Promise<UserActionResult<ImportUsersResult>> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.response;
+
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return fail("Tidak ada data pengguna yang dikirim untuk diimpor.", "VALIDATION_ERROR");
+  }
+  if (rows.length > MAX_IMPORT_ROWS) {
+    return fail(`Maksimal ${MAX_IMPORT_ROWS} pengguna dalam sekali impor.`, "VALIDATION_ERROR");
+  }
+
+  const validatedRows: Array<{ nipp: string; name: string; role: Role }> = [];
+  const seenNipps = new Map<string, number>();
+  const rowErrors: string[] = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const raw = rows[i];
+    const rowLabel = typeof raw?.rowNumber === "number" && raw.rowNumber > 0 ? raw.rowNumber : i + 1;
+    const normalizedRole = typeof raw?.role === "string" ? raw.role.trim().toUpperCase() : raw?.role;
+    const parsed = validateCreateUserInput({
+      nipp: raw?.nipp,
+      name: raw?.name,
+      role: normalizedRole,
+    });
+
+    if (!parsed.valid) {
+      rowErrors.push(`Baris ${rowLabel}: ${parsed.error}`);
+      continue;
+    }
+
+    const prevRow = seenNipps.get(parsed.value.nipp);
+    if (prevRow !== undefined) {
+      rowErrors.push(`Baris ${rowLabel}: NIPP ${parsed.value.nipp} duplikat dengan baris ${prevRow}.`);
+      continue;
+    }
+
+    seenNipps.set(parsed.value.nipp, rowLabel);
+    validatedRows.push({
+      nipp: parsed.value.nipp,
+      name: parsed.value.name,
+      role: parsed.value.role as Role,
+    });
+  }
+
+  if (rowErrors.length > 0) {
+    const preview = rowErrors.slice(0, 3).join(" | ");
+    const suffix = rowErrors.length > 3 ? ` (dan ${rowErrors.length - 3} baris bermasalah lainnya)` : "";
+    return fail(`${preview}${suffix}`, "VALIDATION_ERROR");
+  }
+
+  // Ambil password awal per role dari konfigurasi server dan hash sekali per password unik.
+  const passwordByRole = new Map<Role, string>();
+  for (const item of validatedRows) {
+    if (!passwordByRole.has(item.role)) {
+      const resolved = resolveDefaultPasswordOrFail(item.role);
+      if (!resolved.ok) return resolved.response;
+      passwordByRole.set(item.role, resolved.password);
+    }
+  }
+
+  try {
+    const existingRows = await prisma.user.findMany({
+      where: { nipp: { in: validatedRows.map((r) => r.nipp) } },
+      select: { nipp: true },
+    });
+    if (existingRows.length > 0) {
+      const listed = existingRows.slice(0, 5).map((u) => u.nipp).join(", ");
+      const extra = existingRows.length > 5 ? ` (dan ${existingRows.length - 5} lainnya)` : "";
+      return fail(`NIPP berikut sudah terdaftar di sistem: ${listed}${extra}.`, "DUPLICATE");
+    }
+
+    const hashByPlain = new Map<string, string>();
+    for (const plain of Array.from(new Set(passwordByRole.values()))) {
+      hashByPlain.set(plain, await bcrypt.hash(plain, BCRYPT_ROUNDS));
+    }
+
+    const created = await prisma.$transaction(async (tx) => {
+      const inserted: SelectedUserRow[] = [];
+      for (const item of validatedRows) {
+        const plain = passwordByRole.get(item.role)!;
+        const passwordHash = hashByPlain.get(plain)!;
+        const user = await tx.user.create({
+          data: {
+            nipp: item.nipp,
+            name: item.name,
+            role: item.role,
+            password: passwordHash,
+            isActive: true,
+            mustChangePassword: true,
+          },
+          select: USER_SELECT,
+        });
+        inserted.push(user);
+      }
+
+      await tx.complaintAuditLog.create({
+        data: {
+          action: "USER_IMPORT",
+          newValue: {
+            importedCount: inserted.length,
+            users: inserted.map((u) => ({
+              targetUserId: u.id,
+              nipp: u.nipp,
+              name: u.name,
+              role: u.role,
+            })),
+          },
+          actorId: guard.actor.id,
+        },
+      });
+
+      return inserted;
+    });
+
+    revalidatePath("/dashboard");
+    return {
+      success: true,
+      data: {
+        importedCount: created.length,
+        users: created.map(toManagedUserItem),
+      },
+      message: `Berhasil mengimpor ${created.length} pengguna baru. Semua akun wajib mengganti password saat login pertama.`,
     };
   } catch (error) {
     return mapUserError(error);

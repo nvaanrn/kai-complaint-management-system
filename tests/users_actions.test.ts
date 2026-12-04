@@ -38,6 +38,7 @@ import {
   updateUser,
   setUserActive,
   resetUserPassword,
+  importUsers,
 } from "@/app/actions/users";
 import { Role } from "@/types/database";
 
@@ -359,5 +360,106 @@ describe("Server action user: resetUserPassword", () => {
     const res = await resetUserPassword("tidak-ada");
     expect(res.success).toBe(false);
     expect(res.code).toBe("NOT_FOUND");
+  });
+});
+
+describe("Server action user: importUsers", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env = { ...savedEnv, DEFAULT_PASSWORD: "password123" };
+    delete process.env.DEFAULT_PASSWORD_ADMIN;
+    delete process.env.DEFAULT_PASSWORD_PIC;
+    delete process.env.DEFAULT_PASSWORD_VERIFIKATOR;
+    mocks.getCurrentUser.mockResolvedValue(admin);
+    mocks.transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(mocks.tx));
+    mocks.bcryptHash.mockResolvedValue("$2a$10$importhash");
+  });
+
+  afterEach(() => {
+    process.env = { ...savedEnv };
+  });
+
+  it("menolak unauthenticated dan non-admin", async () => {
+    mocks.getCurrentUser.mockResolvedValue(null);
+    const unauth = await importUsers([{ nipp: "9987459010", name: "Dewi", role: "PIC" }]);
+    expect(unauth.code).toBe("UNAUTHENTICATED");
+
+    mocks.getCurrentUser.mockResolvedValue(pic);
+    const forb = await importUsers([{ nipp: "9987459010", name: "Dewi", role: "PIC" }]);
+    expect(forb.code).toBe("FORBIDDEN");
+    expect(mocks.tx.user.create).not.toHaveBeenCalled();
+  });
+
+  it("menolak batch kosong, duplikat dalam batch, atau data tidak valid tanpa menyentuh DB", async () => {
+    const empty = await importUsers([]);
+    expect(empty.code).toBe("VALIDATION_ERROR");
+
+    const dup = await importUsers([
+      { rowNumber: 2, nipp: "9987459010", name: "Dewi", role: "PIC" },
+      { rowNumber: 3, nipp: "9987459010", name: "Budi", role: "ADMIN" },
+    ]);
+    expect(dup.code).toBe("VALIDATION_ERROR");
+    expect(dup.error).toContain("duplikat");
+    expect(mocks.user.findMany).not.toHaveBeenCalled();
+  });
+
+  it("menolak CONFIG_ERROR jika DEFAULT_PASSWORD belum dikonfigurasi", async () => {
+    delete process.env.DEFAULT_PASSWORD;
+    const res = await importUsers([{ rowNumber: 2, nipp: "9987459010", name: "Dewi", role: "PIC" }]);
+    expect(res.code).toBe("CONFIG_ERROR");
+    expect(mocks.tx.user.create).not.toHaveBeenCalled();
+  });
+
+  it("menolak DUPLICATE jika ada NIPP yang sudah terdaftar di database", async () => {
+    mocks.user.findMany.mockResolvedValue([{ nipp: "9987459010" }]);
+    const res = await importUsers([{ rowNumber: 2, nipp: "9987459010", name: "Dewi", role: "PIC" }]);
+    expect(res.code).toBe("DUPLICATE");
+    expect(res.error).toContain("9987459010");
+    expect(mocks.tx.user.create).not.toHaveBeenCalled();
+  });
+
+  it("mengimpor banyak user dengan password dari env server, mustChangePassword=true, dan mencatat audit USER_IMPORT", async () => {
+    mocks.user.findMany.mockResolvedValue([]);
+    mocks.tx.user.create
+      .mockResolvedValueOnce(makeUserRow({ id: "u-1", nipp: "0012345678", name: "Dewi Lestari", role: Role.PIC }))
+      .mockResolvedValueOnce(makeUserRow({ id: "u-2", nipp: "998745900112345678", name: "Andi Verif", role: Role.VERIFIKATOR }));
+    mocks.tx.complaintAuditLog.create.mockResolvedValue({ id: "log-import" });
+
+    const payload = [
+      { rowNumber: 2, nipp: "0012345678", name: "Dewi   Lestari", role: "pic", password: "ignoredPassword" },
+      { rowNumber: 3, nipp: "998745900112345678", name: "Andi Verif", role: "VERIFIKATOR" },
+    ] as unknown as Array<{ rowNumber?: number; nipp: string; name: string; role: string }>;
+
+    const res = await importUsers(payload);
+    expect(res.success).toBe(true);
+    expect(res.data?.importedCount).toBe(2);
+    expect(res.data?.users).toHaveLength(2);
+    expect(res.data?.users[0].nipp).toBe("0012345678");
+    // Hash password server di-cache sekali untuk password plain yang sama
+    expect(mocks.bcryptHash).toHaveBeenCalledTimes(1);
+    expect(mocks.bcryptHash).toHaveBeenCalledWith("password123", 10);
+
+    expect(mocks.tx.user.create).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        data: {
+          nipp: "0012345678",
+          name: "Dewi Lestari",
+          role: Role.PIC,
+          password: "$2a$10$importhash",
+          isActive: true,
+          mustChangePassword: true,
+        },
+      })
+    );
+
+    const auditCall = mocks.tx.complaintAuditLog.create.mock.calls[0][0].data;
+    expect(auditCall.action).toBe("USER_IMPORT");
+    expect(auditCall.newValue.importedCount).toBe(2);
+    expect(JSON.stringify(res)).not.toContain("password123");
+    expect(JSON.stringify(res)).not.toContain("$2a$10$importhash");
+    expect(JSON.stringify(auditCall)).not.toContain("password123");
+    expect(JSON.stringify(auditCall)).not.toContain("$2a$10$importhash");
+    expect(JSON.stringify(auditCall)).not.toContain("ignoredPassword");
   });
 });

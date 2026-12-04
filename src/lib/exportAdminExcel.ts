@@ -302,3 +302,53 @@ export async function exportMasterDataToExcel(
 
   return finalizeWorkbook(workbook, filenamePrefix, now);
 }
+
+/**
+ * Unduh template Excel (.xlsx) untuk impor user.
+ * Kolom NIPP diformat sebagai teks (@) hingga 500 baris agar nol di depan dan NIPP >15 digit tidak rusak.
+ */
+export async function downloadUserImportTemplate(
+  options: AdminExcelExportOptions = {}
+): Promise<ExcelExportResult> {
+  const now = options.now ?? new Date();
+  const filenamePrefix = options.filenamePrefix || "Template_Impor_User_SPKP";
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
+  workbook.created = now;
+  workbook.modified = now;
+
+  const ws = appendStyledSheet(
+    workbook,
+    "Data User",
+    [
+      { header: "NIPP", width: 22, align: "left", numFmt: "@" },
+      { header: "Nama", width: 32, align: "left" },
+      { header: "Role", width: 16, align: "center" },
+    ],
+    []
+  );
+
+  // Format sel NIPP baris 2..501 sebagai teks (@) agar Excel tidak mengubah angka NIPP menjadi angka/ilmiah.
+  for (let r = 2; r <= 501; r++) {
+    ws.getCell(r, 1).numFmt = "@";
+  }
+
+  appendStyledSheet(
+    workbook,
+    "Petunjuk",
+    [
+      { header: "Kolom", width: 16, align: "left" },
+      { header: "Aturan Pengisian", width: 56, align: "left" },
+      { header: "Contoh", width: 24, align: "left", numFmt: "@" },
+    ],
+    [
+      ["NIPP", "Wajib angka 8 sampai 18 digit. Pastikan sel berformat Teks (@) agar nol di depan tidak hilang.", "0087459010"],
+      ["Nama", "Nama lengkap pengguna, maksimal 100 karakter.", "Budi Santoso"],
+      ["Role", "Isi salah satu: ADMIN, PIC, atau VERIFIKATOR.", "PIC"],
+      ["Password", "Tidak perlu diisi. Password awal diambil dari konfigurasi server dan wajib diganti saat login pertama.", "(otomatis dari server)"],
+    ]
+  );
+
+  return finalizeWorkbook(workbook, filenamePrefix, now);
+}
