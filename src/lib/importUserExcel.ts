@@ -5,6 +5,7 @@ import {
   validateUserNipp,
   validateUserRole,
 } from "@/lib/userRules";
+import { normalizeHeaderKey, readCellAsText } from "@/lib/excelReadHelpers";
 
 export const USER_IMPORT_MAX_ROWS = 500;
 export const USER_IMPORT_MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -33,67 +34,6 @@ export type UserImportParseResult =
       ok: false;
       error: string;
     };
-
-interface CellTextResult {
-  text: string;
-  fromNumberCell: boolean;
-  precisionLost: boolean;
-}
-
-function normalizeHeaderKey(raw: string): string {
-  return raw.toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-
-function extractPrimitiveText(
-  val: unknown,
-  fromNumberCell = false,
-  precisionLost = false
-): CellTextResult {
-  if (val === null || val === undefined) {
-    return { text: "", fromNumberCell, precisionLost };
-  }
-  if (typeof val === "string") {
-    return { text: val.trim(), fromNumberCell, precisionLost };
-  }
-  if (typeof val === "number") {
-    const lost = !Number.isFinite(val) || !Number.isInteger(val) || !Number.isSafeInteger(val);
-    return { text: String(val), fromNumberCell: true, precisionLost: lost };
-  }
-  if (typeof val === "boolean") {
-    return { text: val ? "true" : "false", fromNumberCell, precisionLost };
-  }
-  if (val instanceof Date) {
-    return { text: val.toISOString(), fromNumberCell, precisionLost };
-  }
-  if (typeof val === "object") {
-    const obj = val as Record<string, unknown>;
-    if (Array.isArray(obj.richText)) {
-      const joined = obj.richText
-        .map((part) => (part && typeof part === "object" ? String((part as { text?: unknown }).text ?? "") : ""))
-        .join("");
-      return { text: joined.trim(), fromNumberCell, precisionLost };
-    }
-    if ("result" in obj) {
-      return extractPrimitiveText(obj.result, fromNumberCell, precisionLost);
-    }
-    if ("text" in obj) {
-      return extractPrimitiveText(obj.text, fromNumberCell, precisionLost);
-    }
-    if ("error" in obj) {
-      return { text: "", fromNumberCell, precisionLost: false };
-    }
-  }
-  return { text: String(val).trim(), fromNumberCell, precisionLost };
-}
-
-/**
- * Membaca nilai sel Excel sebagai TEKS.
- * Untuk sel NIPP yang telanjur disimpan Excel sebagai angka (>15 digit / desimal),
- * flag precisionLost ditandai agar dapat ditolak dengan pesan yang jelas.
- */
-function readCellAsText(cell: ExcelJS.Cell): CellTextResult {
-  return extractPrimitiveText(cell.value);
-}
 
 const NIPP_HEADERS = new Set(["nipp", "nip"]);
 const NAME_HEADERS = new Set(["nama", "namalengkap", "name", "fullname"]);

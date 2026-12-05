@@ -3,6 +3,7 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import HolidayManager from "./HolidayManager";
+import MasterDataImportModal from "./MasterDataImportModal";
 import { HolidayItem } from "@/lib/holidayRules";
 import {
   createMasterItem,
@@ -49,6 +50,7 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
   const [toDelete, setToDelete] = useState<MasterItem | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const refresh = () => startTransition(() => router.refresh());
   const activeTab = TABS.find((t) => t.kind === kind) ?? TABS[0];
@@ -159,18 +161,31 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
             akun pengguna berperan PIC dan dikelola di menu Manajemen User.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleExportExcel}
-          disabled={exporting}
-          title="Unduh seluruh Master Data (Wilayah, Kategori, Sumber, dan Hari Libur) ke Excel (.xlsx)"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition shadow-2xs cursor-pointer self-start sm:self-auto shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span>{exporting ? "Mengekspor..." : "Ekspor Excel"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsImportOpen(true)}
+            title="Impor Master Data dari file Excel (.xlsx) dengan pratinjau"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition shadow-2xs cursor-pointer"
+          >
+            <svg className="w-3.5 h-3.5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Impor Excel</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={exporting}
+            title="Unduh seluruh Master Data (Wilayah, Kategori, Sumber, dan Hari Libur) ke Excel (.xlsx)"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>{exporting ? "Mengekspor..." : "Ekspor Excel"}</span>
+          </button>
+        </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
@@ -430,6 +445,21 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal impor Excel Master Data */}
+      {isImportOpen && (
+        <MasterDataImportModal
+          masterData={masterData}
+          holidays={holidays}
+          fallbackKind={showHolidays ? "holiday" : kind}
+          onClose={() => setIsImportOpen(false)}
+          onImported={(message) => {
+            setIsImportOpen(false);
+            onNotify(message);
+            refresh();
+          }}
+        />
       )}
     </div>
   );

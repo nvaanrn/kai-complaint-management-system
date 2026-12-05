@@ -352,3 +352,77 @@ export async function downloadUserImportTemplate(
 
   return finalizeWorkbook(workbook, filenamePrefix, now);
 }
+
+/**
+ * Unduh template Excel (.xlsx) untuk impor Master Data (Wilayah, Kategori, Sumber, dan Hari Libur).
+ */
+export async function downloadMasterDataImportTemplate(
+  options: AdminExcelExportOptions = {}
+): Promise<ExcelExportResult> {
+  const now = options.now ?? new Date();
+  const filenamePrefix = options.filenamePrefix || "Template_Impor_Master_Data_SPKP";
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
+  workbook.created = now;
+  workbook.modified = now;
+
+  appendStyledSheet(
+    workbook,
+    "Wilayah Operasional",
+    [{ header: "Nama", width: 36, align: "left" }],
+    []
+  );
+
+  appendStyledSheet(
+    workbook,
+    "Kategori Keluhan",
+    [
+      { header: "Nama", width: 34, align: "left" },
+      { header: "Target SLA (Hari Kerja)", width: 24, align: "center" },
+      { header: "Deskripsi", width: 44, align: "left" },
+    ],
+    []
+  );
+
+  appendStyledSheet(
+    workbook,
+    "Sumber Keluhan",
+    [{ header: "Nama", width: 36, align: "left" }],
+    []
+  );
+
+  const wsHoliday = appendStyledSheet(
+    workbook,
+    "Hari Libur",
+    [
+      { header: "Tanggal", width: 16, align: "center", numFmt: "@" },
+      { header: "Keterangan", width: 40, align: "left" },
+    ],
+    []
+  );
+  for (let r = 2; r <= 501; r++) {
+    wsHoliday.getCell(r, 1).numFmt = "@";
+  }
+
+  appendStyledSheet(
+    workbook,
+    "Petunjuk",
+    [
+      { header: "Sheet / Kolom", width: 28, align: "left" },
+      { header: "Aturan Pengisian", width: 58, align: "left" },
+      { header: "Contoh", width: 26, align: "left", numFmt: "@" },
+    ],
+    [
+      ["Wilayah Operasional > Nama", "Wajib diisi, maksimal 100 karakter, tidak boleh duplikat.", "Daop 3 Cirebon"],
+      ["Kategori Keluhan > Nama", "Wajib diisi, maksimal 100 karakter, tidak boleh duplikat.", "Keterlambatan Kereta"],
+      ["Kategori Keluhan > Target SLA", "Bilangan bulat 1 sampai 30 (hari kerja; 1 hari = 24 jam).", "2"],
+      ["Kategori Keluhan > Deskripsi", "Opsional, maksimal 500 karakter.", "Keluhan jadwal keberangkatan"],
+      ["Sumber Keluhan > Nama", "Wajib diisi, maksimal 100 karakter, tidak boleh duplikat.", "WhatsApp Resmi KAI"],
+      ["Hari Libur > Tanggal", "Wajib format YYYY-MM-DD (teks @ atau tanggal Excel).", "2026-08-17"],
+      ["Hari Libur > Keterangan", "Wajib diisi, maksimal 120 karakter.", "HUT Kemerdekaan RI"],
+    ]
+  );
+
+  return finalizeWorkbook(workbook, filenamePrefix, now);
+}
