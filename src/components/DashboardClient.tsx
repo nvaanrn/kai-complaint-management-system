@@ -32,6 +32,7 @@ import ToastNotification from "./dashboard/ToastNotification";
 import KaiDocumentModal from "./KaiDocumentModal";
 import MasterDataTab from "./dashboard/MasterDataTab";
 import UserManagementTab from "./dashboard/UserManagementTab";
+import PicReportModal from "./dashboard/PicReportModal";
 import { ManagedUserItem } from "@/app/actions/users";
 import { MasterDataLists, EMPTY_MASTER_DATA } from "@/lib/masterDataRules";
 import { HolidayItem } from "@/lib/holidayRules";
@@ -87,6 +88,7 @@ export default function DashboardClient({
   // Modals State
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isDocModalOpen, setIsDocModalOpen] = useState(false);
+  const [isPicReportOpen, setIsPicReportOpen] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState<ComplaintData | null>(null);
   const [selectedViewComplaint, setSelectedViewComplaint] = useState<ComplaintData | null>(null);
   const [complaintToDelete, setComplaintToDelete] = useState<ComplaintData | null>(null);
@@ -367,6 +369,9 @@ export default function DashboardClient({
         isOpenMobile={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
         onOpenDocModal={() => setIsDocModalOpen(true)}
+        onOpenPicReport={
+          currentUser.role === Role.PIC ? () => setIsPicReportOpen(true) : undefined
+        }
         onResetSpecialFilters={handleResetSpecialFilters}
         isSettingsActive={isSettingsOpen && currentUser.role === Role.ADMIN}
         onOpenSettings={() => {
@@ -475,6 +480,7 @@ export default function DashboardClient({
                     setActiveSpecialFilter(null);
                     setStatusFilter(status);
                   }}
+                  onOpenPicReport={() => setIsPicReportOpen(true)}
                   activeSpecialFilter={
                     activeSpecialFilter === "my_tasks" ||
                     activeSpecialFilter === "revisions"
@@ -653,6 +659,14 @@ export default function DashboardClient({
           currentUser={currentUser}
           onClose={() => setIsDocModalOpen(false)}
           onDocumentPublished={() => router.refresh()}
+        />
+      )}
+
+      {/* Modal 6: Laporan PIC per Status dengan Penanda Keterlambatan (Khusus PIC) */}
+      {isPicReportOpen && currentUser.role === Role.PIC && (
+        <PicReportModal
+          onClose={() => setIsPicReportOpen(false)}
+          onNotify={showToast}
         />
       )}
 

@@ -7,6 +7,7 @@ interface PicOverviewProps {
   onFilterMyTasks: () => void;
   onFilterRevisions: () => void;
   onSelectStatusFilter: (status: string) => void;
+  onOpenPicReport?: () => void;
   activeSpecialFilter?: "my_tasks" | "revisions" | null;
   statusFilter: string;
 }
@@ -17,6 +18,7 @@ export default function PicOverview({
   onFilterMyTasks,
   onFilterRevisions,
   onSelectStatusFilter,
+  onOpenPicReport,
   activeSpecialFilter,
   statusFilter,
 }: PicOverviewProps) {
@@ -179,6 +181,15 @@ export default function PicOverview({
             </span>
           </div>
         </div>
+        {onOpenPicReport && (
+          <button
+            type="button"
+            onClick={onOpenPicReport}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-sm cursor-pointer self-start sm:self-center shrink-0"
+          >
+            <span>Cetak Laporan per Status</span>
+          </button>
+        )}
       </div>
     </div>
   );

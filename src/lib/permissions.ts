@@ -107,4 +107,9 @@ export const Permissions = {
   canExportDocument: (user: UserSession | null): boolean => {
     return user !== null && user.role === Role.ADMIN;
   },
+
+  // Cetak laporan PIC per status dengan penanda keterlambatan: Hanya oleh PIC (data milik sendiri)
+  canPrintPicReport: (user: UserSession | null): boolean => {
+    return user !== null && user.role === Role.PIC;
+  },
 };
