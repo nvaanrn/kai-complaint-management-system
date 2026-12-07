@@ -425,7 +425,7 @@ export function PicReportPdf({ report, logoUrl }: PicReportPdfProps) {
                 <Text>Tanggal</Text>
               </View>
               <View style={styles.metaValue}>
-                <Text style={{ fontFamily: "Helvetica" }}>: {docDate}</Text>
+                <Text style={{ fontFamily: "Helvetica" }}>: {DOCUMENT_HEADER.DOCUMENT_DATE}</Text>
               </View>
             </View>
             <View style={styles.metaRow}>

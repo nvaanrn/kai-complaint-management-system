@@ -29,10 +29,13 @@ import ComplaintActionModal from "./dashboard/ComplaintActionModal";
 import ComplaintCreateModal from "./dashboard/ComplaintCreateModal";
 import ComplaintDeleteModal from "./dashboard/ComplaintDeleteModal";
 import ToastNotification from "./dashboard/ToastNotification";
-import KaiDocumentModal from "./KaiDocumentModal";
 import MasterDataTab from "./dashboard/MasterDataTab";
 import UserManagementTab from "./dashboard/UserManagementTab";
 import PicReportModal from "./dashboard/PicReportModal";
+import PeriodicReportsTab from "./dashboard/PeriodicReportsTab";
+import PeriodicReportPreviewModal, {
+  PeriodicPreviewPayload,
+} from "./dashboard/PeriodicReportPreviewModal";
 import { ManagedUserItem } from "@/app/actions/users";
 import { MasterDataLists, EMPTY_MASTER_DATA } from "@/lib/masterDataRules";
 import { HolidayItem } from "@/lib/holidayRules";
@@ -75,6 +78,7 @@ export default function DashboardClient({
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isUsersOpen, setIsUsersOpen] = useState(false);
+  const [isPeriodicReportsOpen, setIsPeriodicReportsOpen] = useState(false);
 
   // Filters State
   const [searchQuery, setSearchQuery] = useState("");
@@ -87,8 +91,8 @@ export default function DashboardClient({
 
   // Modals State
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isDocModalOpen, setIsDocModalOpen] = useState(false);
   const [isPicReportOpen, setIsPicReportOpen] = useState(false);
+  const [periodicPreview, setPeriodicPreview] = useState<PeriodicPreviewPayload | null>(null);
   const [selectedComplaint, setSelectedComplaint] = useState<ComplaintData | null>(null);
   const [selectedViewComplaint, setSelectedViewComplaint] = useState<ComplaintData | null>(null);
   const [complaintToDelete, setComplaintToDelete] = useState<ComplaintData | null>(null);
@@ -101,9 +105,12 @@ export default function DashboardClient({
   // Toast Notification State
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
-  const showToast = (message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-  };
+  const showToast = React.useCallback(
+    (message: string, type: "success" | "error" = "success") => {
+      setToast({ message, type });
+    },
+    []
+  );
 
   const holidayKeys = React.useMemo(() => holidays.map((h) => h.date), [holidays]);
 
@@ -353,6 +360,7 @@ export default function DashboardClient({
         setActiveMenu={(m) => {
           setIsSettingsOpen(false);
           setIsUsersOpen(false);
+          setIsPeriodicReportsOpen(false);
           setActiveMenu(m);
           if (m === "verifications") {
             if (currentUser.role === Role.ADMIN) {
@@ -368,7 +376,6 @@ export default function DashboardClient({
         pendingVerifications={countVerif}
         isOpenMobile={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
-        onOpenDocModal={() => setIsDocModalOpen(true)}
         onOpenPicReport={
           currentUser.role === Role.PIC ? () => setIsPicReportOpen(true) : undefined
         }
@@ -376,12 +383,20 @@ export default function DashboardClient({
         isSettingsActive={isSettingsOpen && currentUser.role === Role.ADMIN}
         onOpenSettings={() => {
           setIsUsersOpen(false);
+          setIsPeriodicReportsOpen(false);
           setIsSettingsOpen(true);
         }}
         isUsersActive={isUsersOpen && currentUser.role === Role.ADMIN}
         onOpenUsers={() => {
           setIsSettingsOpen(false);
+          setIsPeriodicReportsOpen(false);
           setIsUsersOpen(true);
+        }}
+        isPeriodicReportsActive={isPeriodicReportsOpen}
+        onOpenPeriodicReports={() => {
+          setIsSettingsOpen(false);
+          setIsUsersOpen(false);
+          setIsPeriodicReportsOpen(true);
         }}
       />
 
@@ -402,6 +417,12 @@ export default function DashboardClient({
             <UserManagementTab users={users} currentUserId={currentUser.id} onNotify={showToast} />
           ) : isSettingsOpen && currentUser.role === Role.ADMIN ? (
             <MasterDataTab masterData={masterData} holidays={holidays} onNotify={showToast} />
+          ) : isPeriodicReportsOpen ? (
+            <PeriodicReportsTab
+              currentUser={currentUser}
+              onOpenPreview={(payload) => setPeriodicPreview(payload)}
+              onNotify={showToast}
+            />
           ) : (
           <>
           {activeMenu === "overview" && (
@@ -579,7 +600,6 @@ export default function DashboardClient({
                 ? (item) => setComplaintToDelete(item)
                 : undefined
             }
-            onOpenDocModal={() => setIsDocModalOpen(true)}
             onExportExcel={
               currentUser.role === Role.ADMIN
                 ? async () => {
@@ -652,20 +672,19 @@ export default function DashboardClient({
         />
       )}
 
-      {/* Modal 5: Dokumen Cetak KAI FR.SM/TI/033.001 */}
-      {isDocModalOpen && (
-        <KaiDocumentModal
-          complaints={complaints}
-          currentUser={currentUser}
-          onClose={() => setIsDocModalOpen(false)}
-          onDocumentPublished={() => router.refresh()}
-        />
-      )}
-
-      {/* Modal 6: Laporan PIC per Status dengan Penanda Keterlambatan (Khusus PIC) */}
+      {/* Modal 5: Laporan PIC per Status dengan Penanda Keterlambatan (Khusus PIC) */}
       {isPicReportOpen && currentUser.role === Role.PIC && (
         <PicReportModal
           onClose={() => setIsPicReportOpen(false)}
+          onNotify={showToast}
+        />
+      )}
+
+      {/* Modal 7: Pratinjau / Cetak / PDF Laporan Periodik (Bulanan & Harian/Mingguan) */}
+      {periodicPreview && (
+        <PeriodicReportPreviewModal
+          preview={periodicPreview}
+          onClose={() => setPeriodicPreview(null)}
           onNotify={showToast}
         />
       )}

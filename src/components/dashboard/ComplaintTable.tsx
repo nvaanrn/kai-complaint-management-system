@@ -22,7 +22,6 @@ interface ComplaintTableProps {
   onOpenAction: (item: ComplaintData) => void;
   onDeleteComplaint?: (item: ComplaintData) => void;
   onExportExcel?: () => void;
-  onOpenDocModal?: () => void;
   isAssignedToCurrentUser: (item: ComplaintData) => boolean;
   holidayKeys?: readonly string[];
   /** Nama sumber aktif dari Master Data untuk filter Sumber. Jika kosong, memakai enam sumber bawaan. */
@@ -45,7 +44,6 @@ export default function ComplaintTable({
   onOpenAction,
   onDeleteComplaint,
   onExportExcel,
-  onOpenDocModal,
   isAssignedToCurrentUser,
   holidayKeys,
   sourceNames,
@@ -221,23 +219,9 @@ export default function ComplaintTable({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
-          {/* Tombol Aksi Dokumen Resmi & Ekspor — Khusus Role ADMIN */}
+          {/* Tombol Ekspor Rekap Excel — Khusus Role ADMIN */}
           {currentUser.role === Role.ADMIN && (
             <div className="flex items-center gap-2">
-              {onOpenDocModal && (
-                <button
-                  onClick={onOpenDocModal}
-                  type="button"
-                  title="Penerbitan dan pengesahan dokumen resmi KAI FR.SM/TI/033.001"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer shadow-2xs active:scale-95"
-                >
-                  <svg className="w-3.5 h-3.5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <span>Terbitkan Dokumen</span>
-                </button>
-              )}
-
               {onExportExcel && (
                 <button
                   onClick={onExportExcel}

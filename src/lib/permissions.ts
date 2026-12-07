@@ -112,4 +112,12 @@ export const Permissions = {
   canPrintPicReport: (user: UserSession | null): boolean => {
     return user !== null && user.role === Role.PIC;
   },
+
+  // Melihat arsip bulanan (read-only) & mencetak laporan harian/mingguan manual: semua role aktif
+  canViewPeriodicReports: (user: UserSession | null): boolean => {
+    return (
+      user !== null &&
+      (user.role === Role.ADMIN || user.role === Role.PIC || user.role === Role.VERIFIKATOR)
+    );
+  },
 };

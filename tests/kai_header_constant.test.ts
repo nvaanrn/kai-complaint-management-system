@@ -16,6 +16,7 @@ describe("R7: kop dokumen paten", () => {
       const result = await exportComplaintsToExcel([]);
       const ws = result.workbook.getWorksheet("FR.SM.TI.033.001")!;
       expect(ws.getCell("H1").value?.toString()).toBe(`: ${DOCUMENT_HEADER.DOCUMENT_NUMBER}`);
+      expect(ws.getCell("H2").value?.toString()).toBe(`: ${DOCUMENT_HEADER.DOCUMENT_DATE}`);
       expect(ws.getCell("H3").value?.toString()).toBe(`: ${DOCUMENT_HEADER.VERSION}`);
       vi.useRealTimers();
     }

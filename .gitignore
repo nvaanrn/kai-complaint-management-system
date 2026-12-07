@@ -75,6 +75,12 @@ public/uploads/*
 !public/uploads/.gitkeep
 
 # ==============================
+# Monthly Report Archives
+# ==============================
+storage/monthly-reports/*
+!storage/monthly-reports/.gitkeep
+
+# ==============================
 # Temporary / Scratch
 # ==============================
 scratch/

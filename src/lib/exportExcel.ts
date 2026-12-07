@@ -63,8 +63,9 @@ export async function exportComplaintsToExcel(
       ? { filenamePrefix: options }
       : options || {};
 
-  // R7: nomor dan versi kop bersifat paten, hanya dari konstanta.
+  // R7: nomor, tanggal, dan versi kop bersifat paten, hanya dari konstanta.
   const docNumber = DOCUMENT_HEADER.DOCUMENT_NUMBER;
+  const headerDate = DOCUMENT_HEADER.DOCUMENT_DATE;
   const docDate =
     opts.documentDate ||
     new Date().toLocaleDateString("id-ID", {
@@ -188,7 +189,7 @@ export async function exportComplaintsToExcel(
 
   ws.mergeCells("H2:J2");
   const cellH2 = ws.getCell("H2");
-  cellH2.value = `: ${docDate}`;
+  cellH2.value = `: ${headerDate}`;
   cellH2.font = { name: "Arial", size: 8, color: { argb: "FF000000" } };
   cellH2.alignment = { horizontal: "left", vertical: "middle", indent: 1 };
   applyRangeBorders(ws, 2, 8, 2, 10, "thin");

@@ -307,7 +307,7 @@ export function KaiDocumentPdf({
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Tanggal</Text>
-              <Text style={styles.metaValue}>: {documentDate}</Text>
+              <Text style={styles.metaValue}>: {DOCUMENT_HEADER.DOCUMENT_DATE}</Text>
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Versi</Text>

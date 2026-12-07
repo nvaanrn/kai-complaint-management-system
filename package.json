@@ -11,6 +11,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:backup": "ts-node scripts/backup-db.ts",
+    "report:monthly": "ts-node scripts/run-monthly-report.ts",
     "test": "vitest run"
   },
   "dependencies": {

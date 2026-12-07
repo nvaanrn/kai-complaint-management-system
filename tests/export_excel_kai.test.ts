@@ -103,7 +103,7 @@ describe("Revisi Ekspor Excel SPKP Sesuai Referensi Visual PDF Dokumen Resmi KAI
     expect(ws.getCell("H1").value?.toString()).toContain(DOCUMENT_HEADER.DOCUMENT_NUMBER);
 
     expect(ws.getCell("G2").value?.toString()).toBe("Tanggal");
-    expect(ws.getCell("H2").value?.toString()).toContain("26 Oktober 2026");
+    expect(ws.getCell("H2").value?.toString()).toContain(DOCUMENT_HEADER.DOCUMENT_DATE);
 
     expect(ws.getCell("G3").value?.toString()).toBe("Versi");
     expect(ws.getCell("H3").value?.toString()).toContain(DOCUMENT_HEADER.VERSION);

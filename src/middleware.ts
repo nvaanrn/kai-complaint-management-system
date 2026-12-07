@@ -10,7 +10,8 @@ export const config = {
      * - Gambar statis (.svg, .png, .jpg, dll)
      * - /login (halaman login itu sendiri)
      * - /api/auth (NextAuth route handler)
+     * - /api/cron (endpoint penjadwal laporan otomatis berbasis CRON_SECRET)
      */
-    "/((?!_next/static|_next/image|favicon.ico|login|api/auth|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|login|api/auth|api/cron|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

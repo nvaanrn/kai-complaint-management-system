@@ -44,6 +44,12 @@ export enum DocumentStatus {
   SUPERSEDED = "SUPERSEDED",
 }
 
+export enum MonthlyReportStatus {
+  PENDING = "PENDING",
+  SUCCESS = "SUCCESS",
+  FAILED = "FAILED",
+}
+
 export enum AuditAction {
   CREATE_COMPLAINT = "CREATE_COMPLAINT",
   UPDATE_COMPLAINT = "UPDATE_COMPLAINT",

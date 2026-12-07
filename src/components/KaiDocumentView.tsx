@@ -108,7 +108,7 @@ export default function KaiDocumentView({
             </div>
             <div className="grid grid-cols-12 divide-x divide-black py-1">
               <span className="col-span-5 px-2 font-medium">Tanggal</span>
-              <span className="col-span-7 px-2 font-medium truncate">: {documentDate}</span>
+              <span className="col-span-7 px-2 font-medium truncate">: {DOCUMENT_HEADER.DOCUMENT_DATE}</span>
             </div>
             <div className="grid grid-cols-12 divide-x divide-black py-1">
               <span className="col-span-5 px-2 font-medium">Versi</span>
