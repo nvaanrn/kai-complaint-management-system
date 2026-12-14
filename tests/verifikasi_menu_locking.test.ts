@@ -36,56 +36,48 @@ describe("Audit & Pengujian: Menu Verifikasi & Penguncian Data Terverifikasi", (
     id: "c-draft",
     picId: "pic-1",
     status: ComplaintStatus.BELUM_DITANGANI,
-    documentId: null,
   };
 
   const inProgressComplaint: ComplaintSummary = {
     id: "c-progress",
     picId: "pic-1",
     status: ComplaintStatus.DALAM_PENANGANAN,
-    documentId: null,
   };
 
   const pendingVerificationComplaint: ComplaintSummary = {
     id: "c-pending-verif",
     picId: "pic-1",
     status: ComplaintStatus.MENUNGGU_VERIFIKASI,
-    documentId: null,
   };
 
-  const verifiedComplaintNoDoc: ComplaintSummary = {
+  const verifiedComplaint1: ComplaintSummary = {
     id: "c-verified-1",
     picId: "pic-1",
     status: ComplaintStatus.TERVERIFIKASI,
-    documentId: null,
   };
 
-  const verifiedComplaintWithDoc: ComplaintSummary = {
+  const verifiedComplaint2: ComplaintSummary = {
     id: "c-verified-2",
     picId: "pic-1",
     status: ComplaintStatus.TERVERIFIKASI,
-    documentId: "doc-kai-001",
   };
 
   describe("1. Penguncian Penghapusan (Data Locking - Deletion)", () => {
-    it("Admin hanya boleh menghapus keluhan draft/belum terverifikasi dan belum berdokumen", () => {
+    it("Admin hanya boleh menghapus keluhan draft/belum terverifikasi", () => {
       expect(Permissions.canDeleteComplaint(adminUser, draftComplaint)).toBe(true);
       expect(Permissions.canDeleteComplaint(adminUser, inProgressComplaint)).toBe(true);
     });
 
-    it("Admin DITOLAK menghapus keluhan berstatus TERVERIFIKASI meskipun belum terbit dokumen", () => {
-      expect(Permissions.canDeleteComplaint(adminUser, verifiedComplaintNoDoc)).toBe(false);
-    });
-
-    it("Admin DITOLAK menghapus keluhan berstatus TERVERIFIKASI yang sudah memiliki dokumen", () => {
-      expect(Permissions.canDeleteComplaint(adminUser, verifiedComplaintWithDoc)).toBe(false);
+    it("Admin DITOLAK menghapus keluhan berstatus TERVERIFIKASI", () => {
+      expect(Permissions.canDeleteComplaint(adminUser, verifiedComplaint1)).toBe(false);
+      expect(Permissions.canDeleteComplaint(adminUser, verifiedComplaint2)).toBe(false);
     });
 
     it("PIC dan Verifikator mutlak dilarang menghapus keluhan status apa pun", () => {
       expect(Permissions.canDeleteComplaint(picUser1, draftComplaint)).toBe(false);
-      expect(Permissions.canDeleteComplaint(picUser1, verifiedComplaintNoDoc)).toBe(false);
+      expect(Permissions.canDeleteComplaint(picUser1, verifiedComplaint1)).toBe(false);
       expect(Permissions.canDeleteComplaint(verifikatorUser, draftComplaint)).toBe(false);
-      expect(Permissions.canDeleteComplaint(verifikatorUser, verifiedComplaintNoDoc)).toBe(false);
+      expect(Permissions.canDeleteComplaint(verifikatorUser, verifiedComplaint1)).toBe(false);
     });
   });
 
@@ -117,7 +109,7 @@ describe("Audit & Pengujian: Menu Verifikasi & Penguncian Data Terverifikasi", (
     });
 
     it("Keluhan yang sudah TERVERIFIKASI terkunci dari eksekusi penanganan", () => {
-      expect(Permissions.canExecuteComplaint(picUser1, verifiedComplaintNoDoc)).toBe(false);
+      expect(Permissions.canExecuteComplaint(picUser1, verifiedComplaint1)).toBe(false);
     });
   });
 
@@ -126,8 +118,8 @@ describe("Audit & Pengujian: Menu Verifikasi & Penguncian Data Terverifikasi", (
       draftComplaint,
       inProgressComplaint,
       pendingVerificationComplaint,
-      verifiedComplaintNoDoc,
-      verifiedComplaintWithDoc,
+      verifiedComplaint1,
+      verifiedComplaint2,
     ];
 
     it("Role Admin di Menu Verifikasi hanya menerima data dengan status TERVERIFIKASI", () => {

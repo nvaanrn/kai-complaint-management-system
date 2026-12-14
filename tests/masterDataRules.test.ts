@@ -2,8 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   DEFAULT_CATEGORY_NAME,
   buildSelectOptions,
-  LEGACY_CATEGORIES,
-  legacyCategoryFromName,
   selectableCategories,
   decideDeleteAction,
   isMasterKind,
@@ -151,26 +149,7 @@ describe("masterDataRules: buildSelectOptions", () => {
   });
 });
 
-describe("masterDataRules: kategori lama dipertahankan", () => {
-  it("memuat ketujuh kategori lama dengan kode enum aslinya", () => {
-    expect(LEGACY_CATEGORIES.map((c) => c.code)).toEqual([
-      "KESELAMATAN_KEAMANAN",
-      "FASILITAS_KERETA",
-      "FASILITAS_STASIUN",
-      "TIKET_DAN_SISTEM",
-      "PELAYANAN_PETUGAS",
-      "REFUND_DAN_TARIF",
-      "INFORMASI_DAN_LAINNYA",
-    ]);
-  });
-
-  it("memetakan nama master kembali ke kode enum lama", () => {
-    expect(legacyCategoryFromName("Fasilitas Kereta")).toBe("FASILITAS_KERETA");
-    expect(legacyCategoryFromName("  refund   dan tarif ")).toBe("REFUND_DAN_TARIF");
-    expect(legacyCategoryFromName("Kategori Buatan Admin")).toBeNull();
-    expect(legacyCategoryFromName(null)).toBeNull();
-  });
-
+describe("masterDataRules: kategori", () => {
   it("kategori yang boleh dipilih: aktif dan bukan kategori cadangan sistem", () => {
     const items = [
       { id: "1", name: DEFAULT_CATEGORY_NAME, isActive: true, usageCount: 4, slaHours: 24 },

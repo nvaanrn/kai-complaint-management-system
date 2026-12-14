@@ -71,7 +71,6 @@ describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SPKP", () 
       submittedAt?: Date | null;
       completedAt?: Date | null;
       submissionCount: number;
-      documentId?: string | null;
       verifications: Array<{
         id: string;
         verifierId: string;
@@ -206,8 +205,9 @@ describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SPKP", () 
       expect(ticket.completedAt).toBeDefined();
       expect(ticket.submittedAt).not.toEqual(ticket.completedAt);
 
-      // 7. Dokumen diterbitkan sebagai arsip resmi
-      expect(Permissions.canGenerateDocument(adminUser)).toBe(true);
+      // 7. Rekap ekspor & akses laporan periodik sesuai hak akses
+      expect(Permissions.canExportDocument(adminUser)).toBe(true);
+      expect(Permissions.canViewPeriodicReports(verifikatorUser)).toBe(true);
       const archivedSnapshot = [
         {
           complaintId: ticket.id,
@@ -219,8 +219,6 @@ describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SPKP", () 
           verifierName: verifikatorUser.name,
         },
       ];
-      ticket.documentId = "doc-batch-202610-001";
-      expect(ticket.documentId).toBe("doc-batch-202610-001");
       expect(archivedSnapshot[0].customerName).toBe("Raditya Prasetya");
 
       // 8. Permintaan pembukaan kembali (Reopen Request) diajukan
@@ -378,7 +376,8 @@ describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SPKP", () 
       const unauthenticatedUser = null;
       expect(Permissions.canAssignPIC(unauthenticatedUser)).toBe(false);
       expect(Permissions.canVerifyComplaint(unauthenticatedUser)).toBe(false);
-      expect(Permissions.canGenerateDocument(unauthenticatedUser)).toBe(false);
+      expect(Permissions.canExportDocument(unauthenticatedUser)).toBe(false);
+      expect(Permissions.canViewPeriodicReports(unauthenticatedUser)).toBe(false);
       expect(Permissions.canDeleteComplaint(unauthenticatedUser)).toBe(false);
       expect(Permissions.canReviewReopen(unauthenticatedUser)).toBe(false);
     });
@@ -418,7 +417,7 @@ describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SPKP", () 
       expect(emptyRejection.firstError).toContain("Catatan revisi wajib dicantumkan");
     });
 
-    it("Keluhan yang sudah masuk dokumen arsip terbit DILINDUNGI dari penghapusan", () => {
+    it("Keluhan yang sudah TERVERIFIKASI DILINDUNGI dari penghapusan", () => {
       const archivedComplaint: ComplaintSummary = {
         id: "comp-archived",
         status: ComplaintStatus.TERVERIFIKASI,
@@ -426,10 +425,7 @@ describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SPKP", () 
         complaintNumber: "KAI-202610-0099",
       };
 
-      // Diuji via guard: jika complaint.documentId ada, throw error
-      const isDocumentIdPresent = true;
-      const canDeleteArchived = Permissions.canDeleteComplaint(adminUser) && !isDocumentIdPresent;
-      expect(canDeleteArchived).toBe(false);
+      expect(Permissions.canDeleteComplaint(adminUser, archivedComplaint)).toBe(false);
     });
   });
 
@@ -463,7 +459,7 @@ describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SPKP", () 
         AuditAction.SUBMIT_VERIFICATION,
         AuditAction.VERIFY_APPROVED,
         AuditAction.VERIFY_REJECTED,
-        AuditAction.GENERATE_DOCUMENT,
+        AuditAction.DELETE_COMPLAINT,
       ];
 
       requiredAuditActions.forEach((action) => {

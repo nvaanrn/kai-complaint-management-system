@@ -3,14 +3,11 @@
  * Mencegah data tidak valid, nilai string kosong/whitespace, dan input berbahaya.
  */
 
-import { ComplaintCategory } from "@/types/database";
-
 export interface ComplaintInput {
   customerName?: string | null;
   customerContact?: string | null;
   daopOrStation?: string | null;
   source?: string | null;
-  category?: string | null;
   description?: string | null;
   date?: string | Date | null;
   picId?: string | null;
@@ -61,8 +58,6 @@ export {
   LEGACY_SOURCE_MAPPING,
 };
 
-export const VALID_CATEGORIES = Object.values(ComplaintCategory);
-
 /**
  * Validasi form registrasi / edit keluhan pelanggan
  */
@@ -88,10 +83,6 @@ export function validateComplaintInput(input: ComplaintInput): ValidationResult 
   const source = input.source?.trim();
   if (!source) {
     errors.source = "Sumber saluran keluhan wajib dipilih.";
-  }
-
-  if (input.category && !VALID_CATEGORIES.includes(input.category as any)) {
-    errors.category = "Kategori jenis keluhan tidak valid.";
   }
 
   const isValid = Object.keys(errors).length === 0;

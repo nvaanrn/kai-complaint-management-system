@@ -221,11 +221,16 @@ describe("KAI Document Print and PDF Parity & Integrity Tests", () => {
       role: Role.VERIFIKATOR,
     };
 
-    it("Hanya Admin yang berwenang menerbitkan dan mengunci dokumen audit resmi", () => {
-      expect(Permissions.canGenerateDocument(adminUser)).toBe(true);
-      expect(Permissions.canGenerateDocument(picUser)).toBe(false);
-      expect(Permissions.canGenerateDocument(verifikatorUser)).toBe(false);
-      expect(Permissions.canGenerateDocument(null)).toBe(false);
+    it("Hanya Admin yang berwenang mengekspor rekap Excel utama; semua role dapat melihat arsip bulanan", () => {
+      expect(Permissions.canExportDocument(adminUser)).toBe(true);
+      expect(Permissions.canExportDocument(picUser)).toBe(false);
+      expect(Permissions.canExportDocument(verifikatorUser)).toBe(false);
+      expect(Permissions.canExportDocument(null)).toBe(false);
+
+      expect(Permissions.canViewPeriodicReports(adminUser)).toBe(true);
+      expect(Permissions.canViewPeriodicReports(picUser)).toBe(true);
+      expect(Permissions.canViewPeriodicReports(verifikatorUser)).toBe(true);
+      expect(Permissions.canViewPeriodicReports(null)).toBe(false);
     });
 
     it("Keluhan yang belum TERVERIFIKASI tidak dapat diterbitkan sebagai dokumen audit resmi", () => {
@@ -412,51 +417,43 @@ describe("KAI Document Print and PDF Parity & Integrity Tests", () => {
       expect(issue()).toBe("FR.SM/TI/033.001/10-2020");
     });
 
-    it("6. Kegagalan transaksi tidak meninggalkan dokumen parsial", async () => {
-      let docsTable: any[] = [];
-      let complaintsTable: Array<{ id: string; documentId: string | null; status: ComplaintStatus }> = [
-        { id: "c-1", documentId: null, status: ComplaintStatus.DALAM_PENANGANAN },
+    it("6. Kegagalan transaksi tidak meninggalkan data parsial", async () => {
+      let archiveTable: any[] = [];
+      let complaintsTable: Array<{ id: string; status: ComplaintStatus }> = [
+        { id: "c-1", status: ComplaintStatus.DALAM_PENANGANAN },
       ];
 
-      const executeTransaction = async (shouldFail: boolean) => {
+      const executeTransaction = async () => {
         const rollbackState = {
-          docs: [...docsTable],
+          archives: [...archiveTable],
           complaints: JSON.parse(JSON.stringify(complaintsTable)),
         };
 
         try {
-          // Langkah 1: Cek keluhan
           if (complaintsTable[0].status !== ComplaintStatus.TERVERIFIKASI) {
             throw new Error("Keluhan belum TERVERIFIKASI!");
           }
-
-          // Langkah 2: Buat dokumen
-          docsTable.push({ id: "doc-new" });
-          complaintsTable[0].documentId = "doc-new";
+          archiveTable.push({ id: "doc-new" });
         } catch (err) {
-          // Rollback
-          docsTable = rollbackState.docs;
+          archiveTable = rollbackState.archives;
           complaintsTable = rollbackState.complaints;
           throw err;
         }
       };
 
-      // Jalankan transaksi yang ditolak
-      await expect(executeTransaction(true)).rejects.toThrow("Keluhan belum TERVERIFIKASI!");
-
-      // Buktikan tidak ada dokumen parsial yang tersimpan
-      expect(docsTable.length).toBe(0);
-      expect(complaintsTable[0].documentId).toBeNull();
+      await expect(executeTransaction()).rejects.toThrow("Keluhan belum TERVERIFIKASI!");
+      expect(archiveTable.length).toBe(0);
+      expect(complaintsTable[0].status).toBe(ComplaintStatus.DALAM_PENANGANAN);
     });
 
-    it("7. Hak akses penerbitan tetap benar (Hanya Admin)", () => {
+    it("7. Hak akses ekspor rekap utama tetap benar (Hanya Admin)", () => {
       const admin = { id: "a1", name: "Admin", nipp: "99000001", role: Role.ADMIN };
       const pic = { id: "p1", name: "PIC", nipp: "99000001", role: Role.PIC };
       const verif = { id: "v1", name: "Verif", nipp: "99000001", role: Role.VERIFIKATOR };
 
-      expect(Permissions.canGenerateDocument(admin)).toBe(true);
-      expect(Permissions.canGenerateDocument(pic)).toBe(false);
-      expect(Permissions.canGenerateDocument(verif)).toBe(false);
+      expect(Permissions.canExportDocument(admin)).toBe(true);
+      expect(Permissions.canExportDocument(pic)).toBe(false);
+      expect(Permissions.canExportDocument(verif)).toBe(false);
     });
 
     it("8. Mekanisme revisi menghubungkan dokumen ke parentDocumentId dan menandai SUPERSEDED", () => {

@@ -21,27 +21,10 @@ export enum VerificationResult {
   REJECTED = "REJECTED",
 }
 
-export enum ComplaintCategory {
-  KESELAMATAN_KEAMANAN = "KESELAMATAN_KEAMANAN",
-  FASILITAS_KERETA = "FASILITAS_KERETA",
-  FASILITAS_STASIUN = "FASILITAS_STASIUN",
-  TIKET_DAN_SISTEM = "TIKET_DAN_SISTEM",
-  PELAYANAN_PETUGAS = "PELAYANAN_PETUGAS",
-  REFUND_DAN_TARIF = "REFUND_DAN_TARIF",
-  INFORMASI_DAN_LAINNYA = "INFORMASI_DAN_LAINNYA",
-}
-
 export enum ReopenStatus {
   PENDING = "PENDING",
   APPROVED = "APPROVED",
   REJECTED = "REJECTED",
-}
-
-export enum DocumentStatus {
-  DRAFT = "DRAFT",
-  PUBLISHED = "PUBLISHED",
-  ARCHIVED = "ARCHIVED",
-  SUPERSEDED = "SUPERSEDED",
 }
 
 export enum MonthlyReportStatus {
@@ -61,8 +44,6 @@ export enum AuditAction {
   REQUEST_REOPEN = "REQUEST_REOPEN",
   APPROVE_REOPEN = "APPROVE_REOPEN",
   REJECT_REOPEN = "REJECT_REOPEN",
-  GENERATE_DOCUMENT = "GENERATE_DOCUMENT",
-  REVISE_DOCUMENT = "REVISE_DOCUMENT",
   DELETE_COMPLAINT = "DELETE_COMPLAINT",
 }
 
@@ -127,7 +108,6 @@ export interface ComplaintData {
   slaDeadline?: Date | string | null;     // Deadline efektif (setelah extend)
   slaExtensions?: SlaExtensionData[];
   rejectionCount?: number;
-  category?: ComplaintCategory | null;
   description: string;
   status: ComplaintStatus;
   correctiveAction: string | null;
@@ -142,54 +122,6 @@ export interface ComplaintData {
   submissionCount?: number;
   verifications?: VerificationData[];
   reopenRequests?: ReopenRequestData[];
-  documentId?: string | null;
-  createdAt: Date | string;
-  updatedAt?: Date | string;
-}
-
-export interface ComplaintSnapshotItem {
-  complaintId: string;
-  complaintNumber: string;
-  date: Date | string;
-  customerName: string;
-  customerContact?: string | null;
-  daopOrStation?: string | null;
-  source: string;
-  category?: ComplaintCategory | string | null;
-  description: string;
-  picName: string;
-  correctiveAction?: string | null;
-  preventiveAction?: string | null;
-  proofImageUrl?: string | null;
-  notes?: string | null;
-  status: string;
-  verifiedAt?: Date | string | null;
-  verifierName?: string | null;
-  verificationFeedback?: string | null;
-  cycle?: number;
-  slaHours?: number | null;
-  slaStartAt?: Date | string | null;
-  slaDeadlineInitial?: Date | string | null;
-  slaDeadline?: Date | string | null;
-  completedAt?: Date | string | null;
-  rejectionCount?: number;
-}
-
-export interface DocumentData {
-  id: string;
-  documentNumber: string;
-  version: string;
-  revisionNumber: number;
-  parentDocumentId?: string | null;
-  revisionReason?: string | null;
-  status: DocumentStatus;
-  documentDate: Date | string;
-  publishedAt?: Date | string | null;
-  createdById: string;
-  createdBy?: UserSummary;
-  managementRep: string;
-  snapshotData?: ComplaintSnapshotItem[] | any;
-  totalComplaints: number;
   createdAt: Date | string;
   updatedAt?: Date | string;
 }

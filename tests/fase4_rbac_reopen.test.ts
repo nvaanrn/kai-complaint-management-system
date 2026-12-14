@@ -168,8 +168,8 @@ describe("FASE 4 — Penguatan Hak Akses PIC dan Persetujuan Reopen", () => {
       expect(result.nextStatus).toBe(ComplaintStatus.DALAM_PENANGANAN);
     });
 
-    it("Admin TETAP berwenang menerbitkan dokumen arsip FR.SM/TI/033.001", () => {
-      expect(Permissions.canGenerateDocument(adminA)).toBe(true);
+    it("Admin berwenang mengekspor rekapitulasi resmi FR.SM/TI/033.001", () => {
+      expect(Permissions.canExportDocument(adminA)).toBe(true);
     });
   });
 
@@ -404,7 +404,8 @@ describe("FASE 4 — Penguatan Hak Akses PIC dan Persetujuan Reopen", () => {
       expect(Permissions.canAssignPIC(nullUser)).toBe(false);
       expect(Permissions.canVerifyComplaint(nullUser)).toBe(false);
       expect(Permissions.canDeleteComplaint(nullUser)).toBe(false);
-      expect(Permissions.canGenerateDocument(nullUser)).toBe(false);
+      expect(Permissions.canExportDocument(nullUser)).toBe(false);
+      expect(Permissions.canViewPeriodicReports(nullUser)).toBe(false);
       expect(Permissions.canReviewReopen(nullUser)).toBe(false);
       expect(Permissions.canRequestReopen(nullUser, anyComplaint)).toBe(false);
     });

@@ -5,10 +5,8 @@ import {
   ComplaintStatus,
   Role,
   VerificationResult,
-  ComplaintCategory,
   AuditAction,
   ReopenStatus,
-  DocumentStatus,
 } from "@/types/database";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
@@ -26,8 +24,6 @@ import { computeSlaSnapshot } from "@/lib/slaSnapshot";
 import { loadHolidayKeys } from "@/lib/holidayLookup";
 import { validateExtraWorkingDays, computeExtensionDeadline } from "@/lib/slaExtension";
 import { findMasterByName, findCategoryForNewComplaint } from "@/lib/masterLookup";
-import { legacyCategoryFromName } from "@/lib/masterDataRules";
-import { DOCUMENT_HEADER } from "@/config/documentTemplate";
 
 export interface ActionResponse<T = any> {
   success: boolean;
@@ -121,7 +117,6 @@ export async function createComplaint(formData: {
   customerContact?: string;
   daopOrStation?: string;
   source: string;
-  category?: string;
   categoryId?: string;
   description: string;
   date?: string;
@@ -142,7 +137,6 @@ export async function createComplaint(formData: {
     customerName: formData.customerName,
     description: formData.description,
     source: formData.source,
-    category: formData.category,
   });
 
   if (!validation.isValid) {
@@ -228,8 +222,6 @@ export async function createComplaint(formData: {
             sourceId: sourceMaster.id,
             areaId: areaMaster.id,
             categoryId: categoryMaster.id,
-            // kolom enum lama tetap diisi untuk kategori bawaan (kompatibel dengan arsip dan ekspor)
-            category: legacyCategoryFromName(categoryMaster.name) as ComplaintCategory | null,
             description: formData.description.trim(),
             date: validDate,
             status: initialStatus,
@@ -898,344 +890,7 @@ export async function reviewReopenRequest(
   }
 }
 
-/**
- * @deprecated R7: nomor kop dokumen bersifat paten (DOCUMENT_HEADER.DOCUMENT_NUMBER). Tidak dipanggil lagi.
- */
-// Helper internal: Generate nomor dokumen resmi KAI atomik dengan format FR.SM/TI/033.XXX/MM-YYYY
-// Nomor unik urut (001, 002, 003, dst) diletakkan di bagian 033.XXX, bukan di belakang tahun
-export async function generateDocumentNumber(client: any, targetDate: Date = new Date()): Promise<string> {
-  const year = targetDate.getFullYear();
-  const month = targetDate.getMonth() + 1;
-  const mm = String(month).padStart(2, "0");
-  const periodPattern = `/${mm}-${year}`;
-
-  // 1. Ambil seluruh nomor dokumen eksisting di periode bulan & tahun yang sama
-  const existingDocs = await client.document.findMany({
-    where: {
-      documentNumber: {
-        contains: periodPattern,
-      },
-    },
-    select: { documentNumber: true },
-  });
-
-  // 2. Evaluasi nomor urut tertinggi pada segmen 033.XXX
-  let maxSeq = 0;
-  const seqRegex = /^FR\.SM\/TI\/033\.(\d+)\//;
-
-  for (const doc of existingDocs) {
-    const match = doc.documentNumber.match(seqRegex);
-    if (match) {
-      const seq = parseInt(match[1], 10);
-      if (!isNaN(seq) && seq > maxSeq) {
-        maxSeq = seq;
-      }
-    }
-  }
-
-  // 3. Ambil / perbarui atomic counter dari tabel DocumentCounter
-  const counterRecord = await client.documentCounter.findUnique({
-    where: { year_month: { year, month } },
-  });
-
-  let nextSeq = maxSeq > 0 ? maxSeq + 1 : 1;
-  if (counterRecord && counterRecord.lastSequence >= nextSeq) {
-    nextSeq = counterRecord.lastSequence + 1;
-  }
-
-  await client.documentCounter.upsert({
-    where: { year_month: { year, month } },
-    create: { year, month, lastSequence: nextSeq },
-    update: { lastSequence: nextSeq },
-  });
-
-  // Format penomoran resmi baku: FR.SM/TI/033.XXX/MM-YYYY
-  const seqStr = String(nextSeq).padStart(3, "0");
-  return `FR.SM/TI/033.${seqStr}/${mm}-${year}`;
-}
-
-/**
- * @deprecated R7: nomor kop dokumen bersifat paten. Tidak dipanggil lagi dari UI.
- */
-// Server Action: Dapatkan nomor dokumen berikutnya yang tersedia tanpa tabrakan
-export async function getNextAvailableDocumentNumberAction(
-  targetDate?: string | Date
-): Promise<ActionResponse> {
-  const user = await getCurrentUser();
-  if (!user) {
-    return { success: false, error: "Sesi tidak valid.", code: "UNAUTHENTICATED" };
-  }
-
-  try {
-    const d = targetDate ? new Date(targetDate) : new Date();
-    const nextDocNumber = await generateDocumentNumber(prisma, d);
-    return {
-      success: true,
-      data: nextDocNumber,
-    };
-  } catch (error: any) {
-    console.error("Error generating next document number:", error);
-    return {
-      success: false,
-      error: error.message || "Gagal menghasilkan nomor dokumen berikutnya.",
-      code: "INTERNAL_ERROR",
-    };
-  }
-}
-
-// 8. Server Action: Terbitkan Dokumen Rekapitulasi FR.SM/TI/033.001 (Khusus Admin)
-export async function createDocumentBatch(data: {
-  complaintIds: string[];
-  documentDate?: string | Date;
-  managementRep: string;
-  parentDocumentId?: string;
-  revisionReason?: string;
-}): Promise<ActionResponse> {
-  const user = await getCurrentUser();
-  if (!user) {
-    return { success: false, error: "Sesi tidak valid.", code: "UNAUTHENTICATED" };
-  }
-
-  // RBAC Server-Side: Hanya Admin yang berwenang menerbitkan berkas audit
-  if (!Permissions.canGenerateDocument(user)) {
-    return { success: false, error: "Hanya Admin yang berwenang menerbitkan dokumen rekapitulasi.", code: "FORBIDDEN" };
-  }
-
-  if (!data.complaintIds || data.complaintIds.length === 0) {
-    return { success: false, error: "Pilih minimal 1 keluhan untuk dimasukkan ke dalam dokumen.", code: "VALIDATION_ERROR" };
-  }
-
-  try {
-    const result = await prisma.$transaction(async (tx) => {
-      // 1. Tentukan tanggal pengesahan dokumen
-      const docDate = data.documentDate ? new Date(data.documentDate) : new Date();
-
-      // 2. Evaluasi apakah ini penerbitan dokumen baru atau revisi dokumen lama
-      // R7: nomor dan versi kop paten, tidak pernah dari input client
-      const docNumber = DOCUMENT_HEADER.DOCUMENT_NUMBER;
-      let revisionNumber = 0;
-      let parentDocId: string | null = null;
-      let revisionReasonStr: string | null = null;
-
-      if (data.parentDocumentId) {
-        // Alur Dokumen Revisi
-        const parentDoc = await tx.document.findUnique({
-          where: { id: data.parentDocumentId },
-        });
-
-        if (!parentDoc) {
-          throw new Error("Dokumen induk yang akan direvisi tidak ditemukan.");
-        }
-
-        if (!data.revisionReason?.trim()) {
-          throw new Error("Alasan revisi wajib dicantumkan saat menerbitkan dokumen revisi.");
-        }
-
-        // Tandai dokumen induk lama sebagai SUPERSEDED
-        await tx.document.update({
-          where: { id: parentDoc.id },
-          data: { status: DocumentStatus.SUPERSEDED },
-        });
-
-        revisionNumber = parentDoc.revisionNumber + 1;
-        parentDocId = parentDoc.id;
-        revisionReasonStr = data.revisionReason.trim();
-      }
-
-      // Versi kop paten dari konstanta (revisi hanya menaikkan revisionNumber)
-      const versionStr = DOCUMENT_HEADER.VERSION;
-
-      // 3. Ambil data keluhan beserta verifikator dan PIC untuk dibekukan
-      const complaints = await tx.complaint.findMany({
-        where: { id: { in: data.complaintIds } },
-        include: {
-          pic: { select: { name: true, nipp: true } },
-          slaExtensions: { select: { id: true } },
-          verifications: {
-            orderBy: { verifiedAt: "desc" },
-            include: { verifier: { select: { name: true } } },
-          },
-        },
-      });
-
-      if (complaints.length === 0) {
-        throw new Error("Tidak ada data keluhan yang valid untuk diterbitkan.");
-      }
-
-      // Validasi Bisnis: Hanya keluhan yang TERVERIFIKASI yang berhak masuk dokumen audit
-      const unverified = complaints.filter((c) => c.status !== ComplaintStatus.TERVERIFIKASI);
-      if (unverified.length > 0) {
-        throw new Error(
-          `Keluhan ${unverified[0].complaintNumber} belum berstatus TERVERIFIKASI. Hanya keluhan yang telah diverifikasi tuntas yang dapat diterbitkan.`
-        );
-      }
-
-      // 4. Buat Snapshot Data Beku Lengkap (Immutable Snapshot)
-      const frozenSnapshot = complaints.map((c) => {
-        const rejectedCount = c.verifications.filter(
-          (v) => v.result === VerificationResult.REJECTED
-        ).length;
-        return {
-          complaintId: c.id,
-          complaintNumber: c.complaintNumber,
-          date: c.date,
-          customerName: c.customerName,
-          customerContact: c.customerContact,
-          daopOrStation: c.daopOrStation,
-          source: c.source,
-          category: c.category,
-          description: c.description,
-          picName: c.pic?.name || "Tidak ditentukan",
-          correctiveAction: c.correctiveAction,
-          preventiveAction: c.preventiveAction,
-          proofImageUrl: c.proofImageUrl,
-          notes: c.notes,
-          status: c.status,
-          verifiedAt: c.verifications[0]?.verifiedAt || c.completedAt,
-          verifierName: c.verifications[0]?.verifier?.name || "Verifikator Mutu",
-          verificationFeedback: c.verifications[0]?.feedback || "Disetujui",
-          cycle: c.verifications[0]?.cycle || 1,
-          slaHours: c.slaHours,
-          slaStartAt: c.slaStartAt,
-          slaDeadlineInitial: c.slaDeadlineInitial,
-          slaDeadline: c.slaDeadline,
-          completedAt: c.completedAt,
-          rejectionCount: Math.max(rejectedCount, c.slaExtensions.length),
-        };
-      });
-
-      // 5. Buat dokumen arsip resmi permanen
-      const newDoc = await tx.document.create({
-        data: {
-          documentNumber: docNumber,
-          version: versionStr,
-          revisionNumber,
-          parentDocumentId: parentDocId,
-          revisionReason: revisionReasonStr,
-          status: DocumentStatus.PUBLISHED,
-          documentDate: docDate,
-          publishedAt: new Date(),
-          createdById: user.id,
-          managementRep: data.managementRep?.trim() || "Management Representative KAI",
-          snapshotData: frozenSnapshot,
-          totalComplaints: complaints.length,
-        },
-      });
-
-      // 6. Kaitkan keluhan aktif ke dokumen arsip
-      await tx.complaint.updateMany({
-        where: { id: { in: data.complaintIds } },
-        data: { documentId: newDoc.id },
-      });
-
-      // 7. Catat Audit Log
-      await tx.auditLog.create({
-        data: {
-          userId: user.id,
-          action: parentDocId ? AuditAction.REVISE_DOCUMENT : AuditAction.GENERATE_DOCUMENT,
-          entity: "Document",
-          entityId: newDoc.id,
-          details: {
-            documentNumber: docNumber,
-            revisionNumber,
-            parentDocumentId: parentDocId,
-            totalComplaints: complaints.length,
-          },
-        },
-      });
-
-      return newDoc;
-    });
-
-    revalidatePath("/dashboard");
-    return { success: true, data: result };
-  } catch (error: any) {
-    console.error("Error creating document batch:", error);
-    return {
-      success: false,
-      error: error.message || "Gagal menerbitkan dokumen rekapitulasi.",
-      code: "INTERNAL_ERROR",
-    };
-  }
-}
-
-// 8b. Server Action: Ambil Dokumen Resmi Terbit Berdasarkan ID atau Nomor Dokumen
-export async function getPublishedDocument(identifier: string): Promise<ActionResponse> {
-  const user = await getCurrentUser();
-  if (!user) {
-    return { success: false, error: "Sesi tidak valid.", code: "UNAUTHENTICATED" };
-  }
-
-  try {
-    const trimmed = identifier.trim();
-    const doc = await prisma.document.findFirst({
-      where: {
-        OR: [
-          { id: trimmed },
-          { documentNumber: trimmed },
-        ],
-      },
-      orderBy: { revisionNumber: "desc" },
-      include: {
-        createdBy: {
-          select: { id: true, name: true, nipp: true, role: true },
-        },
-        parentDocument: {
-          select: { id: true, documentNumber: true, revisionNumber: true, version: true },
-        },
-      },
-    });
-
-    if (!doc) {
-      return { success: false, error: "Dokumen tidak ditemukan.", code: "NOT_FOUND" };
-    }
-
-    return {
-      success: true,
-      data: doc,
-    };
-  } catch (error: any) {
-    console.error("Error fetching published document:", error);
-    return {
-      success: false,
-      error: error.message || "Gagal mengambil data dokumen arsip.",
-      code: "INTERNAL_ERROR",
-    };
-  }
-}
-
-// 8c. Server Action: Ambil Daftar Seluruh Dokumen Terbit
-export async function getPublishedDocumentsList(): Promise<ActionResponse> {
-  const user = await getCurrentUser();
-  if (!user) {
-    return { success: false, error: "Sesi tidak valid.", code: "UNAUTHENTICATED" };
-  }
-
-  try {
-    const docs = await prisma.document.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        createdBy: {
-          select: { id: true, name: true, nipp: true, role: true },
-        },
-      },
-    });
-
-    return {
-      success: true,
-      data: docs,
-    };
-  } catch (error: any) {
-    console.error("Error fetching documents list:", error);
-    return {
-      success: false,
-      error: error.message || "Gagal mengambil daftar dokumen.",
-      code: "INTERNAL_ERROR",
-    };
-  }
-}
-
-// 9. Server Action: Hapus Keluhan (Khusus Admin)
+// 8. Server Action: Hapus Keluhan (Khusus Admin)
 export async function deleteComplaint(complaintId: string): Promise<ActionResponse> {
   const user = await getCurrentUser();
   if (!user) {
@@ -1251,7 +906,7 @@ export async function deleteComplaint(complaintId: string): Promise<ActionRespon
     const result = await prisma.$transaction(async (tx) => {
       const complaint = await tx.complaint.findUnique({
         where: { id: complaintId },
-        select: { id: true, complaintNumber: true, documentId: true, status: true },
+        select: { id: true, complaintNumber: true, status: true },
       });
 
       if (!complaint) {
@@ -1259,12 +914,9 @@ export async function deleteComplaint(complaintId: string): Promise<ActionRespon
       }
 
       // Penguncian Data & Proteksi Integritas:
-      // Keluhan TERVERIFIKASI atau yang sudah masuk arsip dokumen resmi DILARANG keras dihapus
+      // Keluhan TERVERIFIKASI DILARANG keras dihapus
       if (!Permissions.canDeleteComplaint(user, complaint as any)) {
-        if (complaint.status === ComplaintStatus.TERVERIFIKASI) {
-          throw new Error("Keluhan yang telah TERVERIFIKASI telah disahkan dan tidak dapat dihapus.");
-        }
-        throw new Error("Keluhan yang telah tercatat dalam arsip dokumen resmi tidak dapat dihapus.");
+        throw new Error("Keluhan yang telah TERVERIFIKASI telah disahkan dan tidak dapat dihapus.");
       }
 
       const deleted = await tx.complaint.delete({
@@ -1307,7 +959,6 @@ export async function editComplaintDetails(
     customerContact?: string;
     daopOrStation?: string;
     source?: string;
-    category?: string;
     categoryId?: string;
     date?: string;
     description?: string;
@@ -1450,11 +1101,6 @@ export async function editComplaintDetails(
         }
 
         updateData.categoryId = newCategory.id;
-        // Sinkronkan kolom enum lama untuk kompatibilitas ekspor/PDF
-        updateData.category = legacyCategoryFromName(newCategory.name) as ComplaintCategory | null;
-      } else if (data.category !== undefined && data.categoryId === undefined) {
-        // Fallback: jika hanya category enum lama yang dikirim (tanpa categoryId), tetap diterima
-        updateData.category = (data.category as ComplaintCategory) || null;
       }
 
       if (data.date) updateData.date = new Date(data.date);

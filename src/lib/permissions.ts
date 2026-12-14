@@ -12,7 +12,6 @@ export interface ComplaintSummary {
   picId: string | null;
   status: ComplaintStatus | string;
   complaintNumber?: string | null;
-  documentId?: string | null;
 }
 
 /**
@@ -35,11 +34,10 @@ export const Permissions = {
     return true;
   },
 
-  // Hanya Admin yang berwenang menghapus keluhan, dengan syarat keluhan BELUM terverifikasi
-  // dan belum tercatat dalam dokumen terbit resmi (penguncian integritas data).
+  // Hanya Admin yang berwenang menghapus keluhan, dengan syarat keluhan BELUM terverifikasi.
   canDeleteComplaint: (user: UserSession | null, complaint?: ComplaintSummary): boolean => {
     if (!user || user.role !== Role.ADMIN) return false;
-    if (complaint && (complaint.status === ComplaintStatus.TERVERIFIKASI || Boolean(complaint.documentId))) {
+    if (complaint && complaint.status === ComplaintStatus.TERVERIFIKASI) {
       return false;
     }
     return true;
@@ -95,11 +93,6 @@ export const Permissions = {
 
   // Keputusan buka kembali (Approve / Reject Reopen): Mutlak hanya oleh ADMIN
   canReviewReopen: (user: UserSession | null): boolean => {
-    return user !== null && user.role === Role.ADMIN;
-  },
-
-  // Penerbitan dokumen rekapitulasi audit: Hanya oleh ADMIN
-  canGenerateDocument: (user: UserSession | null): boolean => {
     return user !== null && user.role === Role.ADMIN;
   },
 

@@ -489,7 +489,6 @@ export default function ComplaintTable({
 
                   {!isAdminVerification &&
                     item.status !== ComplaintStatus.TERVERIFIKASI &&
-                    !item.documentId &&
                     currentUser.role === Role.ADMIN &&
                     onDeleteComplaint && (
                       <button
@@ -758,7 +757,6 @@ export default function ComplaintTable({
 
                         {!isAdminVerification &&
                           item.status !== ComplaintStatus.TERVERIFIKASI &&
-                          !item.documentId &&
                           currentUser.role === Role.ADMIN &&
                           onDeleteComplaint && (
                             <button

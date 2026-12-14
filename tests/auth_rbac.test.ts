@@ -106,19 +106,26 @@ describe("Unit Test: Role-Based Access Control (RBAC Permissions)", () => {
     });
   });
 
-  describe("Kewenangan Penerbitan & Ekspor Dokumen Resmi (canGenerateDocument & canExportDocument)", () => {
-    it("Hanya Admin yang berwenang menerbitkan dokumen rekapitulasi resmi", () => {
-      expect(Permissions.canGenerateDocument(adminUser)).toBe(true);
-      expect(Permissions.canGenerateDocument(picUser1)).toBe(false);
-      expect(Permissions.canGenerateDocument(verifikatorUser)).toBe(false);
-      expect(Permissions.canGenerateDocument(null)).toBe(false);
-    });
-
-    it("Hanya Admin yang berwenang mengekspor berkas resmi FR.SM/TI/033.001", () => {
+  describe("Kewenangan Laporan & Ekspor Dokumen Resmi (canExportDocument, canPrintPicReport, canViewPeriodicReports)", () => {
+    it("Hanya Admin yang berwenang mengekspor rekap Excel langsung dari tabel utama", () => {
       expect(Permissions.canExportDocument(adminUser)).toBe(true);
       expect(Permissions.canExportDocument(picUser1)).toBe(false);
       expect(Permissions.canExportDocument(verifikatorUser)).toBe(false);
       expect(Permissions.canExportDocument(null)).toBe(false);
+    });
+
+    it("Hanya PIC yang berwenang mencetak laporan PIC per status (data milik sendiri)", () => {
+      expect(Permissions.canPrintPicReport(picUser1)).toBe(true);
+      expect(Permissions.canPrintPicReport(adminUser)).toBe(false);
+      expect(Permissions.canPrintPicReport(verifikatorUser)).toBe(false);
+      expect(Permissions.canPrintPicReport(null)).toBe(false);
+    });
+
+    it("Seluruh role terautentikasi dapat melihat arsip bulanan & laporan periodik", () => {
+      expect(Permissions.canViewPeriodicReports(adminUser)).toBe(true);
+      expect(Permissions.canViewPeriodicReports(picUser1)).toBe(true);
+      expect(Permissions.canViewPeriodicReports(verifikatorUser)).toBe(true);
+      expect(Permissions.canViewPeriodicReports(null)).toBe(false);
     });
   });
 

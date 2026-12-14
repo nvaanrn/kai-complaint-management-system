@@ -204,14 +204,14 @@ describe("Unit & Integration Test: State Machine & Backend RBAC (Fase 4)", () =>
       expect(Permissions.canReviewReopen(picUser1)).toBe(false);
     });
 
-    it("Hanya Admin yang berwenang menerbitkan berkas audit FR.SM/TI/033.001", () => {
-      expect(Permissions.canGenerateDocument(adminUser)).toBe(true);
-      expect(Permissions.canGenerateDocument(picUser1)).toBe(false);
-      expect(Permissions.canGenerateDocument(verifikatorUser)).toBe(false);
+    it("Hanya Admin yang berwenang mengekspor berkas rekap utama FR.SM/TI/033.001", () => {
+      expect(Permissions.canExportDocument(adminUser)).toBe(true);
+      expect(Permissions.canExportDocument(picUser1)).toBe(false);
+      expect(Permissions.canExportDocument(verifikatorUser)).toBe(false);
     });
   });
 
-  describe("3. Validasi Input Reopen & Kategori (Validation Rules)", () => {
+  describe("3. Validasi Input Reopen & Keluhan (Validation Rules)", () => {
     it("harus menolak permohonan Reopen jika alasan kosong atau terlalu pendek", () => {
       const res1 = validateReopenRequestInput({ reason: "" });
       expect(res1.isValid).toBe(false);
@@ -238,23 +238,21 @@ describe("Unit & Integration Test: State Machine & Backend RBAC (Fase 4)", () =>
       expect(res.errors.adminNotes).toBeDefined();
     });
 
-    it("harus memvalidasi kategori keluhan sah sesuai enum", () => {
+    it("harus memvalidasi input dasar keluhan (nama, uraian, dan sumber)", () => {
       const resValid = validateComplaintInput({
         customerName: "Raden Saleh",
         description: "Pintu otomatis stasiun macet dan berbunyi alarm",
         source: "Contact Center 121",
-        category: "FASILITAS_STASIUN",
       });
       expect(resValid.isValid).toBe(true);
 
       const resInvalid = validateComplaintInput({
         customerName: "Raden Saleh",
         description: "Pintu otomatis stasiun macet dan berbunyi alarm",
-        source: "Contact Center 121",
-        category: "KATEGORI_PALSU_TIDAK_ADA",
+        source: "   ",
       });
       expect(resInvalid.isValid).toBe(false);
-      expect(resInvalid.errors.category).toBe("Kategori jenis keluhan tidak valid.");
+      expect(resInvalid.errors.source).toBe("Sumber saluran keluhan wajib dipilih.");
     });
   });
 });
