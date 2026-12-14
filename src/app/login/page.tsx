@@ -6,6 +6,8 @@ import { signIn } from "next-auth/react";
 import Image from "next/image";
 import { isValidNipp, NIPP_MIN_LENGTH, NIPP_MAX_LENGTH } from "@/config/auth";
 
+const IS_DEV_MODE = process.env.NODE_ENV === "development";
+
 export default function LoginPage() {
   const router = useRouter();
   const [nipp, setNipp] = useState("");
@@ -45,6 +47,7 @@ export default function LoginPage() {
   };
 
   const handleQuickFill = (roleNipp: string) => {
+    if (!IS_DEV_MODE) return;
     setNipp(roleNipp);
     setPassword("password123");
   };
@@ -136,36 +139,38 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Quick Role Fill Hint */}
-        <div className="pt-4 border-t border-slate-200 space-y-2.5">
-          <p className="text-xs text-kai-muted text-center">
-            Akun uji coba cepat (kata sandi:{" "}
-            <span className="font-mono font-semibold text-kai-ink">password123</span>):
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickFill("9987459001")}
-              className="min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-semibold bg-kai-surface text-kai-ink border border-kai-border hover:bg-slate-100 transition"
-            >
-              Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickFill("9987459002")}
-              className="min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-semibold bg-kai-surface text-kai-ink border border-kai-border hover:bg-slate-100 transition"
-            >
-              PIC Teknis
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickFill("9987459003")}
-              className="min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-semibold bg-kai-surface text-kai-ink border border-kai-border hover:bg-slate-100 transition"
-            >
-              Verifikator
-            </button>
+        {/* Quick Role Fill Hint (khusus mode development) */}
+        {IS_DEV_MODE && (
+          <div className="pt-4 border-t border-slate-200 space-y-2.5">
+            <p className="text-xs text-kai-muted text-center">
+              Akun uji coba cepat (kata sandi:{" "}
+              <span className="font-mono font-semibold text-kai-ink">password123</span>):
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => handleQuickFill("9987459001")}
+                className="min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-semibold bg-kai-surface text-kai-ink border border-kai-border hover:bg-slate-100 transition"
+              >
+                Admin
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickFill("9987459002")}
+                className="min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-semibold bg-kai-surface text-kai-ink border border-kai-border hover:bg-slate-100 transition"
+              >
+                PIC Teknis
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickFill("9987459003")}
+                className="min-h-[44px] px-2.5 py-2 rounded-lg text-xs font-semibold bg-kai-surface text-kai-ink border border-kai-border hover:bg-slate-100 transition"
+              >
+                Verifikator
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Footer Note */}
         <div className="pt-1 text-xs text-kai-subtle text-center">
