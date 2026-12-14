@@ -8,9 +8,16 @@
 
 ## 📌 Ringkasan Proyek
 
-**SPKP (Sistem Penanganan Keluhan Pelanggan)** adalah aplikasi web internal PT Kereta Api Indonesia (Persero) yang dirancang untuk mendokumentasikan, mengoordinasikan penugasan PIC operasional, mencatat tindakan perbaikan/pencegahan beserta bukti foto fisik lapangan, dan memverifikasi mutu penyelesaian keluhan pelanggan dari berbagai saluran resmi KAI (Access by KAI, Contact Center 121, Media Sosial, Loket Stasiun, dll).
+**SPKP (Sistem Penanganan Keluhan Pelanggan)** adalah aplikasi web internal PT Kereta Api Indonesia (Persero) yang dirancang untuk mendokumentasikan keluhan pelanggan, mengoordinasikan penugasan PIC operasional, mencatat tindakan perbaikan/pencegahan beserta bukti foto lapangan, dan memverifikasi mutu penyelesaian keluhan dari berbagai saluran resmi KAI.
 
-Sistem ini menerapkan **Pemisahan Tiga Peran (*Three-Tier Role Separation*)** secara ketat, kepatuhan *Four-Eyes Principle* dalam pengendalian mutu, penerbitan dokumen rekapitulasi audit kebal ubah (*Immutable Snapshot*), pencetakan dan unduh PDF resmi berstandar KAI (`FR.SM/TI/033.001`), serta ekspor spreadsheet Excel seragam di seluruh role.
+Sistem ini menerapkan:
+
+- **Pemisahan Tiga Peran (*Three-Tier Role Separation*)** dan *Four-Eyes Principle* dalam pengendalian mutu.
+- **Login memakai NIPP** (hanya angka) dengan password ber-hash bcrypt.
+- **Master data yang dapat dikelola Admin:** wilayah operasional, kategori keluhan (dengan SLA per kategori), sumber keluhan, dan hari libur.
+- **SLA dalam hari kerja** per kategori keluhan, termasuk perpanjangan saat penolakan Verifikator.
+- **Laporan:** laporan bulanan otomatis sebagai arsip resmi, laporan harian/mingguan manual, cetak/unduh PDF berstandar `FR.SM/TI/033.001`, dan ekspor Excel.
+- **Manajemen pengguna** dengan impor/ekspor Excel, penggantian password saat login pertama, dan penonaktifan akun (tanpa hapus permanen).
 
 ---
 
@@ -18,9 +25,9 @@ Sistem ini menerapkan **Pemisahan Tiga Peran (*Three-Tier Role Separation*)** se
 
 | Role | Identitas Aktor | Tanggung Jawab & Wewenang |
 | :--- | :--- | :--- |
-| **`ADMIN`** | Customer Service / Pengelola Sistem | • Mencatat registrasi keluhan baru yang masuk.<br>• **Menentukan penugasan PIC** dan mengelola data pokok registrasi.<br>• Memonitor overview dashboard operasional.<br>• Menyetujui atau menolak permohonan pembukaan kembali (*reopen*) keluhan dengan proteksi *Self-Approval Prevention*.<br>• Menerbitkan dokumen laporan resmi cetak/PDF (`FR.SM/TI/033.001`) dengan snapshot data beku.<br>• **Dilarang melakukan verifikasi mutu keluhan** (*Four-Eyes Principle*).<br>• **Dilarang menyimpan progres penanganan atas nama PIC** (*Separation of Duties*). |
-| **`PIC`** | Petugas Lapangan / Unit Kerja Terkait | • Melihat seluruh keluhan yang ada di dalam sistem untuk transparansi operasional.<br>• Memiliki filter cepat **"Tugas Saya"**.<br>• **Hanya berwenang mengeksekusi keluhan yang ditugaskan kepada dirinya** (`picId === user.id`).<br>• Mendokumentasikan **Tindakan Perbaikan (*Corrective Action*)** dan **Tindakan Pencegahan (*Preventive Action*)**.<br>• **Mengunggah foto bukti hasil perbaikan lapangan ke Cloudinary** sebelum mengajukan verifikasi.<br>• Mengajukan hasil penanganan ke tahap verifikasi (*Submit for Verification*). |
-| **`VERIFIKATOR`** | Tim Kendali Mutu / Quality Assurance | • Memeriksa keabsahan dan efektivitas tindakan penanganan serta foto bukti fisik lapangan dari PIC.<br>• **Pemegang wewenang eksklusif** untuk memberikan keputusan: **Disetujui (*Approved*)** atau **Ditolak (*Rejected*)**.<br>• Wajib menyertakan catatan evaluasi/alasan penolakan jika keluhan dikembalikan ke PIC untuk perbaikan ulang (*Rejection Loop*). |
+| **`ADMIN`** | Customer Service / Pengelola Sistem | • Mencatat keluhan baru (wilayah, sumber, dan kategori wajib diisi).<br>• **Menentukan penugasan PIC** dan mengelola data registrasi.<br>• Mengelola **master data** dan **pengguna** (tambah, nonaktifkan, reset password, impor/ekspor Excel).<br>• Memonitor dashboard operasional.<br>• Menyetujui atau menolak permohonan pembukaan kembali (*reopen*) dengan proteksi *Self-Approval Prevention*.<br>• **Dilarang melakukan verifikasi mutu** (*Four-Eyes Principle*).<br>• **Dilarang menyimpan progres penanganan atas nama PIC** (*Separation of Duties*). |
+| **`PIC`** | Petugas Lapangan / Unit Kerja Terkait | • Melihat seluruh keluhan dan memakai filter cepat **"Tugas Saya"**.<br>• **Hanya berwenang mengeksekusi keluhan yang ditugaskan kepadanya** (`picId === user.id`).<br>• Mendokumentasikan **Tindakan Perbaikan** dan **Tindakan Pencegahan**.<br>• **Mengunggah foto bukti hasil perbaikan ke Cloudinary** sebelum mengajukan verifikasi.<br>• Mengajukan hasil penanganan ke verifikasi.<br>• Mencetak laporan per status penanganan. |
+| **`VERIFIKATOR`** | Tim Kendali Mutu / Quality Assurance | • Memeriksa tindakan penanganan dan foto bukti dari PIC.<br>• **Pemegang wewenang eksklusif** keputusan **Disetujui (*Approved*)** atau **Ditolak (*Rejected*)**.<br>• Jika menolak, wajib mengisi catatan evaluasi **dan tambahan waktu perbaikan** (*Rejection Loop*). |
 
 ---
 
@@ -33,76 +40,77 @@ stateDiagram-v2
     BELUM_DITANGANI --> DALAM_PENANGANAN : Admin menugaskan PIC
     DALAM_PENANGANAN --> MENUNGGU_VERIFIKASI : PIC input tindakan, upload bukti foto, & submit
     MENUNGGU_VERIFIKASI --> TERVERIFIKASI : Verifikator menyetujui (Approved)
-    MENUNGGU_VERIFIKASI --> DALAM_PENANGANAN : Verifikator menolak (Rejected, PIC tetap sama)
+    MENUNGGU_VERIFIKASI --> DALAM_PENANGANAN : Verifikator menolak (Rejected, PIC tetap sama, tenggat diperpanjang)
     TERVERIFIKASI --> MENUNGGU_REOPEN : Pengajuan permohonan buka kembali
-    MENUNGGU_REOPEN --> DALAM_PENANGANAN : Admin menyetujui reopen (PIC default)
+    MENUNGGU_REOPEN --> DALAM_PENANGANAN : Admin menyetujui reopen (PIC tetap)
     MENUNGGU_REOPEN --> TERVERIFIKASI : Admin menolak reopen (Status tetap)
-    TERVERIFIKASI --> [*] : Diterbitkan dalam Berkas Arsip FR.SM/TI/033.001
+    TERVERIFIKASI --> [*] : Siap dicetak / diekspor
 ```
 
 ---
 
-## 🛠️ Arsitektur & Teknologi Aktual
+## 🛠️ Arsitektur & Teknologi
 
-- **Frontend & App Framework:** [Next.js 14](https://nextjs.org/) (v14.2.15, App Router, Server Components & Server Actions)
-- **UI Library & Styling:** [React 18](https://react.dev/), [Tailwind CSS v3](https://tailwindcss.com/)
-- **Autentikasi & Keamanan:** [NextAuth.js v4](https://next-auth.js.org/) (Credentials Provider, Password Hash via `bcryptjs`, JWT Session, Protected Middleware)
-- **Penyimpanan Berkas Foto Bukti:** [Cloudinary](https://cloudinary.com/) (Folder: `spkp-kai/proof-images`, upload via buffer stream, kompresi otomatis)
-- **Database & ORM:** [MySQL](https://www.mysql.com/) (Database: `spkp_kai`) & [Prisma ORM v5](https://www.prisma.io/) (v5.22.0)
-- **Dokumen & PDF Export:** [@react-pdf/renderer](https://react-pdf.org/) (Format presisi A4 Landscape standar KAI `FR.SM/TI/033.001`, Print & Unduh PDF langsung tanpa penerbitan ulang)
-- **Excel Export:** [SheetJS (xlsx)](https://docs.sheetjs.com/) (Rekapitulasi spreadsheet operasional seragam di semua role dengan filter data kontekstual)
-- **Pengujian (Testing):** [Vitest](https://vitest.dev/) (8 test suites, 127 skenario pengujian unit & integrasi untuk RBAC, State Machine, Snapshot Immutability, Reopen, dan Validasi)
-- **Bahasa Pemrograman:** [TypeScript](https://www.typescriptlang.org/) (v5, Strict Mode)
+- **Framework:** [Next.js 14](https://nextjs.org/) (App Router, Server Components & Server Actions)
+- **UI & Styling:** [React 18](https://react.dev/), [Tailwind CSS v3](https://tailwindcss.com/) (kustom penuh)
+- **Autentikasi & Keamanan:** [NextAuth.js v4](https://next-auth.js.org/) (Credentials Provider, login NIPP, hash `bcryptjs`, JWT Session, middleware proteksi rute)
+- **Penyimpanan Foto Bukti:** [Cloudinary](https://cloudinary.com/) (folder `spkp-kai/proof-images`)
+- **Database & ORM:** [MySQL](https://www.mysql.com/) (database `spkp_kai`) dan [Prisma ORM v5](https://www.prisma.io/)
+- **PDF:** [@react-pdf/renderer](https://react-pdf.org/) dan Print CSS (A4 Landscape, standar `FR.SM/TI/033.001`)
+- **Excel:** [SheetJS (xlsx)](https://docs.sheetjs.com/) untuk ekspor laporan serta impor/ekspor pengguna dan master data
+- **Pengujian:** [Vitest](https://vitest.dev/) (unit & integrasi: RBAC, state machine, reopen, validasi, SLA hari kerja)
+- **Bahasa:** [TypeScript](https://www.typescriptlang.org/) (Strict Mode)
+
+> Catatan: arsitektur awal berbasis Supabase (PostgreSQL, Auth, Storage) sudah tidak digunakan. Basis data MySQL merupakan ketentuan mentor.
 
 ---
 
-## 📁 Struktur Direktori
+## 📁 Struktur Direktori (ringkas)
 
 ```text
 SPKP/
 ├── docs/                       # Dokumentasi spesifikasi & audit teknis
-│   ├── aturan-bisnis.md        # Spesifikasi aturan bisnis resmi terkini
-│   ├── state-machine.md        # Spesifikasi Finite State Machine (FSM)
-│   ├── matriks-hak-akses.md    # Matriks RBAC 3 peran (Admin, PIC, Verifikator)
-│   ├── arsitektur-skema-database.md # Spesifikasi skema database Prisma & MySQL
-│   ├── laporan-pengujian-akhir.md   # Laporan audit pengujian & regresi komprehensif
-│   └── audit-awal.md           # Laporan audit komprehensif historis
+│   ├── aturan-bisnis.md
+│   ├── state-machine.md
+│   ├── matriks-hak-akses.md
+│   ├── arsitektur-skema-database.md
+│   ├── laporan-pengujian-akhir.md
+│   └── audit-awal.md           # Audit kondisi awal (historis)
 ├── prisma/
-│   ├── schema.prisma           # Skema database MySQL (User, Complaint, Verification, ReopenRequest, Document, AuditLog, Counter)
-│   ├── seed.ts                 # Script seeding master data staf demo dan sample keluhan
-│   └── migrations/             # Berkas migrasi database Prisma Migrate
+│   ├── schema.prisma           # Skema MySQL (user, keluhan, verifikasi, reopen, master data,
+│   │                           #   hari libur, perpanjangan SLA, laporan bulanan, log audit, counter)
+│   ├── seed.ts                 # Seeding akun uji dan data awal
+│   └── migrations/             # Migrasi Prisma Migrate
 ├── scripts/
-│   └── backup-db.ts            # Script backup pencadangan mandiri data ke JSON
+│   └── backup-db.ts            # Backup seluruh tabel database
 ├── src/
 │   ├── app/
-│   │   ├── actions/            # Next.js Server Actions (complaints.ts, auth.ts)
+│   │   ├── actions/            # Server Actions: complaints, users, masterData, holidays, reports, auth
 │   │   ├── api/
-│   │   │   ├── auth/[...nextauth]/ # NextAuth Route Handler
-│   │   │   └── upload/         # Route Handler upload foto bukti ke Cloudinary
-│   │   ├── dashboard/          # Halaman portal utama sistem penanganan keluhan
-│   │   ├── login/              # Halaman autentikasi kredensial staf KAI
-│   │   ├── layout.tsx          # Root layout aplikasi
-│   │   └── page.tsx            # Redirect rute landing
-│   ├── components/             # Komponen UI (DashboardClient, KaiDocumentModal, KaiDocumentView, dll.)
-│   │   ├── dashboard/          # Komponen dashboard modular (Table, Overview, ActionModal, DetailModal, CreateModal, DeleteModal)
-│   │   └── pdf/                # Komponen renderer dokumen PDF resmi KAI (@react-pdf/renderer)
+│   │   │   ├── auth/[...nextauth]/            # NextAuth route handler
+│   │   │   ├── upload/                        # Upload foto bukti ke Cloudinary
+│   │   │   ├── cron/monthly-reports/          # Pembuatan laporan bulanan otomatis
+│   │   │   └── reports/monthly/[period]/download/  # Unduh arsip laporan bulanan
+│   │   ├── dashboard/          # Portal utama
+│   │   ├── login/              # Halaman login NIPP
+│   │   └── ganti-password/     # Penggantian password (wajib saat login pertama)
+│   ├── components/
+│   │   ├── dashboard/          # Tabel keluhan, modal, overview per role, master data,
+│   │   │                       #   hari libur, manajemen user, laporan periodik/PIC, impor Excel
+│   │   └── pdf/                # Renderer PDF: KaiDocumentPdf, PicReportPdf
+│   ├── config/                 # Konfigurasi: template dokumen (kop paten), kalender kerja, auth
 │   ├── lib/
-│   │   ├── auth-options.ts     # Konfigurasi NextAuth (Credentials Provider & JWT callbacks)
-│   │   ├── auth.ts             # Auth helpers (getCurrentUser, requireUser)
-│   │   ├── cloudinary.ts       # Inisialisasi Cloudinary SDK
-│   │   ├── complaintNumber.ts  # Generator nomor keluhan berurutan aman konkurensi
-│   │   ├── exportExcel.ts      # Generator ekspor spreadsheet Excel (.xlsx) seragam
-│   │   ├── permissions.ts      # Matriks hak akses & guard RBAC
-│   │   ├── prisma.ts           # PrismaClient singleton
-│   │   ├── state-machine.ts    # Validasi state machine keluhan
-│   │   └── validation.ts       # Modul validasi form input
-│   ├── middleware.ts           # Middleware proteksi rute aplikasi
-│   └── types/                  # Definisi antarmuka TypeScript
-├── tests/                      # Unit & integration test suites (8 files, 127 tests)
-├── .env.example                # Template variabel lingkungan aktual
+│   │   ├── permissions.ts, state-machine.ts, validation.ts   # RBAC, alur status, validasi
+│   │   ├── workingTime.ts, holiday*.ts, sla*.ts              # Hari kerja, hari libur, SLA
+│   │   ├── periodReports.ts, monthlyArchive.ts, picReport.ts # Laporan
+│   │   ├── export*.ts, import*.ts, excelReadHelpers.ts       # Ekspor/impor Excel
+│   │   └── auth*.ts, cloudinary.ts, prisma.ts, ...           # Autentikasi, upload, Prisma client
+│   ├── middleware.ts           # Proteksi rute
+│   └── types/                  # Definisi tipe TypeScript
+├── tests/                      # Unit & integration test (Vitest)
+├── .env.example                # Template variabel lingkungan
 ├── package.json
 └── README.md
-```
 ```
 
 ---
@@ -110,8 +118,8 @@ SPKP/
 ## 🚀 Panduan Memulai (Instalasi & Menjalankan Lokal)
 
 ### 1. Prasyarat Sistem
-- Node.js versi 18.17+ atau 20+
-- Database MySQL aktif (misalnya via XAMPP MySQL di port 3306)
+- Node.js 18.17+ atau 20+
+- MySQL aktif (misalnya XAMPP, port 3306), dengan database `spkp_kai` sudah dibuat (bisa lewat phpMyAdmin)
 
 ### 2. Kloning & Instalasi Dependensi
 ```bash
@@ -121,27 +129,26 @@ npm install
 ```
 
 ### 3. Konfigurasi Lingkungan (`.env`)
-Salin berkas template lingkungan:
 ```bash
 cp .env.example .env
 ```
-Pastikan variabel lingkungan pada `.env` telah disesuaikan:
+Isi `.env` sesuai kebutuhan. Variabel utama:
 ```env
-# Database MySQL Lokal
+# Database MySQL lokal
 DATABASE_URL="mysql://root:@localhost:3306/spkp_kai"
 
 # NextAuth.js
 NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="your-super-secret-key-32-chars-min"
+NEXTAUTH_SECRET="isi-dengan-rahasia-acak-minimal-32-karakter"
 
-# Cloudinary (Upload Foto Bukti Lapangan)
+# Cloudinary (upload foto bukti)
 CLOUDINARY_CLOUD_NAME="your_cloud_name"
 CLOUDINARY_API_KEY="your_api_key"
 CLOUDINARY_API_SECRET="your_api_secret"
 ```
+Daftar lengkap variabel (termasuk **password awal untuk pengguna baru/reset**) ada di `.env.example`. Jangan pernah meng-commit file `.env`.
 
 ### 4. Migrasi Database & Seeding
-Jalankan migrasi database Prisma dan pengisian data master/demo:
 ```bash
 npx prisma migrate dev
 npm run db:seed
@@ -151,36 +158,47 @@ npm run db:seed
 ```bash
 npm run dev
 ```
-Buka browser dan akses: [http://localhost:3000](http://localhost:3000) (atau port yang aktif).
+Buka [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## 🔑 Akun Demo Pengujian
+## 🔑 Akun Uji (Seed)
 
-Setelah menjalankan script seed, akun berikut siap digunakan:
+Login memakai **NIPP**. Setelah seeding, akun berikut tersedia:
 
-| Role | Email | Password | Kegunaan Uji Coba |
-| :--- | :--- | :--- | :--- |
-| **Admin / CS** | `admin@spkp.kai.id` | `password123` | Registrasi keluhan, penugasan PIC, reopen approval, cetak laporan PDF |
-| **PIC Lapangan** | `pic@spkp.kai.id` | `password123` | Input tindakan perbaikan & pencegahan, upload foto bukti, submit verifikasi |
-| **Verifikator** | `verifikator@spkp.kai.id` | `password123` | Tinjau hasil PIC & bukti foto, approve atau reject penanganan |
+| Role | NIPP | Kegunaan Uji Coba |
+| :--- | :--- | :--- |
+| **Admin / CS** | `9987459001` | Registrasi keluhan, penugasan PIC, master data, manajemen user, reopen |
+| **PIC Lapangan** | `9987459002` | Input tindakan, upload foto bukti, ajukan verifikasi |
+| **Verifikator** | `9987459003` | Tinjau hasil PIC, setujui atau tolak penanganan |
 
-*(Halaman login telah dilengkapi tombol **Quick Fill** untuk pengujian instan antar-peran).*
+Password awal mengikuti konfigurasi server (lihat `.env.example`) dan **wajib diganti saat login pertama**.
+
+Tombol **Quick Fill** pada halaman login hanya tampil pada **mode development**; tombol ini tidak ikut tampil di produksi.
+
+---
+
+## 💾 Backup & Penjadwalan
+
+```bash
+npm run db:backup
+```
+Perintah ini mencadangkan **seluruh tabel** ke folder `backups/` dengan nama berstempel waktu (folder sudah masuk `.gitignore`). Untuk produksi, backup dan pembuatan laporan bulanan dijadwalkan melalui **Windows Task Scheduler**. Laporan bulanan dibuat oleh route `/api/cron/monthly-reports` (dijadwalkan tiap akhir bulan pukul 23.59) dan arsipnya dapat diunduh semua role dari menu laporan. Simpan hasil backup di lokasi terpisah dari server aplikasi.
 
 ---
 
 ## 🧪 Pengujian & Pengecekan Kualitas Kode
 
 ```bash
-# Menjalankan seluruh unit test (Vitest)
+# Unit & integration test (Vitest)
 npm test
 
 # Pengecekan tipe statis (TypeScript)
 npx tsc --noEmit
 
-# Pengecekan linting kode (ESLint)
+# Linting (ESLint)
 npm run lint
 
-# Kompilasi produksi (Next.js Build)
+# Kompilasi produksi (Next.js)
 npm run build
 ```
