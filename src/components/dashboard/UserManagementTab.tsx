@@ -299,19 +299,32 @@ export default function UserManagementTab({
   };
 
   const inputClass =
-    "w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white";
+    "w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white placeholder:text-kai-subtle";
 
   const isEditingSelf = form?.mode === "edit" && form.item?.id === currentUserId;
+
+  useEffect(() => {
+    const hasOpenModal = Boolean(form || toggleTarget || resetTarget);
+    if (!hasOpenModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (resetTarget && !resetting) setResetTarget(null);
+      else if (toggleTarget && !toggling) setToggleTarget(null);
+      else if (form && !saving) setForm(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [form, saving, toggleTarget, toggling, resetTarget, resetting]);
 
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+          <h1 className="text-lg sm:text-xl font-bold text-kai-ink tracking-tight">
             Manajemen User
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          </h1>
+          <p className="text-xs sm:text-sm text-kai-muted mt-0.5">
             Kelola akun Admin, PIC, dan Verifikator. Akun tidak dihapus permanen agar riwayat
             keluhan dan audit tetap utuh, melainkan dinonaktifkan.
           </p>
@@ -321,9 +334,9 @@ export default function UserManagementTab({
             type="button"
             onClick={() => setIsImportOpen(true)}
             title="Impor pengguna baru dari file Excel (.xlsx) dengan pratinjau"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-kai-navy bg-kai-navy-soft hover:bg-blue-100 border border-blue-200 rounded-xl transition cursor-pointer"
           >
-            <svg className="w-3.5 h-3.5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             <span>Impor Excel</span>
@@ -333,9 +346,9 @@ export default function UserManagementTab({
             onClick={handleExportExcel}
             disabled={exporting || filteredItems.length === 0}
             title="Unduh daftar pengguna ke Excel (.xlsx) tanpa data password"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-status-verified-text bg-status-verified-bg hover:bg-emerald-100 border border-status-verified-border rounded-xl transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
-            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>{exporting ? "Mengekspor..." : "Ekspor Excel"}</span>
@@ -343,7 +356,7 @@ export default function UserManagementTab({
           <button
             type="button"
             onClick={openCreate}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-md cursor-pointer"
+            className="min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-kai-navy hover:bg-kai-navy-hover rounded-xl transition shadow-card cursor-pointer"
           >
             + Tambah User
           </button>
@@ -352,33 +365,33 @@ export default function UserManagementTab({
 
       {/* Ringkasan */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total User</p>
-          <p className="text-xl font-black text-slate-900 mt-1">{summary.total}</p>
+        <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-card">
+          <p className="text-[11px] font-semibold text-kai-muted">Total User</p>
+          <p className="text-xl font-bold text-kai-ink mt-1 tabular-nums">{summary.total}</p>
         </div>
-        <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Aktif</p>
-          <p className="text-xl font-black text-emerald-800 mt-1">{summary.active}</p>
+        <div className="bg-white p-3.5 rounded-2xl border border-status-verified-border shadow-card">
+          <p className="text-[11px] font-semibold text-status-verified-text">Aktif</p>
+          <p className="text-xl font-bold text-status-verified-text mt-1 tabular-nums">{summary.active}</p>
         </div>
-        <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Nonaktif</p>
-          <p className="text-xl font-black text-slate-700 mt-1">{summary.inactive}</p>
+        <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-card">
+          <p className="text-[11px] font-semibold text-kai-muted">Nonaktif</p>
+          <p className="text-xl font-bold text-kai-ink mt-1 tabular-nums">{summary.inactive}</p>
         </div>
-        <div className="bg-white p-3.5 rounded-2xl border border-rose-200/80 shadow-2xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-rose-700">Terkunci</p>
-          <p className="text-xl font-black text-rose-800 mt-1">{summary.locked}</p>
+        <div className="bg-white p-3.5 rounded-2xl border border-status-overdue-border shadow-card">
+          <p className="text-[11px] font-semibold text-status-overdue-text">Terkunci</p>
+          <p className="text-xl font-bold text-status-overdue-text mt-1 tabular-nums">{summary.locked}</p>
         </div>
-        <div className="bg-white p-3.5 rounded-2xl border border-amber-200/80 shadow-2xs col-span-2 sm:col-span-1">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+        <div className="bg-white p-3.5 rounded-2xl border border-status-new-border shadow-card col-span-2 sm:col-span-1">
+          <p className="text-[11px] font-semibold text-status-new-text">
             Wajib Ganti Password
           </p>
-          <p className="text-xl font-black text-amber-800 mt-1">{summary.mustChange}</p>
+          <p className="text-xl font-bold text-status-new-text mt-1 tabular-nums">{summary.mustChange}</p>
         </div>
       </div>
 
       {/* Filter & Tabel */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+        <div className="p-4 border-b border-slate-200 bg-kai-surface flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-1 flex-col sm:flex-row gap-2">
             <input
               type="search"
@@ -386,13 +399,13 @@ export default function UserManagementTab({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari NIPP atau nama..."
               aria-label="Cari NIPP atau nama pengguna"
-              className="w-full sm:max-w-xs px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-900 bg-white"
+              className="w-full sm:max-w-xs min-h-[38px] px-3.5 py-2 text-xs border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy text-kai-ink placeholder:text-kai-subtle bg-white"
             />
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as "ALL" | UserRole)}
               aria-label="Filter role pengguna"
-              className="px-3 py-2 text-xs border border-slate-300 rounded-xl text-slate-800 bg-white"
+              className="min-h-[38px] px-3 py-2 text-xs border border-kai-border rounded-xl text-kai-ink bg-white focus:outline-none focus:ring-2 focus:ring-kai-navy"
             >
               <option value="ALL">Semua Role</option>
               {USER_ROLES.map((r) => (
@@ -405,7 +418,7 @@ export default function UserManagementTab({
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               aria-label="Filter status pengguna"
-              className="px-3 py-2 text-xs border border-slate-300 rounded-xl text-slate-800 bg-white"
+              className="min-h-[38px] px-3 py-2 text-xs border border-kai-border rounded-xl text-kai-ink bg-white focus:outline-none focus:ring-2 focus:ring-kai-navy"
             >
               <option value="ALL">Semua Status</option>
               <option value="ACTIVE">Aktif</option>
@@ -414,33 +427,33 @@ export default function UserManagementTab({
               <option value="MUST_CHANGE">Wajib Ganti Password</option>
             </select>
           </div>
-          <span className="text-[11px] font-medium text-slate-500">
+          <span className="text-xs font-medium text-kai-muted tabular-nums">
             Menampilkan {filteredItems.length} dari {items.length} user
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px]">
+            <thead className="bg-kai-surface text-kai-muted uppercase tracking-wider text-[11px] font-semibold border-b border-slate-200">
               <tr>
-                <th className="px-4 py-3">NIPP</th>
-                <th className="px-4 py-3">Nama</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Status &amp; Keamanan</th>
-                <th className="px-4 py-3 text-right">Aksi</th>
+                <th scope="col" className="px-4 py-3">NIPP</th>
+                <th scope="col" className="px-4 py-3">Nama</th>
+                <th scope="col" className="px-4 py-3">Role</th>
+                <th scope="col" className="px-4 py-3">Status &amp; Keamanan</th>
+                <th scope="col" className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200">
               {loadingFallback && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={5} className="px-4 py-8 text-center text-kai-muted">
                     Memuat data pengguna...
                   </td>
                 </tr>
               )}
               {!loadingFallback && filteredItems.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={5} className="px-4 py-8 text-center text-kai-muted">
                     {items.length === 0
                       ? "Belum ada data pengguna."
                       : "Tidak ada pengguna yang cocok dengan filter pencarian."}
@@ -514,7 +527,7 @@ export default function UserManagementTab({
                           <button
                             type="button"
                             onClick={() => openEdit(item)}
-                            className="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-medium cursor-pointer"
+                            className="min-h-[34px] px-3 py-1 rounded-lg border border-kai-border text-kai-ink hover:bg-slate-100 font-medium cursor-pointer"
                           >
                             Ubah
                           </button>
@@ -527,10 +540,10 @@ export default function UserManagementTab({
                                 ? "Anda tidak dapat menonaktifkan akun Anda sendiri"
                                 : undefined
                             }
-                            className={`px-2.5 py-1 rounded-lg border font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                            className={`min-h-[34px] px-3 py-1 rounded-lg border font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                               item.isActive
-                                ? "border-slate-300 text-slate-700 hover:bg-slate-100"
-                                : "border-emerald-300 text-emerald-800 hover:bg-emerald-50"
+                                ? "border-kai-border text-kai-ink hover:bg-slate-100"
+                                : "border-status-verified-border text-status-verified-text bg-status-verified-bg hover:bg-emerald-100"
                             }`}
                           >
                             {item.isActive ? "Nonaktifkan" : "Aktifkan"}
@@ -539,7 +552,7 @@ export default function UserManagementTab({
                             type="button"
                             onClick={() => setResetTarget(item)}
                             disabled={isPending}
-                            className="px-2.5 py-1 rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-50 font-medium cursor-pointer disabled:opacity-40"
+                            className="min-h-[34px] px-3 py-1 rounded-lg border border-status-new-border bg-status-new-bg text-status-new-text hover:bg-amber-100 font-medium cursor-pointer disabled:opacity-45"
                           >
                             Reset Password
                           </button>
@@ -558,34 +571,42 @@ export default function UserManagementTab({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          aria-labelledby="user-form-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
         >
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4"
+            className="w-full max-w-md bg-white rounded-2xl shadow-modal border border-slate-200 p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-slate-900">
+            <h2 id="user-form-modal-title" className="text-base font-bold text-kai-ink">
               {form.mode === "create" ? "Tambah Pengguna Baru" : "Ubah Data Pengguna"}
-            </h3>
+            </h2>
 
             {form.mode === "create" && (
-              <div className="p-3 bg-sky-50 border border-sky-200 text-sky-900 text-[11px] rounded-xl leading-relaxed">
+              <div className="p-3 bg-kai-navy-soft border border-blue-200 text-kai-navy text-xs rounded-xl leading-relaxed">
                 Password awal diambil dari konfigurasi server dan pengguna wajib menggantinya saat
                 login pertama.
               </div>
             )}
 
             {formError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl font-medium">
+              <div
+                role="alert"
+                className="p-3 bg-status-overdue-bg border border-status-overdue-border text-status-overdue-text text-xs rounded-xl font-medium"
+              >
                 {formError}
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                NIPP <span className="text-rose-500">*</span>
+              <label
+                htmlFor="user-form-nipp"
+                className="block text-xs font-semibold text-kai-ink mb-1.5"
+              >
+                NIPP <span className="text-status-overdue-text">*</span>
               </label>
               <input
+                id="user-form-nipp"
                 type="text"
                 inputMode="numeric"
                 value={nipp}
@@ -595,16 +616,20 @@ export default function UserManagementTab({
                 className={`${inputClass} font-mono`}
                 autoFocus
               />
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-[11px] text-kai-muted mt-1">
                 Harus berupa angka {NIPP_MIN_LENGTH} sampai {NIPP_MAX_LENGTH} digit.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Nama Lengkap <span className="text-rose-500">*</span>
+              <label
+                htmlFor="user-form-name"
+                className="block text-xs font-semibold text-kai-ink mb-1.5"
+              >
+                Nama Lengkap <span className="text-status-overdue-text">*</span>
               </label>
               <input
+                id="user-form-name"
                 type="text"
                 value={name}
                 maxLength={USER_NAME_MAX_LENGTH}
@@ -615,10 +640,14 @@ export default function UserManagementTab({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Role <span className="text-rose-500">*</span>
+              <label
+                htmlFor="user-form-role"
+                className="block text-xs font-semibold text-kai-ink mb-1.5"
+              >
+                Role <span className="text-status-overdue-text">*</span>
               </label>
               <select
+                id="user-form-role"
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
                 className={inputClass}
@@ -634,7 +663,7 @@ export default function UserManagementTab({
                 ))}
               </select>
               {isEditingSelf && (
-                <p className="text-[11px] text-amber-700 mt-1">
+                <p className="text-[11px] text-status-new-text mt-1">
                   Anda tidak dapat menurunkan role akun Anda sendiri.
                 </p>
               )}
@@ -644,14 +673,14 @@ export default function UserManagementTab({
               <button
                 type="button"
                 onClick={() => setForm(null)}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-kai-muted hover:text-kai-ink hover:bg-slate-100 rounded-xl transition cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={saving || !nipp.trim() || !name.trim()}
-                className="px-5 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="min-h-[40px] px-5 py-2 text-xs font-semibold text-white bg-kai-navy hover:bg-kai-navy-hover rounded-xl transition shadow-card disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               >
                 {saving ? "Menyimpan..." : "Simpan"}
               </button>
@@ -665,13 +694,14 @@ export default function UserManagementTab({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          aria-labelledby="user-toggle-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-modal border border-slate-200 p-6 space-y-4">
+            <h2 id="user-toggle-modal-title" className="text-base font-bold text-kai-ink">
               {toggleTarget.isActive ? "Nonaktifkan" : "Aktifkan"} akun &ldquo;{toggleTarget.name}&rdquo;?
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            </h2>
+            <p className="text-xs text-kai-muted leading-relaxed">
               {toggleTarget.isActive
                 ? `Akun NIPP ${toggleTarget.nipp} akan langsung kehilangan akses login dan sesi aktifnya dihentikan. Riwayat keluhan dan verifikasi tetap utuh.`
                 : `Akun NIPP ${toggleTarget.nipp} akan diaktifkan kembali sehingga dapat login menggunakan password yang tersimpan.`}
@@ -680,7 +710,7 @@ export default function UserManagementTab({
               <button
                 type="button"
                 onClick={() => setToggleTarget(null)}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-kai-muted hover:text-kai-ink hover:bg-slate-100 rounded-xl transition cursor-pointer"
               >
                 Batal
               </button>
@@ -688,10 +718,10 @@ export default function UserManagementTab({
                 type="button"
                 onClick={handleConfirmToggleActive}
                 disabled={toggling}
-                className={`px-5 py-2 text-xs font-semibold text-white rounded-xl transition shadow-md disabled:opacity-40 cursor-pointer ${
+                className={`min-h-[40px] px-5 py-2 text-xs font-semibold text-white rounded-xl transition shadow-card disabled:opacity-45 cursor-pointer ${
                   toggleTarget.isActive
-                    ? "bg-rose-700 hover:bg-rose-600"
-                    : "bg-emerald-700 hover:bg-emerald-600"
+                    ? "bg-rose-700 hover:bg-rose-800"
+                    : "bg-emerald-700 hover:bg-emerald-800"
                 }`}
               >
                 {toggling
@@ -710,23 +740,24 @@ export default function UserManagementTab({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          aria-labelledby="user-reset-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-modal border border-slate-200 p-6 space-y-4">
+            <h2 id="user-reset-modal-title" className="text-base font-bold text-kai-ink">
               Reset password &ldquo;{resetTarget.name}&rdquo;?
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Password untuk NIPP <span className="font-mono font-semibold">{resetTarget.nipp}</span>{" "}
+            </h2>
+            <p className="text-xs text-kai-muted leading-relaxed">
+              Password untuk NIPP <span className="font-mono font-semibold text-kai-ink">{resetTarget.nipp}</span>{" "}
               akan dikembalikan ke password awal sesuai konfigurasi server, akun ditandai{" "}
-              <b>Wajib ganti password</b> pada login berikutnya, dan kunci login sementara (jika ada)
+              <strong className="text-kai-ink">Wajib ganti password</strong> pada login berikutnya, dan kunci login sementara (jika ada)
               akan langsung dibuka.
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setResetTarget(null)}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-kai-muted hover:text-kai-ink hover:bg-slate-100 rounded-xl transition cursor-pointer"
               >
                 Batal
               </button>
@@ -734,7 +765,7 @@ export default function UserManagementTab({
                 type="button"
                 onClick={handleConfirmResetPassword}
                 disabled={resetting}
-                className="px-5 py-2 text-xs font-semibold text-white bg-amber-700 hover:bg-amber-600 rounded-xl transition shadow-md disabled:opacity-40 cursor-pointer"
+                className="min-h-[40px] px-5 py-2 text-xs font-semibold text-white bg-amber-700 hover:bg-amber-800 rounded-xl transition shadow-card disabled:opacity-45 cursor-pointer"
               >
                 {resetting ? "Mereset..." : "Ya, Reset Password"}
               </button>

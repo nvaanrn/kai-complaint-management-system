@@ -60,8 +60,8 @@ export default function ChangePasswordForm({ nipp, name, role }: ChangePasswordF
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50/80 p-4 sm:p-6 text-slate-800 font-sans">
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-sm border border-slate-200/80 p-8 sm:p-10 space-y-6">
+    <main className="min-h-screen flex flex-col items-center justify-center bg-kai-surface p-4 sm:p-6 text-kai-ink font-sans">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-card border border-slate-200 p-6 sm:p-8 space-y-6">
         {/* Header */}
         <div className="text-center space-y-3">
           <div className="flex justify-center">
@@ -76,26 +76,29 @@ export default function ChangePasswordForm({ nipp, name, role }: ChangePasswordF
             />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight mt-2">
+            <h1 className="text-xl font-bold text-kai-ink tracking-tight">
               Ganti Kata Sandi Wajib
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              <span className="font-semibold text-slate-700">{name}</span> &bull; NIPP{" "}
-              <span className="font-mono font-semibold text-slate-700">{nipp}</span> &bull;{" "}
+            <p className="text-xs text-kai-muted mt-1 leading-relaxed">
+              <span className="font-semibold text-kai-ink">{name}</span> &bull; NIPP{" "}
+              <span className="font-mono font-semibold text-kai-ink">{nipp}</span> &bull;{" "}
               {ROLE_LABELS[role as UserRole] ?? role}
             </p>
           </div>
         </div>
 
         {/* Info Banner */}
-        <div className="bg-amber-50 border border-amber-200 text-amber-900 text-xs p-3.5 rounded-2xl leading-relaxed">
-          Demi keamanan akun, pengguna baru atau pengguna yang baru di-reset kata sandinya wajib
-          membuat kata sandi baru sebelum mengakses dashboard SPKP.
+        <div className="bg-status-new-bg border border-status-new-border text-status-new-text text-xs p-3.5 rounded-xl leading-relaxed">
+          Demi keamanan akun, pengguna baru atau pengguna yang baru direset kata sandinya wajib
+          membuat kata sandi baru sebelum mengakses dasbor SPKP.
         </div>
 
         {/* Error Alert */}
         {errorMsg && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs p-3.5 rounded-2xl text-center font-medium">
+          <div
+            role="alert"
+            className="bg-status-overdue-bg border border-status-overdue-border text-status-overdue-text text-xs p-3.5 rounded-xl text-center font-medium leading-relaxed"
+          >
             {errorMsg}
           </div>
         )}
@@ -105,7 +108,7 @@ export default function ChangePasswordForm({ nipp, name, role }: ChangePasswordF
           <div>
             <label
               htmlFor="newPassword"
-              className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              className="block text-xs font-semibold text-kai-ink mb-1.5"
             >
               Kata Sandi Baru
             </label>
@@ -117,7 +120,7 @@ export default function ChangePasswordForm({ nipp, name, role }: ChangePasswordF
               onChange={(e) => setNewPassword(e.target.value)}
               required
               placeholder="Minimal 8 karakter"
-              className="w-full px-4 py-2.5 text-sm bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white transition"
+              className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-kai-border rounded-xl text-kai-ink placeholder:text-kai-subtle focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy transition"
               autoFocus
             />
           </div>
@@ -125,7 +128,7 @@ export default function ChangePasswordForm({ nipp, name, role }: ChangePasswordF
           <div>
             <label
               htmlFor="confirmPassword"
-              className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+              className="block text-xs font-semibold text-kai-ink mb-1.5"
             >
               Konfirmasi Kata Sandi Baru
             </label>
@@ -137,21 +140,25 @@ export default function ChangePasswordForm({ nipp, name, role }: ChangePasswordF
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
               placeholder="Ulangi kata sandi baru"
-              className="w-full px-4 py-2.5 text-sm bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white transition"
+              className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-kai-border rounded-xl text-kai-ink placeholder:text-kai-subtle focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy transition"
             />
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <label
+            htmlFor="show-password-toggle"
+            className="inline-flex items-center gap-2.5 min-h-[44px] text-xs font-medium text-kai-muted select-none"
+          >
             <input
+              id="show-password-toggle"
               type="checkbox"
               checked={showPassword}
               onChange={(e) => setShowPassword(e.target.checked)}
-              className="rounded border-slate-300 text-blue-900 focus:ring-blue-900"
+              className="w-4 h-4 rounded border-kai-border text-kai-navy focus:ring-kai-navy"
             />
             <span>Tampilkan kata sandi</span>
           </label>
 
-          <ul className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-1 list-disc list-inside">
+          <ul className="text-xs text-kai-muted bg-kai-surface border border-slate-200 rounded-xl p-3.5 space-y-1 list-disc list-inside leading-relaxed">
             <li>Minimal 8 karakter dan maksimal 72 byte.</li>
             <li>Tidak boleh diawali atau diakhiri spasi.</li>
             <li>Tidak boleh sama dengan NIPP atau kata sandi awal.</li>
@@ -160,17 +167,17 @@ export default function ChangePasswordForm({ nipp, name, role }: ChangePasswordF
           <button
             type="submit"
             disabled={isLoading || !newPassword || !confirmPassword}
-            className="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl transition duration-150 text-sm shadow-sm disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[44px] bg-kai-navy hover:bg-kai-navy-hover text-white font-semibold py-2.5 px-4 rounded-xl transition duration-150 text-sm shadow-card disabled:opacity-50"
           >
-            {isLoading ? "Menyimpan..." : "Simpan Kata Sandi & Masuk Dashboard"}
+            {isLoading ? "Menyimpan..." : "Simpan Kata Sandi & Masuk Dasbor"}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+        <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-kai-muted">
           <span>Bukan akun Anda?</span>
           <LogoutButton />
         </div>
       </div>
-    </div>
+    </main>
   );
 }

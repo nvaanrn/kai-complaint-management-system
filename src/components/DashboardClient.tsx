@@ -426,15 +426,15 @@ export default function DashboardClient({
           ) : (
           <>
           {activeMenu === "overview" && (
-            <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-sm relative overflow-hidden">
-              <div className="relative z-10 space-y-1.5">
-                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-blue-200 border border-white/10">
-                  PT Kereta Api Indonesia (Persero) &bull; Formulir Dokumentasi
-                </div>
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                  Selamat Datang, {currentUser.name || "Petugas SPKP"} 👋
+            <div className="bg-white border border-slate-200 border-l-4 border-l-kai-orange rounded-2xl p-5 sm:p-6 shadow-card">
+              <div className="flex flex-col gap-1.5">
+                <p className="text-xs font-semibold text-kai-accent">
+                  PT Kereta Api Indonesia (Persero) &bull; Formulir Dokumentasi Keluhan
+                </p>
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-kai-ink">
+                  Selamat Datang, {currentUser.name || "Petugas SPKP"}
                 </h1>
-                <p className="text-xs sm:text-sm text-blue-100/80 max-w-2xl leading-relaxed">
+                <p className="text-xs sm:text-sm text-kai-muted max-w-3xl leading-relaxed">
                   {currentUser.role === Role.ADMIN &&
                     "Anda memiliki kewenangan penuh mencatat keluhan, menentukan PIC, serta mengelola dokumen formulir dokumentasi."}
                   {currentUser.role === Role.PIC &&
@@ -448,22 +448,35 @@ export default function DashboardClient({
 
           {/* Special Filter Banner jika sedang aktif */}
           {activeSpecialFilter && (
-            <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-2xl flex items-center justify-between text-xs text-blue-900">
+            <div className="p-3.5 bg-kai-navy-soft border border-blue-200 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-kai-navy">
               <div className="flex items-center gap-2">
-                <span>🔍</span>
+                <svg
+                  className="w-4 h-4 shrink-0 text-kai-navy"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
                 <span>
                   Filter Khusus Aktif:{" "}
-                  <b>
+                  <strong className="font-semibold">
                     {activeSpecialFilter === "unassigned" && "Keluhan Belum Ditugaskan"}
                     {activeSpecialFilter === "my_tasks" && "Tugas Aktif Saya"}
                     {activeSpecialFilter === "revisions" && "Keluhan Memerlukan Revisi PIC"}
-                  </b>
+                  </strong>
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleResetSpecialFilters}
-                className="px-2.5 py-1 bg-white border border-blue-300 rounded-lg text-[11px] font-semibold text-blue-800 hover:bg-blue-100 transition cursor-pointer"
+                className="min-h-[36px] px-3 py-1.5 bg-white border border-blue-300 rounded-lg text-xs font-semibold text-kai-navy hover:bg-blue-100 transition cursor-pointer"
               >
                 Hapus Filter Khusus
               </button>
@@ -531,40 +544,40 @@ export default function DashboardClient({
 
           {/* Header Info ketika di Menu Complaints atau Verifications */}
           {activeMenu === "complaints" && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-kai-ink tracking-tight">
                   Daftar Keluhan Pelanggan Terpusat
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Monitoring dan kelola siklus penanganan seluruh tiket keluhan operasional KAI.
+                </h1>
+                <p className="text-xs sm:text-sm text-kai-muted mt-0.5">
+                  Pantau dan kelola siklus penanganan seluruh tiket keluhan operasional KAI.
                 </p>
               </div>
-              <span className="text-xs font-bold px-3 py-1 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 self-start sm:self-auto">
+              <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-kai-navy-soft text-kai-navy border border-blue-200 self-start sm:self-auto">
                 Total: {complaints.length} Tiket
               </span>
             </div>
           )}
 
           {activeMenu === "verifications" && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-kai-ink tracking-tight">
                   {currentUser.role === Role.ADMIN
                     ? "Daftar Keluhan Terverifikasi"
                     : "Verifikasi Keluhan Layanan"}
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                </h1>
+                <p className="text-xs sm:text-sm text-kai-muted mt-0.5">
                   {currentUser.role === Role.ADMIN
                     ? "Keluhan operasional yang telah disahkan oleh tim verifikator secara resmi (Mode Baca Saja)."
                     : "Tinjau kelengkapan tindakan perbaikan dan foto bukti lapangan sebelum status disetujui."}
                 </p>
               </div>
               <span
-                className={`text-xs font-bold px-3 py-1 rounded-xl border self-start sm:self-auto ${
+                className={`text-xs font-semibold px-3 py-1.5 rounded-xl border self-start sm:self-auto ${
                   currentUser.role === Role.ADMIN
-                    ? "bg-emerald-50 text-emerald-900 border-emerald-200"
-                    : "bg-purple-50 text-purple-900 border-purple-200"
+                    ? "bg-status-verified-bg text-status-verified-text border-status-verified-border"
+                    : "bg-status-verify-bg text-status-verify-text border-status-verify-border"
                 }`}
               >
                 {currentUser.role === Role.ADMIN

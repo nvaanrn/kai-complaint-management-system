@@ -35,141 +35,171 @@ export default function AdminOverview({
   ).length;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6">
       {/* Kartu Peringatan Operasional Admin (Unassigned PIC) */}
       {unassignedCount > 0 && (
-        <div
+        <button
+          type="button"
           onClick={onFilterUnassigned}
-          className={`p-4 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-4 ${
+          aria-pressed={activeSpecialFilter === "unassigned"}
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-4 shadow-card ${
             activeSpecialFilter === "unassigned"
-              ? "bg-amber-100/70 border-amber-400 ring-2 ring-amber-500 shadow-sm"
-              : "bg-amber-50/70 border-amber-200 hover:bg-amber-100/50"
+              ? "bg-amber-100 border-amber-500 ring-2 ring-amber-600"
+              : "bg-status-new-bg border-status-new-border hover:bg-amber-100/70"
           }`}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-lg shrink-0">
-              👤
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div
+              aria-hidden="true"
+              className="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center shrink-0"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
+              </svg>
             </div>
-            <div>
-              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+            <div className="min-w-0">
+              <h2 className="text-xs sm:text-sm font-bold text-status-new-text">
                 Keluhan Belum Ditugaskan
-              </h4>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Terdapat {unassignedCount} keluhan yang belum memiliki petugas PIC penanggung jawab. Segera tentukan PIC untuk memproses penanganan.
+              </h2>
+              <p className="text-xs text-kai-ink mt-0.5 leading-relaxed">
+                Terdapat {unassignedCount} keluhan yang belum memiliki petugas PIC penanggung jawab. Klik untuk menyaring dan tentukan PIC.
               </p>
             </div>
           </div>
-          <div className="text-right shrink-0">
-            <span className="text-2xl font-black text-amber-700">{unassignedCount}</span>
-            <span className="block text-[10px] text-amber-800 font-semibold">Tiket</span>
+          <div className="text-right shrink-0 pl-2">
+            <span className="text-2xl font-bold text-status-new-text tabular-nums block leading-none">
+              {unassignedCount}
+            </span>
+            <span className="block text-[11px] text-status-new-text font-semibold mt-1">
+              Tiket
+            </span>
           </div>
-        </div>
+        </button>
       )}
 
       {/* KPI Stat Cards Utama */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <section aria-label="Ringkasan status keluhan" className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         {/* Belum Ditangani */}
-        <div
+        <button
+          type="button"
           onClick={() => onSelectStatusFilter("BELUM_DITANGANI")}
-          className={`p-4 sm:p-5 rounded-2xl border bg-white shadow-2xs cursor-pointer transition hover:shadow-md ${
+          aria-pressed={statusFilter === "BELUM_DITANGANI" && !activeSpecialFilter}
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border bg-white shadow-card cursor-pointer transition hover:shadow-md ${
             statusFilter === "BELUM_DITANGANI" && !activeSpecialFilter
-              ? "ring-2 ring-amber-500 border-amber-300"
-              : "border-slate-200/80"
+              ? "ring-2 ring-amber-600 border-status-new-border bg-status-new-bg/30"
+              : "border-slate-200 hover:border-slate-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-kai-muted">
               Belum Ditangani
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-status-new-dot shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-amber-600">{countBelum}</span>
-            <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md font-semibold bg-amber-50 text-amber-800">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-bold text-status-new-text tabular-nums">
+              {countBelum}
+            </span>
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-status-new-bg text-status-new-text border border-status-new-border">
               Antrean Baru
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Dalam Penanganan */}
-        <div
+        <button
+          type="button"
           onClick={() => onSelectStatusFilter("DALAM_PENANGANAN")}
-          className={`p-4 sm:p-5 rounded-2xl border bg-white shadow-2xs cursor-pointer transition hover:shadow-md ${
+          aria-pressed={statusFilter === "DALAM_PENANGANAN" && !activeSpecialFilter}
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border bg-white shadow-card cursor-pointer transition hover:shadow-md ${
             statusFilter === "DALAM_PENANGANAN" && !activeSpecialFilter
-              ? "ring-2 ring-sky-500 border-sky-300"
-              : "border-slate-200/80"
+              ? "ring-2 ring-sky-600 border-status-progress-border bg-status-progress-bg/30"
+              : "border-slate-200 hover:border-slate-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-kai-muted">
               Dalam Penanganan
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-status-progress-dot shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-sky-600">{countDalam}</span>
-            <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md font-semibold bg-sky-50 text-sky-800">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-bold text-status-progress-text tabular-nums">
+              {countDalam}
+            </span>
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-status-progress-bg text-status-progress-text border border-status-progress-border">
               Proses PIC
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Menunggu Verifikasi */}
-        <div
+        <button
+          type="button"
           onClick={() => onSelectStatusFilter("MENUNGGU_VERIFIKASI")}
-          className={`p-4 sm:p-5 rounded-2xl border bg-white shadow-2xs cursor-pointer transition hover:shadow-md ${
+          aria-pressed={statusFilter === "MENUNGGU_VERIFIKASI" && !activeSpecialFilter}
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border bg-white shadow-card cursor-pointer transition hover:shadow-md ${
             statusFilter === "MENUNGGU_VERIFIKASI" && !activeSpecialFilter
-              ? "ring-2 ring-purple-500 border-purple-300"
-              : "border-slate-200/80"
+              ? "ring-2 ring-purple-600 border-status-verify-border bg-status-verify-bg/30"
+              : "border-slate-200 hover:border-slate-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-kai-muted">
               Menunggu Verifikasi
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-status-verify-dot shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-purple-600">{countVerif}</span>
-            <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md font-semibold bg-purple-50 text-purple-800">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-bold text-status-verify-text tabular-nums">
+              {countVerif}
+            </span>
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-status-verify-bg text-status-verify-text border border-status-verify-border">
               Review Mutu
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Terverifikasi */}
-        <div
+        <button
+          type="button"
           onClick={() => onSelectStatusFilter("TERVERIFIKASI")}
-          className={`p-4 sm:p-5 rounded-2xl border bg-white shadow-2xs cursor-pointer transition hover:shadow-md ${
+          aria-pressed={statusFilter === "TERVERIFIKASI" && !activeSpecialFilter}
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border bg-white shadow-card cursor-pointer transition hover:shadow-md ${
             statusFilter === "TERVERIFIKASI" && !activeSpecialFilter
-              ? "ring-2 ring-emerald-500 border-emerald-300"
-              : "border-slate-200/80"
+              ? "ring-2 ring-emerald-600 border-status-verified-border bg-status-verified-bg/30"
+              : "border-slate-200 hover:border-slate-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-kai-muted">
               Terverifikasi
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-status-verified-dot shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-emerald-600">{countSelesai}</span>
-            <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md font-semibold bg-emerald-50 text-emerald-800">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-bold text-status-verified-text tabular-nums">
+              {countSelesai}
+            </span>
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-status-verified-bg text-status-verified-text border border-status-verified-border">
               Selesai Valid
             </span>
           </div>
-        </div>
+        </button>
       </section>
 
       {/* Chart Perbandingan Saluran */}
-      <div className="animate-in fade-in slide-in-from-top-2 duration-150">
-        <SourceComparisonChart
-          complaints={complaints}
-          activeFilter={sourceFilter}
-          onSelectSource={(src) => onSelectSourceFilter(src)}
-          sourceNames={sourceNames}
-        />
-      </div>
+      <SourceComparisonChart
+        complaints={complaints}
+        activeFilter={sourceFilter}
+        onSelectSource={(src) => onSelectSourceFilter(src)}
+        sourceNames={sourceNames}
+      />
     </div>
   );
 }

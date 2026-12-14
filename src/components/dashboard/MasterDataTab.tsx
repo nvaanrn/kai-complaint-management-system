@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import HolidayManager from "./HolidayManager";
 import MasterDataImportModal from "./MasterDataImportModal";
@@ -146,16 +146,28 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
   };
 
   const inputClass =
-    "w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white";
+    "w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white placeholder:text-kai-subtle";
+
+  useEffect(() => {
+    const hasOpenModal = Boolean(form || toDelete);
+    if (!hasOpenModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (toDelete && !deleting) setToDelete(null);
+      else if (form && !saving) setForm(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [form, saving, toDelete, deleting]);
 
   return (
     <div className="space-y-5">
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+          <h1 className="text-lg sm:text-xl font-bold text-kai-ink tracking-tight">
             Setting &bull; Master Data
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          </h1>
+          <p className="text-xs sm:text-sm text-kai-muted mt-0.5">
             Kelola isi pilihan (dropdown) pada form keluhan dan daftar hari libur untuk SLA. Data yang sudah dipakai keluhan tidak
             dihapus permanen, tetapi dinonaktifkan agar riwayat tetap utuh. Daftar PIC mengikuti
             akun pengguna berperan PIC dan dikelola di menu Manajemen User.
@@ -166,9 +178,9 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
             type="button"
             onClick={() => setIsImportOpen(true)}
             title="Impor Master Data dari file Excel (.xlsx) dengan pratinjau"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-kai-navy bg-kai-navy-soft hover:bg-blue-100 border border-blue-200 rounded-xl transition cursor-pointer"
           >
-            <svg className="w-3.5 h-3.5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             <span>Impor Excel</span>
@@ -178,9 +190,9 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
             onClick={handleExportExcel}
             disabled={exporting}
             title="Unduh seluruh Master Data (Wilayah, Kategori, Sumber, dan Hari Libur) ke Excel (.xlsx)"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-status-verified-text bg-status-verified-bg hover:bg-emerald-100 border border-status-verified-border rounded-xl transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
-            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>{exporting ? "Mengekspor..." : "Ekspor Excel"}</span>
@@ -188,33 +200,38 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+        <div className="p-4 border-b border-slate-200 bg-kai-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
-            {TABS.map((t) => (
-              <button
-                key={t.kind}
-                type="button"
-                onClick={() => {
-                  setKind(t.kind);
-                  setShowHolidays(false);
-                }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                  !showHolidays && kind === t.kind
-                    ? "bg-blue-900 text-white shadow-md"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {MASTER_LABELS[t.kind]}
-              </button>
-            ))}
+            {TABS.map((t) => {
+              const isActive = !showHolidays && kind === t.kind;
+              return (
+                <button
+                  key={t.kind}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    setKind(t.kind);
+                    setShowHolidays(false);
+                  }}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border ${
+                    isActive
+                      ? "bg-kai-navy text-white border-kai-navy shadow-card"
+                      : "bg-white text-kai-muted border-slate-200 hover:bg-slate-100 hover:text-kai-ink"
+                  }`}
+                >
+                  {MASTER_LABELS[t.kind]}
+                </button>
+              );
+            })}
             <button
               type="button"
+              aria-pressed={showHolidays}
               onClick={() => setShowHolidays(true)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border ${
                 showHolidays
-                  ? "bg-blue-900 text-white shadow-md"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-kai-navy text-white border-kai-navy shadow-card"
+                  : "bg-white text-kai-muted border-slate-200 hover:bg-slate-100 hover:text-kai-ink"
               }`}
             >
               Hari Libur
@@ -224,7 +241,7 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
             <button
               type="button"
               onClick={openCreate}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-md cursor-pointer self-start sm:self-auto"
+              className="min-h-[38px] px-4 py-2 text-xs font-semibold text-white bg-kai-navy hover:bg-kai-navy-hover rounded-xl transition shadow-card cursor-pointer self-start sm:self-auto"
             >
               + Tambah {MASTER_LABELS[kind]}
             </button>
@@ -236,19 +253,19 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
         ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px]">
+            <thead className="bg-kai-surface text-kai-muted uppercase tracking-wider text-[11px] font-semibold border-b border-slate-200">
               <tr>
-                <th className="px-4 py-3">Nama</th>
-                {kind === "category" && <th className="px-4 py-3">Target SLA</th>}
-                <th className="px-4 py-3">Dipakai</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Aksi</th>
+                <th scope="col" className="px-4 py-3">Nama</th>
+                {kind === "category" && <th scope="col" className="px-4 py-3">Target SLA</th>}
+                <th scope="col" className="px-4 py-3 text-right">Dipakai</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200">
               {items.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={kind === "category" ? 5 : 4} className="px-4 py-8 text-center text-kai-muted">
                     Belum ada data. Klik tombol tambah untuk membuat data pertama.
                   </td>
                 </tr>
@@ -256,39 +273,39 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
               {items.map((item) => {
                 const locked = isProtectedMasterItem(kind, item.name);
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-semibold text-slate-900">
+                  <tr key={item.id} className="hover:bg-kai-surface">
+                    <td className="px-4 py-3 font-semibold text-kai-ink">
                       {item.name}
                       {locked && (
-                        <span className="ml-2 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                        <span className="ml-2 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-status-new-bg text-status-new-text border border-status-new-border">
                           Bawaan sistem
                         </span>
                       )}
                       {kind === "category" && item.description && (
-                        <p className="text-[11px] font-normal text-slate-500 mt-0.5">{item.description}</p>
+                        <p className="text-[11px] font-normal text-kai-muted mt-0.5">{item.description}</p>
                       )}
                     </td>
                     {kind === "category" && (
-                      <td className="px-4 py-3 text-slate-700">{formatSlaTarget(item.slaHours)}</td>
+                      <td className="px-4 py-3 text-kai-ink tabular-nums">{formatSlaTarget(item.slaHours)}</td>
                     )}
-                    <td className="px-4 py-3 text-slate-700">{item.usageCount} keluhan</td>
+                    <td className="px-4 py-3 text-kai-muted text-right tabular-nums">{item.usageCount} keluhan</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                           item.isActive
-                            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                            : "bg-slate-100 text-slate-500 border-slate-200"
+                            ? "bg-status-verified-bg text-status-verified-text border-status-verified-border"
+                            : "bg-slate-100 text-kai-muted border-slate-200"
                         }`}
                       >
                         {item.isActive ? "Aktif" : "Nonaktif"}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
-                          className="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-medium cursor-pointer"
+                          className="min-h-[34px] px-3 py-1 rounded-lg border border-kai-border text-kai-ink hover:bg-slate-100 font-medium cursor-pointer"
                         >
                           Ubah
                         </button>
@@ -297,7 +314,7 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
                             type="button"
                             onClick={() => handleToggleActive(item)}
                             disabled={isPending}
-                            className="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-medium cursor-pointer disabled:opacity-50"
+                            className="min-h-[34px] px-3 py-1 rounded-lg border border-kai-border text-kai-ink hover:bg-slate-100 font-medium cursor-pointer disabled:opacity-45"
                           >
                             {item.isActive ? "Nonaktifkan" : "Aktifkan"}
                           </button>
@@ -306,7 +323,7 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
                           <button
                             type="button"
                             onClick={() => setToDelete(item)}
-                            className="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 font-medium cursor-pointer"
+                            className="min-h-[34px] px-3 py-1 rounded-lg border border-status-overdue-border bg-status-overdue-bg text-status-overdue-text hover:bg-rose-100 font-medium cursor-pointer"
                           >
                             Hapus
                           </button>
@@ -327,33 +344,41 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          aria-labelledby="master-form-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
         >
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4"
+            className="w-full max-w-md bg-white rounded-2xl shadow-modal border border-slate-200 p-6 space-y-4"
           >
-            <h3 className="text-base font-bold text-slate-900">
+            <h2 id="master-form-modal-title" className="text-base font-bold text-kai-ink">
               {form.mode === "create" ? "Tambah" : "Ubah"} {MASTER_LABELS[kind]}
-            </h3>
+            </h2>
 
             {formError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl font-medium">
+              <div
+                role="alert"
+                className="p-3 bg-status-overdue-bg border border-status-overdue-border text-status-overdue-text text-xs rounded-xl font-medium"
+              >
                 {formError}
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Nama <span className="text-rose-500">*</span>
+              <label
+                htmlFor="master-form-name"
+                className="block text-xs font-semibold text-kai-ink mb-1.5"
+              >
+                Nama <span className="text-status-overdue-text">*</span>
               </label>
               <input
+                id="master-form-name"
                 type="text"
                 value={name}
                 maxLength={MASTER_NAME_MAX_LENGTH}
                 disabled={form.mode === "edit" && !!form.item && isProtectedMasterItem(kind, form.item.name)}
                 onChange={(e) => setName(e.target.value)}
-                className={`${inputClass} disabled:bg-slate-100 disabled:text-slate-500`}
+                className={`${inputClass} disabled:bg-slate-100 disabled:text-kai-muted`}
                 autoFocus
               />
             </div>
@@ -361,32 +386,40 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
             {kind === "category" && (
               <>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Target SLA (hari kerja) <span className="text-rose-500">*</span>
+                  <label
+                    htmlFor="master-form-sla"
+                    className="block text-xs font-semibold text-kai-ink mb-1.5"
+                  >
+                    Target SLA (hari kerja) <span className="text-status-overdue-text">*</span>
                   </label>
                   <input
+                    id="master-form-sla"
                     type="number"
                     min={SLA_DAYS_MIN}
                     max={SLA_DAYS_MAX}
                     step={1}
                     value={slaDays}
                     onChange={(e) => setSlaDays(e.target.value)}
-                    className={inputClass}
+                    className={`${inputClass} tabular-nums`}
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-kai-muted mt-1 leading-relaxed">
                     Satu hari kerja = 24 jam. Sabtu, Minggu, dan hari libur tidak dihitung. Perubahan target hanya
                     berlaku untuk keluhan baru; keluhan lama tetap memakai target saat dicatat.
                   </p>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Deskripsi <span className="text-slate-400 font-normal lowercase">(opsional)</span>
+                  <label
+                    htmlFor="master-form-desc"
+                    className="block text-xs font-semibold text-kai-ink mb-1.5"
+                  >
+                    Deskripsi <span className="text-kai-subtle font-normal">(opsional)</span>
                   </label>
                   <textarea
+                    id="master-form-desc"
                     rows={3}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className={`${inputClass} resize-none`}
+                    className={`${inputClass} resize-y`}
                   />
                 </div>
               </>
@@ -396,14 +429,14 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
               <button
                 type="button"
                 onClick={() => setForm(null)}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-kai-muted hover:text-kai-ink hover:bg-slate-100 rounded-xl transition cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={saving || !name.trim()}
-                className="px-5 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="min-h-[40px] px-5 py-2 text-xs font-semibold text-white bg-kai-navy hover:bg-kai-navy-hover rounded-xl transition shadow-card disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               >
                 {saving ? "Menyimpan..." : "Simpan"}
               </button>
@@ -417,11 +450,14 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          aria-labelledby="master-delete-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900">Hapus &ldquo;{toDelete.name}&rdquo;?</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-modal border border-slate-200 p-6 space-y-4">
+            <h2 id="master-delete-modal-title" className="text-base font-bold text-kai-ink">
+              Hapus &ldquo;{toDelete.name}&rdquo;?
+            </h2>
+            <p className="text-xs text-kai-muted leading-relaxed">
               {toDelete.usageCount > 0
                 ? `Data ini sudah dipakai ${toDelete.usageCount} keluhan, sehingga tidak akan dihapus permanen. Sistem hanya menonaktifkannya: tidak muncul lagi di form baru, tetapi riwayat keluhan tetap utuh.`
                 : "Data ini belum pernah dipakai keluhan, sehingga akan dihapus permanen."}
@@ -430,7 +466,7 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
               <button
                 type="button"
                 onClick={() => setToDelete(null)}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                className="min-h-[40px] px-4 py-2 text-xs font-semibold text-kai-muted hover:text-kai-ink hover:bg-slate-100 rounded-xl transition cursor-pointer"
               >
                 Batal
               </button>
@@ -438,7 +474,7 @@ export default function MasterDataTab({ masterData, holidays = [], onNotify }: M
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={deleting}
-                className="px-5 py-2 text-xs font-semibold text-white bg-rose-700 hover:bg-rose-600 rounded-xl transition shadow-md disabled:opacity-40 cursor-pointer"
+                className="min-h-[40px] px-5 py-2 text-xs font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-xl transition shadow-card disabled:opacity-45 cursor-pointer"
               >
                 {deleting ? "Memproses..." : toDelete.usageCount > 0 ? "Nonaktifkan" : "Hapus Permanen"}
               </button>

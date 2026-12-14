@@ -14,7 +14,6 @@ interface SourceStat {
   color: string;
   bgColor: string;
   textColor: string;
-  icon: string;
   description: string;
 }
 
@@ -24,6 +23,82 @@ interface SourceComparisonChartProps {
   onSelectSource: (source: string) => void;
   /** Nama sumber aktif dari Master Data. Jika kosong, memakai enam sumber bawaan. */
   sourceNames?: readonly string[];
+}
+
+function renderSourceIcon(sourceName: string) {
+  const normalized = sourceName.trim().toLowerCase();
+  const baseClass = "w-4 h-4 shrink-0";
+
+  if (normalized.includes("access")) {
+    return (
+      <svg className={baseClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+        />
+      </svg>
+    );
+  }
+  if (normalized.includes("121") || normalized.includes("telepon")) {
+    return (
+      <svg className={baseClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+        />
+      </svg>
+    );
+  }
+  if (normalized.includes("sosial")) {
+    return (
+      <svg className={baseClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+        />
+      </svg>
+    );
+  }
+  if (normalized.includes("stasiun") || normalized.includes("loket")) {
+    return (
+      <svg className={baseClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+        />
+      </svg>
+    );
+  }
+  if (normalized.includes("email")) {
+    return (
+      <svg className={baseClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg className={baseClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+      />
+    </svg>
+  );
 }
 
 export default function SourceComparisonChart({
@@ -56,7 +131,6 @@ export default function SourceComparisonChart({
       color: meta.color,
       bgColor: meta.bgColor,
       textColor: meta.textColor,
-      icon: meta.icon,
       description: meta.description,
     };
   });
@@ -66,195 +140,113 @@ export default function SourceComparisonChart({
   const highestSource = sortedStats[0]?.count > 0 ? sortedStats[0] : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-6">
-      {/* 1. Header Widget */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+    <section
+      aria-label="Distribusi saluran keluhan pelanggan"
+      className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-card space-y-4"
+    >
+      {/* Header Widget */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
-              Distribusi Saluran Keluhan Pelanggan KAI
-            </h3>
-          </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Perbandingan proporsi keluhan yang masuk dari seluruh saluran operasional resmi PT Kereta Api Indonesia (Persero)
+          <h2 className="text-sm sm:text-base font-bold text-kai-ink tracking-tight">
+            Distribusi Saluran Keluhan
+          </h2>
+          <p className="text-xs text-kai-muted mt-0.5 tabular-nums">
+            Total {total} keluhan terdata
+            {highestSource
+              ? ` · Terbanyak: ${highestSource.source} (${highestSource.percentage}%)`
+              : ""}
           </p>
         </div>
 
-        {highestSource && (
-          <div className="flex items-center gap-2 text-xs bg-amber-50/70 border border-amber-200/80 px-3 py-1.5 rounded-xl self-start sm:self-auto">
-            <span className="text-amber-800 font-medium">Kanal Dominan:</span>
-            <span className="font-bold text-slate-900 flex items-center gap-1.5">
-              <span>{highestSource.icon}</span> {highestSource.source}
-              <span className="text-amber-700 font-extrabold">({highestSource.percentage}%)</span>
+        {activeFilter !== "ALL" ? (
+          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+            <span className="text-xs text-kai-navy font-medium">
+              Filter: <strong className="font-semibold">{activeFilter}</strong>
             </span>
+            <button
+              type="button"
+              onClick={() => onSelectSource("ALL")}
+              className="min-h-[34px] px-3 py-1 text-xs font-semibold text-kai-navy bg-kai-navy-soft hover:bg-blue-100 border border-blue-200 rounded-lg transition cursor-pointer"
+            >
+              Reset Filter
+            </button>
           </div>
+        ) : (
+          <span className="text-xs text-kai-subtle self-start sm:self-auto">
+            Klik baris saluran untuk menyaring tabel
+          </span>
         )}
       </div>
 
-      {/* 2. Visual Bar Komposisi Total (Stacked Bar) dengan Legend Terang */}
-      <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-100">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-slate-700 flex items-center gap-1.5">
-            <span>📊</span>
-            <span>Komposisi Keseluruhan Saluran</span>
-          </span>
-          <span className="text-xs font-bold text-blue-950 bg-blue-100/80 px-2.5 py-0.5 rounded-lg border border-blue-200">
-            Total {total} Keluhan Terdata (100%)
-          </span>
+      {/* Daftar Grafik Batang Horizontal Terurut */}
+      {total === 0 ? (
+        <div className="py-8 text-center text-xs text-kai-muted bg-kai-surface rounded-xl border border-slate-200">
+          Belum ada data keluhan untuk ditampilkan.
         </div>
+      ) : (
+        <div className="space-y-1.5">
+          {sortedStats.map((item) => {
+            const isSelected = activeFilter === item.source;
+            const itemPercent = (item.count / total) * 100;
 
-        {/* Stacked Multi-Segment Bar */}
-        <div className="w-full h-5 rounded-xl bg-slate-200/80 overflow-hidden flex shadow-inner p-0.5 gap-0.5">
-          {total === 0 ? (
-            <div className="w-full h-full bg-slate-300 rounded-lg flex items-center justify-center text-[10px] text-slate-500 font-medium">
-              Belum ada data keluhan
-            </div>
-          ) : (
-            stats.map((s, idx) => {
-              if (s.count === 0) return null;
-              const widthPct = (s.count / total) * 100;
-              const isSelected = activeFilter === s.source;
-
-              return (
-                <div
-                  key={idx}
-                  style={{ width: `${widthPct}%` }}
-                  title={`${s.source}: ${s.count} keluhan (${s.percentage}%) - Klik untuk filter`}
-                  onClick={() => onSelectSource(isSelected ? "ALL" : s.source)}
-                  className={`${s.color} h-full rounded-md transition-all duration-300 hover:brightness-110 cursor-pointer flex items-center justify-center text-[10px] font-bold text-white overflow-hidden shadow-xs ${
-                    isSelected ? "ring-2 ring-slate-900 ring-offset-1 scale-y-110 z-10" : ""
-                  }`}
-                >
-                  {widthPct >= 12 && <span>{s.percentage}%</span>}
-                </div>
-              );
-            })
-          )}
-        </div>
-
-        {/* Keterangan Warna (Color Legend) Interaktif */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {stats.map((s) => {
-            const isSelected = activeFilter === s.source;
             return (
               <button
-                key={s.source}
+                key={item.source}
                 type="button"
-                onClick={() => onSelectSource(isSelected ? "ALL" : s.source)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer border ${
+                aria-pressed={isSelected}
+                title={`${item.source}: ${item.count} keluhan (${item.percentage}%). ${item.description}`}
+                onClick={() => onSelectSource(isSelected ? "ALL" : item.source)}
+                className={`w-full text-left px-3 py-2.5 rounded-xl border transition cursor-pointer flex flex-col gap-2 sm:grid sm:grid-cols-[minmax(190px,240px)_1fr_96px] sm:items-center sm:gap-4 ${
                   isSelected
-                    ? "bg-slate-900 text-white border-slate-900 shadow-xs"
-                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100/80"
+                    ? "bg-kai-navy-soft border-kai-navy ring-1 ring-kai-navy"
+                    : "bg-white border-slate-100 hover:bg-kai-surface hover:border-slate-200"
                 }`}
               >
-                <span className={`w-2.5 h-2.5 rounded-full ${s.color} shrink-0`} />
-                <span>{s.source}</span>
-                <span className={`font-bold ${isSelected ? "text-amber-300" : "text-slate-900"}`}>
-                  {s.count} ({s.percentage}%)
-                </span>
+                {/* Kolom 1: Ikon & Nama Saluran */}
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`p-1.5 rounded-lg shrink-0 ${
+                        isSelected ? "bg-white text-kai-navy" : "bg-slate-100 text-kai-muted"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {renderSourceIcon(item.source)}
+                    </span>
+                    <span
+                      className={`text-xs sm:text-sm truncate ${
+                        isSelected ? "font-bold text-kai-navy" : "font-medium text-kai-ink"
+                      }`}
+                    >
+                      {item.source}
+                    </span>
+                  </div>
+                  <span className="sm:hidden text-xs font-bold text-kai-ink tabular-nums shrink-0">
+                    {item.count}{" "}
+                    <span className="text-kai-subtle font-normal">({item.percentage}%)</span>
+                  </span>
+                </div>
+
+                {/* Kolom 2: Batang Horizontal Sejajar */}
+                <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  {item.count > 0 && (
+                    <div
+                      className={`h-full ${item.color} rounded-full transition-all duration-300`}
+                      style={{ width: `${itemPercent}%`, minWidth: "6px" }}
+                    />
+                  )}
+                </div>
+
+                {/* Kolom 3: Jumlah & Persentase Rata Kanan (Desktop) */}
+                <div className="hidden sm:flex items-center justify-end gap-1.5 text-xs tabular-nums shrink-0">
+                  <span className="font-bold text-kai-ink">{item.count}</span>
+                  <span className="text-kai-subtle">({item.percentage}%)</span>
+                </div>
               </button>
             );
           })}
         </div>
-      </div>
-
-      {/* 3. Grid Rincian Tiap Saluran (Diurutkan dari Terbanyak) */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <span className="font-semibold text-slate-700">Rincian Performa per Saluran</span>
-          <span className="text-[11px] text-slate-400">Pilih kartu untuk menyaring tabel keluhan</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {sortedStats.map((item, idx) => {
-            const isSelected = activeFilter === item.source;
-            const itemPercent = total > 0 ? (item.count / total) * 100 : 0;
-
-            return (
-              <div
-                key={item.source}
-                onClick={() => onSelectSource(isSelected ? "ALL" : item.source)}
-                className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden flex flex-col justify-between ${
-                  isSelected
-                    ? "ring-2 ring-blue-600 bg-blue-50/70 border-blue-400 shadow-xs"
-                    : "bg-white hover:bg-slate-50/80 border-slate-200/90 hover:border-slate-300 hover:shadow-xs"
-                }`}
-              >
-                {/* Ranking Badge */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl p-1.5 rounded-lg bg-slate-100/80 shrink-0">
-                      {item.icon}
-                    </span>
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-800 leading-tight">
-                        {item.source}
-                      </h4>
-                      <p className="text-[10px] text-slate-400 line-clamp-1 mt-0.5" title={item.description}>
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="text-base font-extrabold text-slate-900 block leading-none">
-                      {item.count}
-                    </span>
-                    <span className="text-[10px] font-bold text-slate-500">
-                      Keluhan
-                    </span>
-                  </div>
-                </div>
-
-                {/* Progress Bar Horizontal per Saluran */}
-                <div className="mt-3.5 space-y-1.5">
-                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden p-0.5">
-                    <div
-                      className={`h-full ${item.color} rounded-full transition-all duration-500`}
-                      style={{ width: `${itemPercent}%` }}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-slate-400 text-[10px]">
-                      Peringkat #{idx + 1}
-                    </span>
-                    <span className="font-extrabold text-slate-700">
-                      {item.percentage}% dari total
-                    </span>
-                  </div>
-                </div>
-
-                {isSelected && (
-                  <div className="mt-2 pt-2 border-t border-blue-200 text-[10px] font-bold text-blue-700 flex items-center justify-between">
-                    <span>✓ Sedang Difilter</span>
-                    <span className="text-blue-500 hover:underline">Lepas Filter</span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 4. Active Filter Notice */}
-      {activeFilter !== "ALL" && (
-        <div className="flex items-center justify-between text-xs text-blue-900 bg-blue-50 px-4 py-2.5 rounded-xl border border-blue-200">
-          <span className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-            <span>
-              Menampilkan hanya keluhan dari saluran: <b>{activeFilter}</b>
-            </span>
-          </span>
-          <button
-            type="button"
-            onClick={() => onSelectSource("ALL")}
-            className="text-xs font-bold text-blue-700 hover:text-blue-950 underline cursor-pointer"
-          >
-            Tampilkan Semua Saluran
-          </button>
-        </div>
       )}
-    </div>
+    </section>
   );
 }

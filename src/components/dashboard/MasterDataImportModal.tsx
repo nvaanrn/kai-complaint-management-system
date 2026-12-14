@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { importMasterData } from "@/app/actions/masterData";
 import { MasterDataLists } from "@/lib/masterDataRules";
 import { HolidayItem } from "@/lib/holidayRules";
@@ -162,21 +162,29 @@ export default function MasterDataImportModal({
     }
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !importing) onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [importing, onClose]);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Impor Master Data dari Excel"
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+      aria-labelledby="master-import-title"
+      className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
     >
-      <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+      <div className="w-full max-w-4xl bg-white rounded-2xl shadow-modal border border-slate-200 flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
+            <h2 id="master-import-title" className="text-base font-bold text-kai-ink">
               Impor Master Data dari Excel (.xlsx)
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            </h2>
+            <p className="text-xs text-kai-muted mt-0.5">
               Unggah file Excel untuk pratinjau dan validasi per baris sebelum disimpan ke database.
             </p>
           </div>
@@ -184,18 +192,22 @@ export default function MasterDataImportModal({
             type="button"
             onClick={onClose}
             disabled={importing}
-            className="px-2.5 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 rounded-lg cursor-pointer disabled:opacity-40"
+            aria-label="Tutup jendela impor master data"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center text-kai-muted hover:text-kai-ink hover:bg-slate-100 rounded-lg cursor-pointer disabled:opacity-40 transition"
           >
-            ✕
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
         {/* Body */}
         <div className="p-6 space-y-4 overflow-y-auto">
-          <div className="p-3.5 bg-sky-50 border border-sky-200 text-sky-900 text-[11px] rounded-xl leading-relaxed space-y-1">
+          <div className="p-3.5 bg-kai-navy-soft border border-blue-200 text-kai-navy text-xs rounded-xl leading-relaxed space-y-1">
             <p>
-              <b>Sheet yang didukung:</b> <span className="font-mono">Wilayah Operasional</span>,{" "}
-              <span className="font-mono">Kategori Keluhan</span> (wajib Target SLA 1–30 hari
+              <strong className="font-semibold">Sheet yang didukung:</strong>{" "}
+              <span className="font-mono">Wilayah Operasional</span>,{" "}
+              <span className="font-mono">Kategori Keluhan</span> (wajib Target SLA 1-30 hari
               kerja), <span className="font-mono">Sumber Keluhan</span>, dan{" "}
               <span className="font-mono">Hari Libur</span> (tanggal <span className="font-mono">YYYY-MM-DD</span>).
             </p>
@@ -206,21 +218,22 @@ export default function MasterDataImportModal({
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/70">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-dashed border-kai-border bg-kai-surface">
             <div className="space-y-1">
-              <label className="block text-xs font-bold text-slate-700">
+              <label htmlFor="master-import-file" className="block text-xs font-semibold text-kai-ink">
                 Pilih File Excel (.xlsx)
               </label>
               <input
+                id="master-import-file"
                 type="file"
                 accept=".xlsx"
                 onChange={handleFileChange}
                 disabled={parsing || importing}
-                className="block text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-300 file:text-xs file:font-semibold file:bg-white file:text-slate-700 hover:file:bg-slate-100 cursor-pointer"
+                className="block text-xs text-kai-ink file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-kai-border file:text-xs file:font-semibold file:bg-white file:text-kai-ink hover:file:bg-slate-100 cursor-pointer"
               />
               {fileName && (
-                <p className="text-[11px] text-slate-500">
-                  File dipilih: <span className="font-medium text-slate-700">{fileName}</span>
+                <p className="text-[11px] text-kai-muted">
+                  File dipilih: <span className="font-medium text-kai-ink">{fileName}</span>
                 </p>
               )}
             </div>
@@ -228,20 +241,23 @@ export default function MasterDataImportModal({
               type="button"
               onClick={handleDownloadTemplate}
               disabled={downloadingTemplate || importing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition cursor-pointer self-start sm:self-center shrink-0 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-kai-navy bg-kai-navy-soft hover:bg-blue-100 border border-blue-200 rounded-xl transition cursor-pointer self-start sm:self-center shrink-0 disabled:opacity-45"
             >
               <span>{downloadingTemplate ? "Menyiapkan..." : "Unduh Template (.xlsx)"}</span>
             </button>
           </div>
 
           {parsing && (
-            <div className="p-4 text-center text-xs text-slate-600 bg-slate-50 rounded-xl border border-slate-200">
+            <div className="p-4 text-center text-xs text-kai-muted bg-kai-surface rounded-xl border border-slate-200">
               Membaca dan memvalidasi sheet Master Data...
             </div>
           )}
 
           {error && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl font-medium">
+            <div
+              role="alert"
+              className="p-3 bg-status-overdue-bg border border-status-overdue-border text-status-overdue-text text-xs rounded-xl font-medium"
+            >
               {error}
             </div>
           )}
@@ -249,20 +265,20 @@ export default function MasterDataImportModal({
           {preview && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold">
+                <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-kai-ink font-semibold border border-slate-200">
                     Total: {preview.rows.length} baris
                   </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                  <span className="px-2.5 py-1 rounded-lg bg-status-verified-bg text-status-verified-text border border-status-verified-border font-semibold">
                     Siap Impor: {preview.validCount}
                   </span>
                   {preview.invalidCount > 0 && (
-                    <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-semibold">
+                    <span className="px-2.5 py-1 rounded-lg bg-status-overdue-bg text-status-overdue-text border border-status-overdue-border font-semibold">
                       Error (Dilewati): {preview.invalidCount}
                     </span>
                   )}
                   {preview.warningCount > 0 && (
-                    <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                    <span className="px-2.5 py-1 rounded-lg bg-status-new-bg text-status-new-text border border-status-new-border font-semibold">
                       Peringatan: {preview.warningCount}
                     </span>
                   )}
@@ -273,11 +289,12 @@ export default function MasterDataImportModal({
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
+                  aria-pressed={filter === "ALL"}
                   onClick={() => setFilter("ALL")}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
                     filter === "ALL"
-                      ? "bg-blue-900 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-kai-navy text-white border-kai-navy"
+                      : "bg-white text-kai-muted border-slate-200 hover:bg-slate-100"
                   }`}
                 >
                   Semua ({preview.rows.length})
@@ -289,11 +306,12 @@ export default function MasterDataImportModal({
                     <button
                       key={k}
                       type="button"
+                      aria-pressed={filter === k}
                       onClick={() => setFilter(k)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                      className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
                         filter === k
-                          ? "bg-blue-900 text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          ? "bg-kai-navy text-white border-kai-navy"
+                          : "bg-white text-kai-muted border-slate-200 hover:bg-slate-100"
                       }`}
                     >
                       {MASTER_IMPORT_LABELS[k]} ({count})
@@ -303,11 +321,12 @@ export default function MasterDataImportModal({
                 {(preview.invalidCount > 0 || preview.warningCount > 0) && (
                   <button
                     type="button"
+                    aria-pressed={filter === "ISSUES"}
                     onClick={() => setFilter("ISSUES")}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                    className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer border ${
                       filter === "ISSUES"
-                        ? "bg-rose-700 text-white"
-                        : "bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
+                        ? "bg-rose-700 text-white border-rose-700"
+                        : "bg-status-overdue-bg text-status-overdue-text border-status-overdue-border hover:bg-rose-100"
                     }`}
                   >
                     Bermasalah ({preview.invalidCount + preview.warningCount})
@@ -318,44 +337,44 @@ export default function MasterDataImportModal({
               <div className="border border-slate-200 rounded-xl overflow-hidden">
                 <div className="max-h-72 overflow-y-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px] sticky top-0 border-b border-slate-200">
+                    <thead className="bg-kai-surface text-kai-muted uppercase tracking-wider text-[11px] font-semibold sticky top-0 border-b border-slate-200">
                       <tr>
-                        <th className="px-3 py-2.5 w-36">Jenis</th>
-                        <th className="px-3 py-2.5 w-14">Baris</th>
-                        <th className="px-3 py-2.5">Data</th>
-                        <th className="px-3 py-2.5 w-28">Status</th>
-                        <th className="px-3 py-2.5">Keterangan</th>
+                        <th scope="col" className="px-3 py-2.5 w-36">Jenis</th>
+                        <th scope="col" className="px-3 py-2.5 w-14 text-right">Baris</th>
+                        <th scope="col" className="px-3 py-2.5">Data</th>
+                        <th scope="col" className="px-3 py-2.5 w-28">Status</th>
+                        <th scope="col" className="px-3 py-2.5">Keterangan</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-200">
                       {visibleRows.map((row) => (
                         <tr
                           key={`${row.kind}-${row.rowNumber}`}
-                          className={row.valid ? "bg-white" : "bg-rose-50/40"}
+                          className={row.valid ? "bg-white" : "bg-status-overdue-bg/40"}
                         >
                           <td className="px-3 py-2 whitespace-nowrap">
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${kindBadgeClass(
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${kindBadgeClass(
                                 row.kind
                               )}`}
                             >
                               {row.kindLabel}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-slate-500 font-mono">{row.rowNumber}</td>
-                          <td className="px-3 py-2 text-slate-900">
+                          <td className="px-3 py-2 text-kai-muted font-mono text-right tabular-nums">{row.rowNumber}</td>
+                          <td className="px-3 py-2 text-kai-ink">
                             {row.kind === "holiday" ? (
                               <div>
-                                <span className="font-mono font-semibold text-slate-800">
+                                <span className="font-mono font-semibold text-kai-ink">
                                   {row.date || "-"}
                                 </span>
-                                <span className="mx-1.5 text-slate-400">&mdash;</span>
+                                <span className="mx-1.5 text-kai-subtle">&bull;</span>
                                 <span>{row.name || "-"}</span>
                               </div>
                             ) : row.kind === "category" ? (
                               <div>
                                 <span className="font-semibold">{row.name || "-"}</span>
-                                <span className="ml-2 text-[11px] text-slate-500">
+                                <span className="ml-2 text-[11px] text-kai-muted">
                                   (SLA:{" "}
                                   {row.slaDays !== undefined
                                     ? `${row.slaDays} hari kerja`
@@ -363,7 +382,7 @@ export default function MasterDataImportModal({
                                   )
                                 </span>
                                 {row.description && (
-                                  <p className="text-[11px] text-slate-500 mt-0.5">
+                                  <p className="text-[11px] text-kai-muted mt-0.5">
                                     {row.description}
                                   </p>
                                 )}
@@ -374,26 +393,26 @@ export default function MasterDataImportModal({
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap">
                             {!row.valid ? (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-status-overdue-bg text-status-overdue-text border border-status-overdue-border">
                                 Error
                               </span>
                             ) : row.warning ? (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-status-new-bg text-status-new-text border border-status-new-border">
                                 Peringatan
                               </span>
                             ) : (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-status-verified-bg text-status-verified-text border border-status-verified-border">
                                 Valid
                               </span>
                             )}
                           </td>
-                          <td className="px-3 py-2 text-[11px] leading-snug">
+                          <td className="px-3 py-2 text-xs leading-snug">
                             {row.error ? (
-                              <span className="text-rose-700 font-medium">{row.error}</span>
+                              <span className="text-status-overdue-text font-medium">{row.error}</span>
                             ) : row.warning ? (
-                              <span className="text-amber-800">{row.warning}</span>
+                              <span className="text-status-new-text">{row.warning}</span>
                             ) : (
-                              <span className="text-slate-400">Siap diimpor</span>
+                              <span className="text-kai-subtle">Siap diimpor</span>
                             )}
                           </td>
                         </tr>
@@ -407,8 +426,8 @@ export default function MasterDataImportModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between gap-3 bg-slate-50/60 rounded-b-2xl">
-          <span className="text-[11px] text-slate-500">
+        <div className="px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-kai-surface rounded-b-2xl">
+          <span className="text-xs text-kai-muted">
             {preview && preview.invalidCount > 0 && preview.validCount > 0
               ? `Hanya ${preview.validCount} baris valid yang akan diimpor; baris error dilewati.`
               : "Maksimal 500 baris data per sekali impor."}
@@ -418,7 +437,7 @@ export default function MasterDataImportModal({
               type="button"
               onClick={onClose}
               disabled={importing}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200/70 rounded-xl transition cursor-pointer disabled:opacity-40"
+              className="min-h-[40px] px-4 py-2 text-xs font-semibold text-kai-muted hover:text-kai-ink hover:bg-slate-200 rounded-xl transition cursor-pointer disabled:opacity-45"
             >
               Batal
             </button>
@@ -426,7 +445,7 @@ export default function MasterDataImportModal({
               type="button"
               onClick={handleConfirmImport}
               disabled={importing || parsing || validRows.length === 0}
-              className="px-5 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="min-h-[40px] px-5 py-2 text-xs font-semibold text-white bg-kai-navy hover:bg-kai-navy-hover rounded-xl transition shadow-card disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             >
               {importing
                 ? "Mengimpor..."

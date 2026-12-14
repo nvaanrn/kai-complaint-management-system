@@ -71,6 +71,14 @@ export default function PicReportModal({ onClose, onNotify }: PicReportModalProp
     void loadReport(statusFilter);
   }, [statusFilter, loadReport]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   const handlePrint = () => {
     if (!report) return;
     window.print();
@@ -115,18 +123,18 @@ export default function PicReportModal({ onClose, onNotify }: PicReportModalProp
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Laporan PIC per Status"
-      className="kai-document-modal-overlay fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
+      aria-labelledby="pic-report-modal-title"
+      className="kai-document-modal-overlay fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
     >
-      <div className="kai-document-modal-card w-full max-w-6xl bg-slate-100 rounded-2xl shadow-2xl border border-slate-300 flex flex-col max-h-[94vh] overflow-hidden">
+      <div className="kai-document-modal-card w-full max-w-6xl bg-slate-100 rounded-2xl shadow-modal border border-slate-300 flex flex-col max-h-[94vh] overflow-hidden">
         {/* Action Bar (disembunyikan saat cetak) */}
         <div className="modal-action-bar print:hidden bg-white px-5 py-4 border-b border-slate-200 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 id="pic-report-modal-title" className="text-base font-bold text-kai-ink">
                 Laporan Penanganan Keluhan PIC per Status
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-kai-muted mt-0.5">
                 Menampilkan seluruh keluhan yang ditugaskan khusus kepada akun Anda beserta status
                 SLA dan lama keterlambatan (hari kerja).
               </p>
@@ -136,7 +144,7 @@ export default function PicReportModal({ onClose, onNotify }: PicReportModalProp
                 type="button"
                 onClick={() => void loadReport(statusFilter)}
                 disabled={loading}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl transition cursor-pointer disabled:opacity-40"
+                className="min-h-[38px] px-3.5 py-1.5 text-xs font-semibold text-kai-ink bg-slate-100 hover:bg-slate-200 border border-kai-border rounded-xl transition cursor-pointer disabled:opacity-45"
               >
                 {loading ? "Memuat..." : "Muat Ulang"}
               </button>
@@ -144,7 +152,7 @@ export default function PicReportModal({ onClose, onNotify }: PicReportModalProp
                 type="button"
                 onClick={handlePrint}
                 disabled={loading || !report}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-sm cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 text-xs font-semibold text-white bg-kai-navy hover:bg-kai-navy-hover rounded-xl transition shadow-card cursor-pointer disabled:opacity-45"
               >
                 <span>Cetak Laporan</span>
               </button>
@@ -152,14 +160,14 @@ export default function PicReportModal({ onClose, onNotify }: PicReportModalProp
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={loading || !report || downloadingPdf}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl transition cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 text-xs font-semibold text-status-verified-text bg-status-verified-bg hover:bg-emerald-100 border border-status-verified-border rounded-xl transition cursor-pointer disabled:opacity-45"
               >
                 <span>{downloadingPdf ? "Menyiapkan PDF..." : "Unduh PDF"}</span>
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                className="min-h-[38px] px-3.5 py-1.5 text-xs font-semibold text-kai-muted hover:text-kai-ink hover:bg-slate-100 rounded-xl transition cursor-pointer"
               >
                 Tutup
               </button>
@@ -175,12 +183,13 @@ export default function PicReportModal({ onClose, onNotify }: PicReportModalProp
                 <button
                   key={opt.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setStatusFilter(opt.value)}
                   disabled={loading}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer disabled:opacity-60 ${
+                  className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border disabled:opacity-60 ${
                     active
-                      ? "bg-blue-900 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      ? "bg-kai-navy text-white border-kai-navy shadow-card"
+                      : "bg-white text-kai-muted border-slate-200 hover:bg-slate-100 hover:text-kai-ink"
                   }`}
                 >
                   {opt.label}
@@ -194,13 +203,16 @@ export default function PicReportModal({ onClose, onNotify }: PicReportModalProp
         {/* Body Pratinjau & Kontainer Cetak */}
         <div className="kai-document-modal-body p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-200/70">
           {error && (
-            <div className="print:hidden mb-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl font-medium">
+            <div
+              role="alert"
+              className="print:hidden mb-4 p-3.5 bg-status-overdue-bg border border-status-overdue-border text-status-overdue-text text-xs rounded-xl font-medium"
+            >
               {error}
             </div>
           )}
 
           {loading && !report ? (
-            <div className="print:hidden bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-slate-500">
+            <div className="print:hidden bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-kai-muted">
               Mengambil data laporan milik Anda dari server...
             </div>
           ) : report ? (

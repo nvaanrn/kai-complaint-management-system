@@ -97,165 +97,193 @@ export default function ComplaintCreateModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-modal-title"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-3 sm:p-4"
     >
-      <div className="max-w-2xl w-full bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col my-auto animate-in zoom-in-95 duration-150">
+      <div className="max-w-2xl w-full bg-white rounded-2xl shadow-modal border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col my-auto">
         {/* Pinned Header */}
-        <div className="p-5 sm:p-6 bg-blue-900 text-white flex items-center justify-between shrink-0 shadow-xs">
-          <div className="flex items-center gap-3">
+        <div className="p-5 sm:p-6 bg-kai-navy text-white flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             <Image
               src="/kai-logo.png"
-              alt="KAI Logo"
+              alt="Logo PT Kereta Api Indonesia (Persero)"
               width={80}
               height={28}
-              className="h-7 w-auto bg-white p-1 rounded object-contain"
+              className="h-7 w-auto bg-white p-1 rounded object-contain shrink-0"
               unoptimized
             />
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200">
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-100 block">
                 Formulir Registrasi Keluhan Pelanggan
               </span>
-              <h3 id="create-modal-title" className="text-lg font-bold">
+              <h2 id="create-modal-title" className="text-base sm:text-lg font-bold text-white">
                 Catat Keluhan Baru
-              </h3>
+              </h2>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup formulir"
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition text-lg cursor-pointer"
+            className="min-w-[40px] min-h-[40px] rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0"
           >
-            &times;
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
-          <div className="p-6 sm:p-7 space-y-4 overflow-y-auto flex-1">
-            {formError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl font-medium">
-                {formError}
-              </div>
-            )}
-
+          <div className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
             {/* Nama Pelapor */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Nama Personil / Pelapor <span className="text-rose-500">*</span>
+              <label
+                htmlFor="create-customer-name"
+                className="block text-xs font-semibold text-kai-ink mb-1.5"
+              >
+                Nama Personil / Pelapor <span className="text-status-overdue-text">*</span>
               </label>
               <input
+                id="create-customer-name"
                 type="text"
                 required
                 placeholder="Contoh: Budi Santoso (Penumpang KA Argo Parahyangan / Logistik)"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white placeholder:text-slate-400"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white placeholder:text-kai-subtle"
               />
             </div>
 
             {/* Kontak Pelapor */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Kontak Pelapor / WhatsApp <span className="text-slate-400 font-normal lowercase">(opsional)</span>
+              <label
+                htmlFor="create-customer-contact"
+                className="block text-xs font-semibold text-kai-ink mb-1.5"
+              >
+                Kontak Pelapor / WhatsApp{" "}
+                <span className="text-kai-subtle font-normal">(opsional)</span>
               </label>
               <input
+                id="create-customer-contact"
                 type="text"
                 placeholder="Contoh: 0812-3456-7890"
                 value={customerContact}
                 onChange={(e) => setCustomerContact(e.target.value)}
-                className="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white placeholder:text-slate-400"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white placeholder:text-kai-subtle"
               />
             </div>
 
-            {/* Wilayah / Daop (dari data master) */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Wilayah Operasional / Daop <span className="text-rose-500">*</span>
-              </label>
-              <select
-                required
-                value={daopOrStation}
-                onChange={(e) => setDaopOrStation(e.target.value)}
-                className="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white"
-              >
-                <option value="">-- Pilih wilayah operasional --</option>
-                {areaOptions.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+            {/* Wilayah / Daop & Kategori */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="create-daop"
+                  className="block text-xs font-semibold text-kai-ink mb-1.5"
+                >
+                  Wilayah Operasional / Daop <span className="text-status-overdue-text">*</span>
+                </label>
+                <select
+                  id="create-daop"
+                  required
+                  value={daopOrStation}
+                  onChange={(e) => setDaopOrStation(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white"
+                >
+                  <option value="">-- Pilih wilayah operasional --</option>
+                  {areaOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="create-category"
+                  className="block text-xs font-semibold text-kai-ink mb-1.5"
+                >
+                  Kategori Keluhan <span className="text-status-overdue-text">*</span>
+                </label>
+                <select
+                  id="create-category"
+                  required
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white"
+                >
+                  <option value="">-- Pilih kategori keluhan --</option>
+                  {activeCategories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+                {selectedCategory && (
+                  <p className="text-[11px] text-kai-muted mt-1">
+                    Target SLA kategori ini: {formatSlaTarget(selectedCategory.slaHours)}.
+                  </p>
+                )}
+              </div>
             </div>
 
-            {/* Kategori Keluhan (dari data master) */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Kategori Keluhan <span className="text-rose-500">*</span>
-              </label>
-              <select
-                required
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white"
-              >
-                <option value="">-- Pilih kategori keluhan --</option>
-                {activeCategories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-              {selectedCategory && (
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Target SLA kategori ini: {formatSlaTarget(selectedCategory.slaHours)}.
-                </p>
-              )}
-            </div>
+            {/* Sumber Keluhan & Tanggal Pelaporan */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="create-source"
+                  className="block text-xs font-semibold text-kai-ink mb-1.5"
+                >
+                  Sumber / Saluran Keluhan <span className="text-status-overdue-text">*</span>
+                </label>
+                <select
+                  id="create-source"
+                  required
+                  value={source}
+                  onChange={(e) => setSource(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white"
+                >
+                  <option value="">-- Pilih sumber keluhan --</option>
+                  {sourceOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            {/* Sumber Keluhan (dari data master) */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Sumber / Saluran Keluhan <span className="text-rose-500">*</span>
-              </label>
-              <select
-                required
-                value={source}
-                onChange={(e) => setSource(e.target.value)}
-                className="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white"
-              >
-                <option value="">-- Pilih sumber keluhan --</option>
-                {sourceOptions.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Tanggal Pelaporan */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Tanggal Pelaporan
-              </label>
-              <input
-                type="date"
-                required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white"
-              />
+              <div>
+                <label
+                  htmlFor="create-date"
+                  className="block text-xs font-semibold text-kai-ink mb-1.5"
+                >
+                  Tanggal Pelaporan
+                </label>
+                <input
+                  id="create-date"
+                  type="date"
+                  required
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white"
+                />
+              </div>
             </div>
 
             {/* Tugaskan PIC */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Tugaskan Petugas PIC <span className="text-slate-400 font-normal lowercase">(opsional)</span>
+              <label
+                htmlFor="create-pic"
+                className="block text-xs font-semibold text-kai-ink mb-1.5"
+              >
+                Tugaskan Petugas PIC{" "}
+                <span className="text-kai-subtle font-normal">(opsional)</span>
               </label>
               <select
+                id="create-pic"
                 value={picId}
                 onChange={(e) => setPicId(e.target.value)}
-                className="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 text-slate-900 bg-white"
+                className="w-full min-h-[42px] px-3.5 py-2 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white"
               >
                 <option value="">-- Belum Ditugaskan (Pilih Nanti) --</option>
                 {picList
@@ -270,52 +298,70 @@ export default function ComplaintCreateModal({
 
             {/* Uraian Keluhan */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Uraian Lengkap Keluhan / Masalah <span className="text-rose-500 font-bold">*</span>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label
+                  htmlFor="create-description"
+                  className="block text-xs font-semibold text-kai-ink"
+                >
+                  Uraian Lengkap Keluhan / Masalah <span className="text-status-overdue-text">*</span>
                 </label>
                 <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border tabular-nums ${
                     description.trim().length === 0
-                      ? "bg-rose-50 text-rose-600 border border-rose-200"
-                      : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      ? "bg-status-overdue-bg text-status-overdue-text border-status-overdue-border"
+                      : "bg-status-verified-bg text-status-verified-text border-status-verified-border"
                   }`}
                 >
-                  {description.trim().length === 0 ? "Wajib Diisi" : `${description.trim().length} karakter`}
+                  {description.trim().length === 0
+                    ? "Wajib Diisi"
+                    : `${description.trim().length} karakter`}
                 </span>
               </div>
               <textarea
+                id="create-description"
                 required
                 rows={4}
                 placeholder="Tuliskan secara lengkap rincian kendala fasilitas, layanan kereta, atau pelayanan pelanggan yang perlu diperbaiki..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none focus:ring-2 text-slate-900 resize-none transition ${
-                  description.trim() === ""
-                    ? "border-amber-300 focus:ring-amber-500 bg-amber-50/20"
-                    : "border-slate-300 focus:ring-blue-600 bg-white"
-                }`}
+                className="w-full px-3.5 py-2.5 text-sm border border-kai-border rounded-xl focus:outline-none focus:ring-2 focus:ring-kai-navy focus:border-kai-navy text-kai-ink bg-white placeholder:text-kai-subtle resize-y"
               />
             </div>
+
+            {formError && (
+              <div
+                role="alert"
+                className="p-3 bg-status-overdue-bg border border-status-overdue-border text-status-overdue-text text-xs rounded-xl font-medium"
+              >
+                {formError}
+              </div>
+            )}
           </div>
 
           {/* Pinned Footer */}
-          <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-            <span className="text-[11px] text-slate-500 hidden sm:inline">
+          <div className="p-4 sm:p-5 bg-kai-surface border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+            <span className="text-xs text-kai-muted hidden sm:inline">
               Pastikan nama pelapor dan uraian masalah terisi lengkap.
             </span>
             <div className="flex items-center gap-2 ml-auto">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200/70 rounded-xl transition cursor-pointer"
+                className="min-h-[42px] px-4 py-2 text-xs font-semibold text-kai-muted hover:text-kai-ink hover:bg-slate-200 rounded-xl transition cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                disabled={isLoading || !description.trim() || !customerName.trim() || !source || !daopOrStation || !categoryId}
-                className="px-5 py-2 text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 rounded-xl transition shadow-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
+                disabled={
+                  isLoading ||
+                  !description.trim() ||
+                  !customerName.trim() ||
+                  !source ||
+                  !daopOrStation ||
+                  !categoryId
+                }
+                className="min-h-[42px] px-5 py-2 text-xs font-semibold text-white bg-kai-navy hover:bg-kai-navy-hover rounded-xl transition shadow-card disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1.5"
               >
                 {isLoading ? "Menyimpan Data..." : "Simpan Keluhan"}
               </button>

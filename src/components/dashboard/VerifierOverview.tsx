@@ -27,97 +27,99 @@ export default function VerifierOverview({
   }, 0);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-6">
       {/* KPI Cards Verifikator */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <section aria-label="Ringkasan verifikasi" className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         {/* Antrean Menunggu Verifikasi */}
-        <div
+        <button
+          type="button"
           onClick={onSelectPendingVerification}
-          className={`p-4 sm:p-5 rounded-2xl border bg-white shadow-2xs cursor-pointer transition hover:shadow-md ${
+          aria-pressed={statusFilter === "MENUNGGU_VERIFIKASI"}
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border bg-white shadow-card cursor-pointer transition hover:shadow-md ${
             statusFilter === "MENUNGGU_VERIFIKASI"
-              ? "ring-2 ring-purple-600 border-purple-400"
-              : "border-slate-200/80"
+              ? "ring-2 ring-purple-600 border-status-verify-border bg-status-verify-bg/30"
+              : "border-slate-200 hover:border-slate-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-kai-muted">
               Antrean Verifikasi
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-600 animate-pulse"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-status-verify-dot shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-purple-700">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-bold text-status-verify-text tabular-nums">
               {pendingComplaints.length}
             </span>
-            <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md font-semibold bg-purple-50 text-purple-900">
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-status-verify-bg text-status-verify-text border border-status-verify-border">
               Perlu Keputusan
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Proses Lapangan PIC */}
-        <div className="p-4 sm:p-5 rounded-2xl border bg-white shadow-2xs border-slate-200/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <div className="p-4 sm:p-5 rounded-2xl border bg-white shadow-card border-slate-200">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-kai-muted">
               Proses Lapangan
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-status-progress-dot shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-sky-600">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-bold text-status-progress-text tabular-nums">
               {inProgressComplaints.length}
             </span>
-            <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md font-semibold bg-sky-50 text-sky-800">
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-status-progress-bg text-status-progress-text border border-status-progress-border">
               Tindakan PIC
             </span>
           </div>
         </div>
 
         {/* Terverifikasi Selesai */}
-        <div
+        <button
+          type="button"
           onClick={onSelectApproved}
-          className={`p-4 sm:p-5 rounded-2xl border bg-white shadow-2xs cursor-pointer transition hover:shadow-md ${
+          aria-pressed={statusFilter === "TERVERIFIKASI"}
+          className={`w-full text-left p-4 sm:p-5 rounded-2xl border bg-white shadow-card cursor-pointer transition hover:shadow-md ${
             statusFilter === "TERVERIFIKASI"
-              ? "ring-2 ring-emerald-500 border-emerald-300"
-              : "border-slate-200/80"
+              ? "ring-2 ring-emerald-600 border-status-verified-border bg-status-verified-bg/30"
+              : "border-slate-200 hover:border-slate-300"
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-kai-muted">
               Telah Disetujui
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-status-verified-dot shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-emerald-600">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-bold text-status-verified-text tabular-nums">
               {approvedComplaints.length}
             </span>
-            <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md font-semibold bg-emerald-50 text-emerald-800">
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-status-verified-bg text-status-verified-text border border-status-verified-border">
               Layanan Valid
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Riwayat Penolakan / Permintaan Revisi */}
-        <div className="p-4 sm:p-5 rounded-2xl border bg-white shadow-2xs border-slate-200/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <div className="p-4 sm:p-5 rounded-2xl border bg-white shadow-card border-slate-200">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-kai-muted">
               Total Revisi Diminta
             </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-status-new-dot shrink-0" aria-hidden="true" />
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-2xl sm:text-3xl font-black text-amber-700">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <span className="text-2xl sm:text-3xl font-bold text-status-new-text tabular-nums">
               {totalRejectedVerifications}
             </span>
-            <span className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md font-semibold bg-amber-50 text-amber-800">
-              Formulir Dokumentasi
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-semibold bg-status-new-bg text-status-new-text border border-status-new-border">
+              Riwayat Penolakan
             </span>
           </div>
         </div>
       </section>
-
-
     </div>
   );
 }
