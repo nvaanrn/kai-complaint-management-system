@@ -1,4 +1,7 @@
-# Laporan Audit Awal — SPKP (Sistem Penanganan Keluhan Pelanggan)
+﻿# Laporan Audit Awal — SPKP (Sistem Penanganan Keluhan Pelanggan)
+
+> **Catatan (14 Desember 2026):** Dokumen ini adalah audit kondisi awal proyek (historis) dan isinya sengaja tidak diubah. Temuan di dalamnya, seperti sisa Supabase, kredensial demo, dan tombol quick-fill, sudah ditangani pada tahap-tahap berikutnya hingga Tahap 8. Spesifikasi final ada di PRD.md, README.md, dan dokumen lain di folder docs/.
+
 
 > **Tanggal Audit:** 2026-10-10
 > **Branch:** `perbaikan`
