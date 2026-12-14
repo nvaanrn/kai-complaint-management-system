@@ -1,4 +1,4 @@
-import { PrismaClient, ComplaintStatus, ComplaintCategory, VerificationResult } from '@prisma/client';
+import { PrismaClient, ComplaintStatus, VerificationResult } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -23,6 +23,16 @@ async function main() {
   console.log(`Menggunakan PIC: ${pic.name} (${pic.id})`);
   console.log(`Menggunakan Verifikator: ${verifikator.name} (${verifikator.id})`);
 
+  const defaultCategory = await prisma.complaintCategoryMaster.upsert({
+    where: { name: 'Umum / Belum Dikategorikan' },
+    update: {},
+    create: { name: 'Umum / Belum Dikategorikan', slaHours: 24, isActive: true },
+  });
+  const areas = await prisma.operationalArea.findMany({ select: { id: true, name: true } });
+  const sources = await prisma.complaintSource.findMany({ select: { id: true, name: true } });
+  const areaByName = new Map(areas.map((a) => [a.name, a.id]));
+  const sourceByName = new Map(sources.map((s) => [s.name, s.id]));
+
   // 2. Data 15 keluhan
   const newComplaints = [
     // --- 5 DALAM_PENANGANAN ---
@@ -33,7 +43,6 @@ async function main() {
       customerContact: '081234567890',
       daopOrStation: 'Daop 1 Jakarta',
       source: 'Aplikasi Access by KAI',
-      category: ComplaintCategory.FASILITAS_KERETA,
       description: 'Pendingin ruangan (AC) di gerbong Eksekutif 2 KA Argo Parahyangan kurang dingin selama perjalanan Jakarta-Bandung.',
       status: ComplaintStatus.DALAM_PENANGANAN,
       picId: pic.id,
@@ -50,7 +59,6 @@ async function main() {
       customerContact: '081398765432',
       daopOrStation: 'Daop 6 Yogyakarta',
       source: 'Petugas Stasiun / Loket',
-      category: ComplaintCategory.FASILITAS_STASIUN,
       description: 'Eskalator peron 3 Stasiun Tugu Yogyakarta mengalami gangguan mati mendadak saat jam sibuk kedatangan KA.',
       status: ComplaintStatus.DALAM_PENANGANAN,
       picId: pic.id,
@@ -67,7 +75,6 @@ async function main() {
       customerContact: '085712348901',
       daopOrStation: 'Daop 4 Semarang',
       source: 'Contact Center 121',
-      category: ComplaintCategory.TIKET_DAN_SISTEM,
       description: 'Gagal cetak e-boarding pass di boarding gate Stasiun Semarang Tawang karena barcode tidak terbaca scanner.',
       status: ComplaintStatus.DALAM_PENANGANAN,
       picId: pic.id,
@@ -84,7 +91,6 @@ async function main() {
       customerContact: '087823456789',
       daopOrStation: 'Daop 2 Bandung',
       source: 'Media Sosial (Twitter/X, IG)',
-      category: ComplaintCategory.PELAYANAN_PETUGAS,
       description: 'Keluhan mengenai informasi keterlambatan KA Malabar di Stasiun Cimahi yang terlambat diumumkan petugas informasi.',
       status: ComplaintStatus.DALAM_PENANGANAN,
       picId: pic.id,
@@ -101,7 +107,6 @@ async function main() {
       customerContact: '081122334455',
       daopOrStation: 'Daop 8 Surabaya',
       source: 'Email Resmi KAI',
-      category: ComplaintCategory.REFUND_DAN_TARIF,
       description: 'Klaim pengembalian bea pembatalan tiket KA Argo Bromo Anggrek belum masuk rekening setelah 7 hari kerja.',
       status: ComplaintStatus.DALAM_PENANGANAN,
       picId: pic.id,
@@ -120,7 +125,6 @@ async function main() {
       customerContact: '081298123456',
       daopOrStation: 'Daop 1 Jakarta',
       source: 'Aplikasi Access by KAI',
-      category: ComplaintCategory.KESELAMATAN_KEAMANAN,
       description: 'Tas ransel tertinggal di rak bagasi atas gerbong Bisnis 1 KA Taksaka saat turun di Stasiun Gambir.',
       status: ComplaintStatus.MENUNGGU_VERIFIKASI,
       picId: pic.id,
@@ -138,7 +142,6 @@ async function main() {
       customerContact: '082134567891',
       daopOrStation: 'Daop 5 Purwokerto',
       source: 'Contact Center 121',
-      category: ComplaintCategory.FASILITAS_KERETA,
       description: 'Stopkontak charger ponsel di kursi 12A-12B KA Sawunggalih padam tidak mengeluarkan daya.',
       status: ComplaintStatus.MENUNGGU_VERIFIKASI,
       picId: pic.id,
@@ -156,7 +159,6 @@ async function main() {
       customerContact: '083812345670',
       daopOrStation: 'Daop 7 Madiun',
       source: 'Petugas Stasiun / Loket',
-      category: ComplaintCategory.FASILITAS_STASIUN,
       description: 'Toilet ruang tunggu timur Stasiun Madiun air keran mengalir sangat kecil dan wastafel tersumbat.',
       status: ComplaintStatus.MENUNGGU_VERIFIKASI,
       picId: pic.id,
@@ -174,7 +176,6 @@ async function main() {
       customerContact: '085298761234',
       daopOrStation: 'Daop 3 Cirebon',
       source: 'Aplikasi Access by KAI',
-      category: ComplaintCategory.TIKET_DAN_SISTEM,
       description: 'Saldo KAI Pay terpotong ganda saat pemesanan tiket promo KA Ranggajati.',
       status: ComplaintStatus.MENUNGGU_VERIFIKASI,
       picId: pic.id,
@@ -192,7 +193,6 @@ async function main() {
       customerContact: '081987654321',
       daopOrStation: 'Daop 6 Yogyakarta',
       source: 'Media Sosial (Twitter/X, IG)',
-      category: ComplaintCategory.PELAYANAN_PETUGAS,
       description: 'Keluhan menu makanan prasmanan restorasi KA Lodaya yang habis saat perjalanan baru mencapai Stasiun Kroya.',
       status: ComplaintStatus.MENUNGGU_VERIFIKASI,
       picId: pic.id,
@@ -212,7 +212,6 @@ async function main() {
       customerContact: '081211223344',
       daopOrStation: 'Daop 1 Jakarta',
       source: 'Contact Center 121',
-      category: ComplaintCategory.FASILITAS_KERETA,
       description: 'Pintu otomatis antar gerbong KA Argo Cheribon macet dan tidak dapat menutup rapat.',
       status: ComplaintStatus.TERVERIFIKASI,
       picId: pic.id,
@@ -236,7 +235,6 @@ async function main() {
       customerContact: '087755667788',
       daopOrStation: 'Daop 2 Bandung',
       source: 'Petugas Stasiun / Loket',
-      category: ComplaintCategory.FASILITAS_STASIUN,
       description: 'Lampu penerangan di area parkir utara Stasiun Bandung padam sehingga gelap saat malam hari.',
       status: ComplaintStatus.TERVERIFIKASI,
       picId: pic.id,
@@ -260,7 +258,6 @@ async function main() {
       customerContact: '081344556677',
       daopOrStation: 'Daop 8 Surabaya',
       source: 'Aplikasi Access by KAI',
-      category: ComplaintCategory.TIKET_DAN_SISTEM,
       description: 'Nama penumpang pada tiket elektronik salah satu huruf dan penumpang khawatir tidak diizinkan boarding.',
       status: ComplaintStatus.TERVERIFIKASI,
       picId: pic.id,
@@ -284,7 +281,6 @@ async function main() {
       customerContact: '085612349876',
       daopOrStation: 'Daop 4 Semarang',
       source: 'Petugas Stasiun / Loket',
-      category: ComplaintCategory.KESELAMATAN_KEAMANAN,
       description: 'Ada genangan air licin di koridor peron 1 Stasiun Poncol akibat rembesan talang air saat hujan deras.',
       status: ComplaintStatus.TERVERIFIKASI,
       picId: pic.id,
@@ -308,7 +304,6 @@ async function main() {
       customerContact: '081299887766',
       daopOrStation: 'Divre I Sumatera Utara',
       source: 'Email Resmi KAI',
-      category: ComplaintCategory.INFORMASI_DAN_LAINNYA,
       description: 'Permintaan jadwal komuter KA Sri Lelawangsa terbaru dan kepastian integrasi transit dengan Bus Trans Medan.',
       status: ComplaintStatus.TERVERIFIKASI,
       picId: pic.id,
@@ -329,11 +324,17 @@ async function main() {
 
   for (const item of newComplaints) {
     const { verification, ...complaintData } = item;
+    const resolvedPayload = {
+      ...complaintData,
+      categoryId: defaultCategory.id,
+      areaId: areaByName.get(complaintData.daopOrStation) ?? null,
+      sourceId: sourceByName.get(complaintData.source) ?? null,
+    };
 
     const upserted = await prisma.complaint.upsert({
       where: { complaintNumber: complaintData.complaintNumber },
-      update: complaintData,
-      create: complaintData,
+      update: resolvedPayload,
+      create: resolvedPayload,
     });
 
     if (verification) {

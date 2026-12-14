@@ -23,11 +23,9 @@ async function backupDatabase() {
       slaExtensions,
       verifications,
       reopenRequests,
-      documents,
       auditLogs,
       complaintAuditLogs,
       complaintCounters,
-      documentCounters,
       monthlyReports,
     ] = await Promise.all([
       prisma.user.findMany(),
@@ -39,11 +37,9 @@ async function backupDatabase() {
       prisma.slaExtension.findMany(),
       prisma.verification.findMany(),
       prisma.reopenRequest.findMany(),
-      prisma.document.findMany(),
       prisma.auditLog.findMany(),
       prisma.complaintAuditLog.findMany(),
       prisma.complaintCounter.findMany(),
-      prisma.documentCounter.findMany(),
       prisma.monthlyReport.findMany(),
     ]);
 
@@ -57,11 +53,9 @@ async function backupDatabase() {
       SlaExtension: slaExtensions,
       Verification: verifications,
       ReopenRequest: reopenRequests,
-      Document: documents,
       AuditLog: auditLogs,
       ComplaintAuditLog: complaintAuditLogs,
       ComplaintCounter: complaintCounters,
-      DocumentCounter: documentCounters,
       MonthlyReport: monthlyReports,
     };
 

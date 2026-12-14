@@ -33,27 +33,10 @@ enum VerificationResult {
   REJECTED
 }
 
-enum ComplaintCategory {
-  KESELAMATAN_KEAMANAN // P0: Keamanan, barang tertinggal, pelecehan
-  FASILITAS_KERETA // P1: AC, toilet, stopkontak, kebersihan kereta
-  FASILITAS_STASIUN // P2: Eskalator, peron, ruang tunggu stasiun
-  TIKET_DAN_SISTEM // P2: Access by KAI, e-boarding pass, loket
-  PELAYANAN_PETUGAS // P3: Sikap/keramahan kondektur, prama/prami, petugas
-  REFUND_DAN_TARIF // P3: Restitusi pembatalan tiket, selisih bea
-  INFORMASI_DAN_LAINNYA // P4: Pertanyaan jadwal, keluhan umum
-}
-
 enum ReopenStatus {
   PENDING // Menunggu persetujuan Admin
   APPROVED // Disetujui Admin -> kembali ke DALAM_PENANGANAN
   REJECTED // Ditolak Admin -> tetap TERVERIFIKASI
-}
-
-enum DocumentStatus {
-  DRAFT // Konsep / Draf dokumen
-  PUBLISHED // Resmi diterbitkan & dikunci sebagai arsip
-  ARCHIVED // Arsip non-aktif
-  SUPERSEDED // Telah digantikan oleh dokumen revisi baru
 }
 
 enum AuditAction {
@@ -67,8 +50,6 @@ enum AuditAction {
   REQUEST_REOPEN // Pengajuan permohonan pembukaan kembali
   APPROVE_REOPEN // Admin menyetujui permohonan pembukaan kembali
   REJECT_REOPEN // Admin menolak permohonan pembukaan kembali
-  GENERATE_DOCUMENT // Penerbitan dokumen rekapitulasi baru
-  REVISE_DOCUMENT // Penerbitan dokumen versi revisi
   DELETE_COMPLAINT // Penghapusan keluhan
 }
 
@@ -88,7 +69,6 @@ model User {
   lockedUntil       DateTime?
   assignedTasks     Complaint[]         @relation("PicComplaints")
   verifications     Verification[]      @relation("VerifierRecords")
-  documents         Document[]          @relation("DocCreator")
   reopenRequests    ReopenRequest[]     @relation("ReopenRequester")
   reviewedReopens   ReopenRequest[]     @relation("ReopenReviewer")
   auditLogs         AuditLog[]          @relation("UserAuditLogs")
@@ -106,7 +86,6 @@ model Complaint {
   customerContact String? // Nomor kontak / WhatsApp pelapor
   daopOrStation   String? // Stasiun / Wilayah Daop operasional KAI
   source          String // Telepon, survey, email, Access by KAI, dll.
-  category        ComplaintCategory? // Klasifikasi jenis keluhan
   description     String             @db.Text
   status          ComplaintStatus    @default(BELUM_DITANGANI)
 
@@ -128,8 +107,6 @@ model Complaint {
   verifications  Verification[]  @relation("ComplaintVerifications")
   reopenRequests ReopenRequest[] @relation("ComplaintReopens")
   auditLogs      AuditLog[]      @relation("ComplaintAuditLogs")
-  documentId     String?
-  document       Document?       @relation(fields: [documentId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -155,7 +132,6 @@ model Complaint {
 
   @@index([status])
   @@index([createdAt])
-  @@index([category])
   @@index([status, picId])
   @@index([categoryId])
   @@index([areaId])
@@ -199,32 +175,6 @@ model ReopenRequest {
   @@index([requestedAt])
 }
 
-model Document {
-  id               String         @id @default(uuid())
-  documentNumber   String // Format: FR.SM/TI/033.001/10-2020
-  version          String         @default("002-2020")
-  revisionNumber   Int            @default(0) // 0 = Dokumen Master Pertama, 1 = Revisi ke-1, dst
-  parentDocumentId String?
-  parentDocument   Document?      @relation("DocumentRevisions", fields: [parentDocumentId], references: [id], onDelete: Restrict)
-  revisions        Document[]     @relation("DocumentRevisions")
-  revisionReason   String?        @db.Text // Alasan penerbitan revisi jika menerbitkan dokumen lama
-  status           DocumentStatus @default(PUBLISHED)
-  documentDate     DateTime // Tanggal penetapan dokumen
-  publishedAt      DateTime?      @default(now()) // Waktu penerbitan resmi
-  createdById      String
-  createdBy        User           @relation("DocCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  managementRep    String // Nama Management Representative KAI
-  complaints       Complaint[] // Relasi aktif keluhan yang termasuk
-  snapshotData     Json? // IMMUTABLE SNAPSHOT: Salinan beku seluruh keluhan saat dokumen terbit
-  totalComplaints  Int            @default(0) // Total baris keluhan dalam dokumen
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @default(now()) @updatedAt
-
-  @@index([documentNumber])
-  @@index([status])
-  @@index([createdAt])
-}
-
 model AuditLog {
   id          String      @id @default(uuid())
   complaintId String?
@@ -249,16 +199,6 @@ model ComplaintCounter {
   year         Int      @unique // Tahun berjalan, di-reset setiap tahun
   lastSequence Int      @default(0) // Nomor urut terakhir yang digunakan
   updatedAt    DateTime @updatedAt
-}
-
-model DocumentCounter {
-  id           String   @id @default(uuid())
-  year         Int
-  month        Int
-  lastSequence Int      @default(0)
-  updatedAt    DateTime @updatedAt
-
-  @@unique([year, month])
 }
 
 // -------------------------------------------------------------
