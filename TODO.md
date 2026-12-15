@@ -2,7 +2,7 @@
 
 > **Daftar Tugas dan Rencana Pengembangan Sistem Penanganan Keluhan Pelanggan**  
 > **PT Kereta Api Indonesia (Persero)**  
-> Terakhir diperbarui: 14 Desember 2026 &bull; Status: **Tahap 8.4 (sinkronisasi dokumentasi)**
+> Terakhir diperbarui: 15 Desember 2026 &bull; Status: **Tahap 8.4 selesai (menunggu Verifikasi Final)**
 
 **Stack final:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Prisma + MySQL (`spkp_kai`, XAMPP), NextAuth (login NIPP), `@react-pdf/renderer`, SheetJS.
 
@@ -17,7 +17,7 @@
 | Penguatan hak akses PIC dan reopen | Selesai ✅ |
 | Revisi mentor R1–R7 (Tahap 1–7) | Selesai ✅ |
 | Tahap 8.1 – 8.3 (keamanan, backup, pembersihan) | Selesai ✅ |
-| Tahap 8.4 (sinkronisasi dokumentasi) | Sedang berjalan 🔄 |
+| Tahap 8.4 (sinkronisasi dokumentasi) | Selesai ✅ |
 
 ---
 
@@ -33,12 +33,12 @@
   - [x] Hapus Server Action penerbitan dokumen lama (`generateDocumentNumber`, `createDocumentBatch`, `getPublishedDocument`, `getPublishedDocumentsList`).
   - [x] Hapus tabel `Document` dan `DocumentCounter` serta kolom enum lama `Complaint.category` (diganti `categoryId` &rarr; `ComplaintCategoryMaster`) melalui migrasi Prisma.
   - [x] Test lama yang merujuk `ComplaintCategory` / `Document` disesuaikan.
-- [ ] **8.4 Sinkronisasi Dokumentasi**
+- [x] **8.4 Sinkronisasi Dokumentasi**
   - [x] 8.4a `PRD.md`
   - [x] 8.4b `TODO.md` (berkas ini)
-  - [ ] 8.4c `README.md`
-  - [ ] 8.4d folder `docs/` (arsitektur skema, aturan bisnis, matriks hak akses, state machine, laporan pengujian; `audit-awal.md` hanya diberi catatan historis)
-  - [ ] 8.4e Verifikasi akhir: cari sisa kata usang, lalu commit
+  - [x] 8.4c `README.md`
+  - [x] 8.4d folder `docs/` (arsitektur skema, aturan bisnis, matriks hak akses, state machine, laporan pengujian; `audit-awal.md` hanya diberi catatan historis)
+  - [x] 8.4e Verifikasi akhir: cari sisa kata usang, lalu commit
 - [ ] **Pengujian Akhir Menyeluruh**
   - [ ] `.\node_modules\.bin\tsc --noEmit`
   - [ ] `npm run lint`

@@ -104,7 +104,7 @@ Untuk menjamin setiap keluhan tercatat, ditindaklanjuti secara nyata di lapangan
 
 ### 5.2 Modul Pencatatan & Penugasan Keluhan (FR-INPUT)
 - **FR-INPUT-01:** Admin dapat mencatat keluhan dengan atribut:
-  - Nomor Keluhan otomatis (`CMP-YYYY-XXXX`, memakai penghitung atomik)
+  - Nomor Keluhan otomatis (`CMP-YYYY-XXX`, memakai penghitung atomik)
   - Tanggal Kejadian / Laporan
   - Nama Pelanggan / Pelapor
   - Kontak Pelapor (opsional)
