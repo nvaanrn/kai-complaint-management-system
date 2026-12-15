@@ -1,122 +1,103 @@
 # Spesifikasi Aturan Bisnis — SPKP (Sistem Penanganan Keluhan Pelanggan)
-**PT Kereta Api Indonesia (Persero)**> **Versi Dokumen:** 3.0.0-Final  
-> **Status:** Spesifikasi Aturan Bisnis Resmi (Disinkronkan)  
-> **Tanggal:** 2026-10-20  
-> **Referensi Utama:** SOP Pelayanan Keluhan KAI, Format FR.SM/TI/033.001, Kebijakan Tanpa SLA
+**PT Kereta Api Indonesia (Persero)**
+
+> **Versi Dokumen:** 4.0.0-Final  
+> **Status:** Spesifikasi Aturan Bisnis Resmi (Disinkronkan dengan Implementasi Final Tahap 8)  
+> **Tanggal:** 15 Desember 2026  
+> **Referensi Utama:** SOP Pelayanan Keluhan KAI, Format `FR.SM/TI/033.001`, Kebijakan Revisi Mentor R1–R7
 
 ---
 
 ## 1. Latar Belakang & Ruang Lingkup
 
-Sistem Penanganan Keluhan Pelanggan (SPKP) adalah aplikasi operasional internal PT Kereta Api Indonesia (Persero) untuk meregistrasi, menugaskan, menindaklanjuti, memverifikasi, dan mengarsipkan seluruh keluhan penumpang dari berbagai saluran layanan (Access by KAI, Contact Center 121, Media Sosial, Loket/Stasiun, Email).
+Sistem Penanganan Keluhan Pelanggan (SPKP) adalah aplikasi operasional internal PT Kereta Api Indonesia (Persero) untuk mencatat, menugaskan, menindaklanjuti, memverifikasi, memantau kepatuhan waktu penyelesaian (SLA), dan melaporkan seluruh keluhan penumpang dari berbagai saluran layanan (Access by KAI, Contact Center 121, Media Sosial, Loket/Stasiun, Email, maupun saluran master data lainnya).
 
-Keputusan manajemen KAI menetapkan bahwa **SPKP tidak lagi menggunakan Service Level Agreement (SLA)** untuk mengukur batas waktu respon, keterlambatan, prioritas, atau kepatuhan. Penanganan difokuskan secara murni pada integritas data, mutu penyelesaian fisik, bukti lapangan, akuntabilitas peran, dan arsip dokumen resmi.
+Sistem memfokuskan pengelolaan pada akuntabilitas peran tiga tingkat, validitas data master terpusat, pengendalian tenggat SLA berbasis hari kerja, serta standarisasi output laporan berkop paten `FR.SM/TI/033.001`.
 
 ---
 
-## 2. Lima Pilar Keputusan Bisnis Pokok (Ground Truth)
-
-Berikut adalah 5 pilar keputusan bisnis yang menjadi batasan mutlak (*invariants*):
+## 2. Pilar Keputusan Bisnis Pokok (*Ground Truth*)
 
 1. **Keluhan Dianggap Selesai Hanya Jika Disetujui Verifikator (*Four-Eyes Principle*):**
-   Penanganan PIC yang telah selesai tidak otomatis mengubah status keluhan menjadi selesai. Keluhan resmi berstatus selesai (*resolved*) hanya ketika Verifikator Mutu independen memberikan persetujuan (*APPROVED*). Admin dilarang keras melakukan verifikasi mutu penanganan.
-2. **Penolakan Verifikasi Mengembalikan Keluhan ke PIC yang Sama (*Rejection Loop*):**
-   Jika hasil penanganan dinilai belum memadai (*REJECTED*), status keluhan kembali ke `DALAM_PENANGANAN` dan secara otomatis tetap menjadi tanggung jawab petugas PIC yang sama untuk perbaikan lanjutan.
+   Penanganan PIC tidak otomatis menutup keluhan. Keluhan resmi berstatus `TERVERIFIKASI` hanya setelah Verifikator Mutu independen menyetujui (`APPROVED`). Admin dilarang melakukan verifikasi mutu penanganan.
+2. **Penolakan Verifikasi Mengembalikan Keluhan ke PIC yang Sama & Memperpanjang SLA (*Rejection Loop*):**
+   Jika hasil penanganan ditolak (`REJECTED`), Verifikator wajib mengisi alasan perbaikan dan tambahan waktu perbaikan (`1–30` hari kerja). Status keluhan kembali ke `DALAM_PENANGANAN` untuk PIC yang sama dan tenggat efektif (`slaDeadline`) diperbarui via `SlaExtension`.
 3. **Pemisahan Peran & Tanggung Jawab (*Separation of Duties*):**
-   - PIC hanya dapat mengeksekusi keluhan yang ditugaskan kepada dirinya (`picId === user.id`).
-   - Admin tidak diperbolehkan menyimpan progres tindakan perbaikan atau mengajukan verifikasi atas nama PIC.
-4. **Kekebalan Arsip Dokumen Penerbitan (*Immutable Snapshot*):**
-   Dokumen rekapitulasi keluhan (format `FR.SM/TI/033.001`) yang telah diterbitkan dikunci permanen sebagai arsip hukum/audit dalam kolom `snapshotData` (JSON). Segala bentuk perubahan data keluhan di kemudian hari tidak mengubah rekaman arsip dokumen masa lalu. Dokumen dapat dicetak (Print) dan diunduh PDF kapan saja tanpa menerbitkan dokumen baru. Koreksi dilakukan melalui mekanisme **Revisi Dokumen Baru** bertingkat.
+   * PIC hanya dapat mengeksekusi keluhan yang ditugaskan kepada dirinya (`picId === user.id`).
+   * Admin tidak diperbolehkan menyimpan progres tindakan perbaikan atau mengajukan verifikasi atas nama PIC.
+4. **SLA Berbasis Hari Kerja Tanpa Eksposur di Dokumen Resmi:**
+   Tenggat dihitung dalam hari kerja (Senin–Jumat, `1 hari = 24 jam`, zona WIB `UTC+7`, melewati hari libur di tabel `Holiday`) berdasarkan target kategori dari Master Data. Keterangan SLA hanya tampil pada tabel/detail aplikasi dan laporan pengawasan internal PIC, dan **dilarang muncul** pada dokumen rekap resmi `FR.SM/TI/033.001` (PDF, Print, maupun Excel).
 5. **Pembukaan Kembali Keluhan (*Reopen*) Terkontrol & Bebas *Self-Approval*:**
-   Keluhan yang sudah berstatus `TERVERIFIKASI` dapat diajukan untuk dibuka kembali oleh Admin atau Verifikator. Persetujuan/penolakan permohonan reopen dilakukan oleh Admin, dengan syarat ketat: **pemohon dilarang menyetujui atau menolak permohonannya sendiri** (*Self-Approval Prevention*).
+   Keluhan berstatus `TERVERIFIKASI` dapat diajukan untuk dibuka kembali oleh Admin atau Verifikator. Keputusan persetujuan/penolakan dilakukan Admin dengan syarat ketat: **pemohon dilarang menyetujui atau menolak permohonannya sendiri** (*Self-Approval Prevention*).
+6. **Imutabilitas Arsip Laporan Bulanan & Kop Dokumen Paten:**
+   Nomor dokumen kop (`FR.SM/TI/033.001/10-2020`), tanggal dokumen (`12 Oktober 2020`), dan versi (`002-2020`) bersifat paten. Laporan bulanan dibuat otomatis tiap akhir bulan pukul `23.59 WIB` sebagai arsip resmi (*read-only* bagi seluruh role). Fitur penerbitan dokumen berbundel lama (`Document` / snapshot per batch) sudah dihapus; cetak dan ekspor diambil langsung dari data keluhan sesuai otorisasi role.
 
 ---
 
-## 3. Matriks Keselarasan Kode Aktual (Compliance Matrix)
+## 3. Matriks Keselarasan Kebijakan Bisnis
 
-| No | Aspek Bisnis | Status Implementasi Aktual | Mekanisme Penegakan |
+| Kode | Aspek Bisnis | Status | Mekanisme Penegakan |
 |:---|:---|:---|:---|
-| **C-1** | **Penghapusan Menyeluruh SLA** | **Tuntas 100%** | Seluruh model SLA, target durasi, filter SLA, metrik overdue, dan utility perhitungan telah dihapus dari kode, basis data, dan UI. |
-| **C-2** | **Penyelesaian Keluhan** | **Tuntas 100%** | `verifyComplaint` mengubah status ke `TERVERIFIKASI` saat `APPROVED`. Transisi bypass ditolak di FSM dan Server Action. |
-| **C-3** | **Penolakan PIC** | **Tuntas 100%** | `verifyComplaint` mengubah status ke `DALAM_PENANGANAN` tanpa mengubah `picId`. Rekaman feedback tersimpan di tabel `Verification`. |
-| **C-4** | **Hak Verifikasi** | **Tuntas 100%** | Guard `user.role === Role.VERIFIKATOR` ditegakkan di `permissions.ts`, `state-machine.ts`, dan `complaints.ts`. |
-| **C-5** | **Arsip Dokumen Kebal Ubah** | **Tuntas 100%** | Penerbitan menyimpan salinan `snapshotData` JSON mandiri pada tabel `Document`. Modal cetak & PDF membaca snapshot tanpa mengubah state database. |
-| **C-6** | **Pembukaan Kembali (Reopen)** | **Tuntas 100%** | Entitas `ReopenRequest` terpisah, transisi FSM terkontrol, pencegahan *self-approval*, dan penguncian status PENDING atomik. | |
+| **R1** | **Autentikasi NIPP & Lockout** | Selesai | Login memakai NIPP angka (`8–18` digit), tanpa kolom email. Gagal login `5x` berturut-turut mengunci akun `15 menit`; user nonaktif (`isActive = false`) langsung ditolak di setiap request. |
+| **R2** | **Manajemen User & Password Awal** | Selesai | Admin mengelola user, reset password, dan impor/ekspor Excel user (NIPP dibaca sebagai teks). Password awal dibaca dari konfigurasi server (`.env`), wajib diganti saat login pertama (`mustChangePassword = true`), tanpa hapus permanen akun. |
+| **R3** | **Master Data Dinamis** | Selesai | Admin mengelola Wilayah Operasional, Kategori Keluhan (+ target SLA), Sumber Keluhan, dan Hari Libur, termasuk impor/ekspor Excel. Kategori bawaan `"Umum / Belum Dikategorikan"` dikunci. |
+| **R4** | **SLA Hari Kerja & Perpanjangan** | Selesai | Snapshot SLA disimpan pada keluhan; perubahan kategori menghitung ulang tenggat; penolakan Verifikator wajib menambah `1–30` hari kerja (`SlaExtension`). |
+| **R5** | **Laporan PIC per Status** | Selesai | PIC mencetak/mengunduh PDF laporan keluhan miliknya (`picId === user.id` dipaksa di server) per status beserta status/lama keterlambatan SLA. |
+| **R6** | **Laporan Periodik (Bulanan/Harian/Mingguan)** | Selesai | Arsip bulanan otomatis tiap akhir bulan pukul `23.59 WIB` (beserta *catch-up* bila periode terlewat) + laporan harian/mingguan manual tanpa arsip. |
+| **R7** | **Kop Dokumen Paten** | Selesai | `DOCUMENT_HEADER` mengunci nomor `FR.SM/TI/033.001/10-2020`, tanggal `12 Oktober 2020`, dan versi `002-2020`; petugas penandatangan & *Management Representative* dapat disesuaikan saat pratinjau/cetak laporan periodik. |
 
 ---
 
 ## 4. Spesifikasi Aturan Alur Operasional
 
-### 4.1 Registrasi Keluhan Baru
+### 4.1 Autentikasi, Akun, & Keamanan Sesi
+* **Identitas Login:** NIPP numerik `8–18` digit (`src/config/auth.ts`) dan password tanpa spasi awal/akhir (`bcrypt` 10 rounds).
+* **Kewajiban Ganti Password Awal:** Pengguna baru maupun pengguna yang password-nya di-reset oleh Admin berstatus `mustChangePassword = true`. Selama status ini aktif, akses ke dashboard dan seluruh API/Server Action diblokir dan pengguna dialihkan ke `/ganti-password`.
+* **Proteksi Self-Change Admin:** Admin boleh mengoreksi NIPP/data user lain maupun Admin lain, tetapi **dilarang** menonaktifkan atau menurunkan role akunnya sendiri.
+* **Quick-Fill Login:** Tombol pengisian cepat akun uji di `/login` hanya aktif saat `NODE_ENV === "development"`.
+
+### 4.2 Registrasi Keluhan Baru
 * **Wewenang:** Hanya role **ADMIN**.
 * **Prasyarat & Validasi:**
   * Nama pelapor (`customerName`): Wajib diisi, minimal 3 karakter.
   * Uraian keluhan (`description`): Wajib diisi, minimal 10 karakter.
-  * Saluran pelaporan (`source`): Wajib dipilih dari daftar resmi (`Access by KAI`, `Contact Center 121`, `Media Sosial`, `Petugas Stasiun / Loket`, `Email Resmi KAI`, `Lainnya`).
-  * Tanggal kejadian/pelaporan (`date`): Wajib diisi (default saat ini).
-  * Penugasan PIC awal (`picId`): Opsional saat registrasi awal.
-* **Penetapan Status Otomatis:**
-  * Jika `picId` belum diisi: status bernilai `BELUM_DITANGANI`.
-  * Jika `picId` langsung ditentukan: status bernilai `DALAM_PENANGANAN`.
-* **Penomoran Unik:** Sistem secara otomatis membangkitkan nomor registrasi standar KAI dengan format `CMP-YYYY-XXXX` (contoh: `CMP-2026-0001`).
+  * Wilayah operasional (`daopOrStation`), Sumber saluran (`source`), dan Kategori (`categoryId`): Wajib dipilih dari Master Data aktif.
+  * Tanggal kejadian/pelaporan (`date`): Wajib diisi (default tanggal saat ini).
+  * Penugasan PIC awal (`picId`): Opsional (hanya pengguna dengan role `PIC`).
+* **Penetapan Status & SLA Awal:**
+  * Tanpa `picId` &rarr; `BELUM_DITANGANI`; dengan `picId` &rarr; `DALAM_PENANGANAN`.
+  * Snapshot SLA (`slaHours`, `slaStartAt`, `slaDeadlineInitial`, `slaDeadline`) dihitung otomatis dari `ComplaintCategoryMaster` dan tabel `Holiday`.
+* **Penomoran Unik:** Nomor registrasi otomatis `CMP-YYYY-XXX` menggunakan `ComplaintCounter` atomik (disertai *self-healing* bila counter tertinggal).
 
-### 4.2 Penugasan & Pergantian PIC
+### 4.3 Penugasan, Perubahan Data, & Penghapusan Keluhan
 * **Wewenang:** Hanya role **ADMIN**.
-* **Aturan Pergantian:**
-  * Admin dapat menugaskan PIC atau mengganti PIC pada keluhan yang berstatus `BELUM_DITANGANI` atau `DALAM_PENANGANAN`.
-  * Pergantian PIC dilarang jika keluhan sedang dalam status `MENUNGGU_VERIFIKASI` atau `TERVERIFIKASI` (kecuali setelah disetujui *reopen*).
+* **Aturan Penugasan PIC:** Admin dapat menugaskan atau mengganti PIC pada status `BELUM_DITANGANI` atau `DALAM_PENANGANAN`. Dilarang mengubah PIC saat status `MENUNGGU_VERIFIKASI` atau `TERVERIFIKASI`.
+* **Edit Keluhan & Hitung Ulang SLA:** Admin dapat mengedit detail keluhan selama status belum `TERVERIFIKASI`. Jika kategori berubah, tenggat SLA dihitung ulang berdasarkan target SLA kategori baru dan dicatat pada `ComplaintAuditLog`.
+* **Penghapusan Keluhan:** Hanya Admin untuk keluhan yang **belum berstatus `TERVERIFIKASI`**.
 
-### 4.3 Pelaksanaan & Penanganan oleh PIC
-* **Wewenang:** Khusus role **PIC** yang ditugaskan pada keluhan tersebut (`complaint.picId === user.id`).
-* **Mode Simpan Draf (*Work in Progress*):**
-  * PIC dapat menyimpan kemajuan sementara tindakan perbaikan/pencegahan tanpa mengubah status keluhan dari `DALAM_PENANGANAN`.
+### 4.4 Pelaksanaan & Penanganan oleh PIC
+* **Wewenang:** Khusus role **PIC** yang ditugaskan (`complaint.picId === user.id`).
+* **Mode Simpan Draf (*Work in Progress*):** Minimal salah satu kolom tindakan/catatan/foto bukti terisi; status tetap `DALAM_PENANGANAN`.
 * **Pengajuan Verifikasi (*Submit for Verification*):**
-  * Syarat mutlak pengajuan:
-    1. Tindakan Perbaikan (*Corrective Action*) wajib diisi (minimal 10 karakter).
-    2. Tindakan Pencegahan (*Preventive Action*) wajib diisi (minimal 10 karakter).
-    3. Foto Bukti Pelaksanaan di lapangan (`proofImageUrl`) wajib diunggah (tersimpan aman di Cloudinary).
-  * Efek sistem: Status berpindah ke `MENUNGGU_VERIFIKASI` dan timestamp `submittedAt` direkam secara instan.
+  1. Tindakan Perbaikan (*Corrective Action*) minimal 10 karakter.
+  2. Tindakan Pencegahan (*Preventive Action*) minimal 10 karakter.
+  3. Foto Bukti lapangan (`proofImageUrl`) wajib diunggah via `/api/upload` (Cloudinary).
+  4. Status berpindah ke `MENUNGGU_VERIFIKASI`, `submittedAt` tercatat, dan `submissionCount` bertambah 1.
 
-### 4.4 Verifikasi Mutu & Integritas Penanganan
+### 4.5 Verifikasi Mutu & Perpanjangan SLA
 * **Wewenang:** Mutlak role **VERIFIKATOR**.
-* **Keputusan Verifikator:**
-  * **Setuju (APPROVED):**
-    * Verifikator wajib menginput kesimpulan hasil verifikasi.
-    * Status keluhan berpindah ke `TERVERIFIKASI`.
-    * Rekaman riwayat disimpan di tabel `Verification` (hasil, catatan, verifikator, timestamp).
-  * **Tolak (REJECTED):**
-    * Verifikator wajib menginput alasan penolakan secara spesifik.
-    * Status keluhan dikembalikan ke `DALAM_PENANGANAN`.
-    * Petugas PIC tetap sama (`picId` tidak berubah).
-    * Rekaman riwayat penolakan disimpan di tabel `Verification`.
+* **Keputusan:**
+  * **Setuju (`APPROVED`):** Verifikator mengisi feedback; status berubah ke `TERVERIFIKASI`, `completedAt` tercatat, dan riwayat disimpan di `Verification`.
+  * **Tolak (`REJECTED`):** Verifikator wajib mengisi alasan penolakan minimal 10 karakter dan tambahan waktu perbaikan `1–30` hari kerja (`extraWorkingDays`). Status kembali ke `DALAM_PENANGANAN` untuk PIC yang sama, record `SlaExtension` dibuat, dan `slaDeadline` diperbarui dari waktu penolakan.
 
-### 4.5 Penerbitan & Penguncian Dokumen Arsip (FR.SM/TI/033.001)
-* **Wewenang:** Role **ADMIN** (disahkan bersama *Management Representative*).
-* **Kriteria Keluhan yang Berhak Diterbitkan:**
-  * Keluhan **harus berstatus `TERVERIFIKASI`**. Keluhan yang belum selesai/belum diverifikasi tidak boleh masuk ke rekapitulasi audit resmi.
-* **Aturan Penguncian Arsip (Snapshot Immutability):**
-  * Saat dokumen dibuat, sistem merekam *snapshot* kondisi data pada detik tersebut (identitas pelapor, uraian, PIC, tindakan perbaikan, tindakan pencegahan, url foto, verifikator, tanggal verifikasi).
-  * Apabila data keluhan di sistem mengalami pembaruan di masa mendatang (misalnya akibat pembukaan kembali), data snapshot dalam berkas dokumen tidak boleh berubah.
-  * Koreksi terhadap dokumen fisik yang sudah terbit diatur dengan mekanisme **Revisi Dokumen Baru** (peningkatan nomor versi dokumen: contoh `002-2020` menjadi `003-2026`).
+### 4.6 Siklus Pembukaan Kembali Keluhan (*Reopen Lifecycle*)
+* **Kondisi Awal:** Status keluhan `TERVERIFIKASI` dan belum ada `ReopenRequest` berstatus `PENDING`.
+* **Pengajuan:** Role `ADMIN` atau `VERIFIKATOR` wajib mengisi alasan minimal 10 karakter.
+* **Keputusan (`ADMIN` Non-Pemohon):**
+  * **Disetujui (`APPROVED`):** Wajib catatan keputusan Admin; status kembali ke `DALAM_PENANGANAN`, `completedAt` dikosongkan, `picId` dipertahankan.
+  * **Ditolak (`REJECTED`):** Wajib alasan penolakan Admin; status tetap `TERVERIFIKASI`.
 
-### 4.6 Siklus Pembukaan Kembali Keluhan (Reopen Lifecycle)
-* **Kondisi Awal:** Keluhan telah berstatus `TERVERIFIKASI`.
-* **Kebutuhan Bisnis:**
-  * Keluhan yang dibuka kembali membutuhkan justifikasi kuat (misalnya: penumpang komplain ulang karena masalah kambuh, temuan audit mutu, atau ketidaksesuaian hasil lapangan).
-* **Alur Permohonan & Keputusan:**
-  1. Pemohon mengajukan permintaan pembukaan kembali dengan menyertakan alasan rinci.
-  2. Sistem menampung permintaan dalam status peninjauan permohonan.
-  3. **ADMIN** meninjau permintaan:
-     * **Disetujui Admin:** Status keluhan kembali ke `DALAM_PENANGANAN`, default ditugaskan ke PIC sebelumnya (atau Admin dapat memilih menugaskan PIC baru), dan catatan pembukaan kembali dicatat dalam audit trail.
-     * **Ditolak Admin:** Status keluhan tetap `TERVERIFIKASI`, alasan penolakan dicatat, dan riwayat audit diperbarui.
-
----
-
-## 5. Status Finalisasi Kebijakan Sistem
-
-Seluruh parameter operasional telah ditetapkan dan diimplementasikan secara definitif:
-1. **Kebijakan SLA:** Dihapus sepenuhnya dari sistem berdasarkan keputusan final manajemen KAI.
-2. **Pengajuan Reopen:** Diberikan kepada role `ADMIN` dan `VERIFIKATOR`.
-3. **Persetujuan Reopen:** Eksklusif bagi role `ADMIN` dengan penegakan *Four-Eyes Principle* (Admin pemohon dilarang menyetujui permohonannya sendiri).
-4. **Penerbitan & Arsip Dokumen:** Format resmi KAI `FR.SM/TI/033.001` dengan snapshot JSON beku, dukungan Print & Download PDF tanpa re-publish, dan rantai revisi dokumen.
-5. **Penyeragaman Ekspor Excel:** Format spreadsheet seragam berbasis format resmi KAI di semua role dengan filter kontekstual.
+### 4.7 Pelaporan & Ekspor Resmi
+* **Rekap Utama (`FR.SM/TI/033.001`):** Admin dapat mengekspor ke Excel dan PDF resmi tanpa kolom/ringkasan SLA.
+* **Laporan Periodik:** Arsip bulanan otomatis dibuat di `/api/cron/monthly-reports` (akhir bulan `23.59 WIB`) dan dapat diunduh seluruh role secara *read-only* lewat `/api/reports/monthly/[period]/download`; laporan harian dan mingguan dicetak manual oleh Admin tanpa disimpan sebagai arsip.
+* **Laporan PIC per Status:** PIC dapat melihat/mencetak/mengunduh PDF daftar keluhannya sendiri per status beserta status ketepatan waktu dan lama keterlambatan SLA.

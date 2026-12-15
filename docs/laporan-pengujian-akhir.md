@@ -1,155 +1,97 @@
 # LAPORAN PENGUJIAN AKHIR, REGRESI, DAN KESIAPAN SISTEM SPKP KAI
 **Sistem Penanganan Keluhan Pelanggan (SPKP) — PT Kereta Api Indonesia (Persero)**  
-**Standar Pengendalian Mutu Internal: FR.SM/TI/033.001**
+**Standar Pengendalian Mutu Internal: `FR.SM/TI/033.001`**
 
-> **Tanggal Pelaksanaan:** 20 Oktober 2026  
-> **Peran:** QA Engineer & Release Engineer  
-> **Branch Git:** `perbaikan`  
-> **Status Keseluruhan Sistem:** **LULUS PENGUJIAN REGRESI MENYELURUH (100% GREEN) — SIAP OPERASIONAL**
-
----
-
-## 1. Ringkasan Eksekutif
-
-Audit akhir dan pengujian regresi menyeluruh telah dijalankan pada aplikasi SPKP setelah implementasi serangkaian perbaikan arsitektural:
-1. **Penghapusan Menyeluruh Fitur SLA:** Bebas ketergantungan dari seluruh kode, model database, metrik overview, badge, filter, dan utility.
-2. **Kekebalan Arsip Dokumen KAI (Immutable Snapshot):** Dokumen terbit menyimpan salinan beku data keluhan dalam format JSON (`snapshotData`), mendukung penomoran revisi dokumen, serta pencetakan (Print) dan pengunduhan PDF langsung tanpa memicu penerbitan baru.
-3. **Penyeragaman Fitur Ekspor Excel:** Format tabel profesional selaras standar KAI di seluruh role (Admin, PIC, Verifikator) dengan data tersaring kontekstual.
-4. **Penguatan Hak Akses PIC & Pencegahan Self-Approval Reopen:** Menghapus superuser override Admin pada progres PIC (*Separation of Duties*) dan menegakkan *Four-Eyes Principle* pada permohonan pembukaan kembali keluhan (*Self-Approval Prevention*).
+> **Tanggal Pembaruan Dokumen:** 15 Desember 2026 (Tahap 8.4 — Sinkronisasi Dokumentasi)  
+> **Branch Git:** `feat/revisi-kai`  
+> **Status Verifikasi Akhir Tahap 8:** **Menunggu eksekusi Verifikasi Final pada Tahap 3** *(lihat bagian 2 & 3 di bawah)*
 
 ---
 
-## 2. Rekapitulasi Status Pemeriksaan Kualitas & Regresi
+## 1. Ringkasan Implementasi yang Diuji (R1–R7 & Tahap 8.1–8.3)
 
-| Kategori Pengujian / Pemeriksaan | Perintah / Alat Uji | Target / Lingkup | Hasil Aktual | Keterangan |
-|---|---|---|---|---|
-| **Pemeriksaan Tipe TypeScript** | `npx tsc --noEmit` | Seluruh Modul Proyek | **LULUS (0 Error)** | Strict mode type-checking 100% aman. |
-| **Pemeriksaan Kualitas Kode (ESLint)** | `npm run lint` (`next lint`) | Seluruh Direktori | **LULUS (0 Warning / 0 Error)** | Standar kode Next.js & React terpenuhi. |
-| **Unit & Integration Tests (Vitest)** | `npm test` (`vitest run`) | 8 File Test Suites | **LULUS (127/127 Tests - 100%)** | Seluruh skenario logika bisnis sukses. |
-| **Kompilasi Bundel Produksi** | `npm run build` (`next build`) | 7 Rute Halaman Aplikasi | **LULUS (Exit Code 0)** | Halaman statis & dinamis ter-generate sempurna. |
-| **Verifikasi Penghapusan SLA** | Audit Kode & Skema Prisma | Seluruh Repository | **LULUS (0 Dependensi)** | Tidak ada import aktif, model, atau kalkulasi SLA. |
-| **Pemisahan Peran (Separation of Duties)** | Test Suite Otorisasi | Admin vs PIC vs Verifikator | **LULUS** | Admin tidak bisa eksekusi tugas PIC; Verifikator independen. |
-| **Pencegahan Self-Approval Reopen** | Test Suite RBAC & Transaksi | Alur Peninjauan Reopen | **LULUS** | Pemohon dilarang menyetujui permohonannya sendiri. |
-| **Imutabilitas Dokumen Arsip** | Test Suite Snapshot | Dokumen FR.SM/TI/033.001 | **LULUS** | Snapshot beku tidak berubah saat data aktif dimutasi. |
-| **Print & Download PDF Mandiri** | UI Modal & React-PDF | Komponen Dokumen KAI | **LULUS** | Print & Download PDF tanpa penerbitan dokumen baru. |
-| **Ekspor Excel Seragam** | Modul `exportExcel.ts` | Admin, PIC, Verifikator | **LULUS** | Layout tabel KAI seragam, filter data otomatis. |
+Aplikasi SPKP telah melewati seluruh tahap implementasi revisi mentor KAI pada branch `feat/revisi-kai`:
+
+1. **R1 — Autentikasi NIPP & Keamanan Akun:** Login berbasis NIPP angka (`8–18` digit), lockout `5x` gagal = `15 menit`, dan pengecekan `isActive` & `mustChangePassword` per request di `getCurrentUser()`.
+2. **R2 & Tahap 5 — Manajemen User & Impor/Ekspor Excel:** CRUD akun, nonaktif tanpa hapus permanen, reset password dari konfigurasi server (`.env`), wajib ganti password saat login pertama (`/ganti-password`), serta impor/ekspor Excel user (kolom NIPP dibaca sebagai teks) dan master data.
+3. **R3 — Master Data Dinamis:** CRUD Wilayah Operasional, Kategori Keluhan (beserta target SLA; kategori default dikunci), Sumber Keluhan, dan Hari Libur, tersambung ke dropdown, filter, dan grafik dashboard.
+4. **R4 — SLA Hari Kerja & Perpanjangan Penolakan:** Snapshot SLA saat buat keluhan, hitung ulang saat ganti kategori, serta perpanjangan wajib `1–30` hari kerja (`SlaExtension`) saat Verifikator menolak penanganan PIC; keterangan SLA tidak ikut tercetak pada dokumen resmi `FR.SM/TI/033.001`.
+5. **R5 & R6 — Laporan PIC & Laporan Periodik:** Laporan PIC per status milik sendiri (dipaksa di server) dengan penanda keterlambatan SLA, arsip laporan bulanan otomatis akhir bulan `23.59 WIB` (*read-only* semua role), serta laporan harian/mingguan manual oleh Admin.
+6. **R7 — Kop Dokumen Paten:** Nomor dokumen kop `FR.SM/TI/033.001/10-2020`, tanggal `12 Oktober 2020`, dan versi `002-2020` bersifat tetap/paten dengan kolom pelaksana dan *Management Representative*.
+7. **Tahap 8.1–8.3 — Keamanan, Backup, & Pembersihan Skema:** Pembatasan *quick-fill* login hanya untuk mode `development`, backup penuh seluruh 13 tabel MySQL (`scripts/backup-db.ts` & `scripts/backup-mysql.ps1`), serta penghapusan kode dan tabel usang (`Document`, `DocumentCounter`, `DocumentStatus`, `ComplaintCategory`, `Complaint.category`, `Complaint.documentId`).
 
 ---
 
-## 3. Rincian Hasil Pengujian Test Suite (127 Tests)
+## 2. Daftar Pemeriksaan Verifikasi Akhir (Tahap 3)
 
-Pengujian otomatis dijalankan menggunakan test runner **Vitest** dengan rincian hasil aktual:
+Seluruh pemeriksaan di bawah ini disiapkan untuk dijalankan pada langkah **Verifikasi Final** setelah sinkronisasi dokumentasi dan rapikan commit selesai:
 
-```text
- ✓ tests/validation.test.ts (13 tests) 24ms
- ✓ tests/auth_rbac.test.ts (14 tests) 14ms
- ✓ tests/ui_dashboard_phase6.test.ts (9 tests) 15ms
- ✓ tests/kai_document_print_pdf.test.ts (18 tests) 34ms
- ✓ tests/backend_state_machine.test.ts (20 tests) 23ms
- ✓ tests/fase4_rbac_reopen.test.ts (35 tests) 29ms
- ✓ tests/e2e_security_release.test.ts (13 tests) 26ms
- ✓ tests/complaintNumber.test.ts (5 tests) 10ms
-
- Test Files  8 passed (8)
-      Tests  127 passed (127)
-   Duration  1.73s
-```
-
-### Rincian Per Test File:
-
-1. **`tests/fase4_rbac_reopen.test.ts` (35 Skenario — LULUS):**
-   - PIC hanya berwenang mengubah keluhan yang ditugaskan kepadanya.
-   - PIC tidak dapat mengubah progres keluhan milik PIC lain (*Ownership Isolation*).
-   - Admin ditolak saat mencoba menyimpan progres penanganan atau upload bukti atas nama PIC (*Separation of Duties*).
-   - Verifikator ditolak saat mencoba melakukan tindakan teknis PIC.
-   - Admin/Verifikator mengajukan reopen keluhan yang telah terverifikasi.
-   - Pemohon reopen dilarang menyetujui atau menolak permohonannya sendiri (*Self-Approval Prevention*).
-   - Peninjauan reopen yang disetujui: status bertransisi ke `DALAM_PENANGANAN`, `completedAt` direset, penugasan PIC tetap sama.
-   - Peninjauan reopen yang ditolak: status tetap `TERVERIFIKASI`, alasan penolakan tersimpan.
-   - Proteksi konkurensi atomik: dua Admin tidak dapat memproses permohonan reopen yang sama secara bersamaan.
-
-2. **`tests/backend_state_machine.test.ts` (20 Skenario — LULUS):**
-   - Transisi legal: `BELUM_DITANGANI` &rarr; `DALAM_PENANGANAN` &rarr; `MENUNGGU_VERIFIKASI` &rarr; `TERVERIFIKASI`.
-   - Transisi penolakan mutu: `MENUNGGU_VERIFIKASI` &rarr; `DALAM_PENANGANAN` dengan retensi PIC.
-   - Penolakan lompatan status ilegal (*Invalid Transition Guard*).
-
-3. **`tests/kai_document_print_pdf.test.ts` (18 Skenario — LULUS):**
-   - Pembekuan snapshot JSON keluhan pada saat dokumen diterbitkan (*Immutable Snapshot*).
-   - Mutasi data keluhan aktif setelah terbit tidak mengubah isi snapshot dokumen lama.
-   - Pencetakan (Print) dan pengunduhan PDF membaca langsung dari data snapshot tanpa membuat baris dokumen baru di database.
-   - Rantai revisi dokumen (`revisionNumber` dan `parentDocumentId`).
-
-4. **`tests/auth_rbac.test.ts` (14 Skenario — LULUS):**
-   - Hak akses pembuatan keluhan khusus Admin.
-   - Penolakan Admin mengeksekusi penanganan PIC (menegaskan aturan baru tanpa superuser override).
-   - Wewenang eksklusif Verifikator untuk menyetujui/menolak penanganan.
-
-5. **`tests/validation.test.ts` (13 Skenario — LULUS):**
-   - Validasi batas karakter nama pelapor, uraian masalah, saluran KAI resmi, tindakan perbaikan & pencegahan, serta alasan penolakan/reopen.
-
-6. **`tests/e2e_security_release.test.ts` (13 Skenario — LULUS):**
-   - Siklus komprehensif alur keluhan end-to-end.
-   - Penolakan akses tanpa autentikasi (*Session Guard*).
-   - Integritas nomor keluhan KAI (`CMP-YYYY-XXXX`).
-
-7. **`tests/ui_dashboard_phase6.test.ts` (9 Skenario — LULUS):**
-   - Logika pemfilteran dashboard operasional (semua tiket, tugas saya, menunggu verifikasi).
-   - Metrik ringkasan keluhan tanpa dependensi SLA.
-
-8. **`tests/complaintNumber.test.ts` (5 Skenario — LULUS):**
-   - Keunikan format penomoran registrasi, parsing urutan tahunan, dan penanganan urutan baru.
+| Kategori Pengujian / Pemeriksaan | Perintah / Langkah Uji | Target / Lingkup | Status Saat Ini |
+|:---|:---|:---|:---|
+| **Status Migrasi Database MySQL** | `npx prisma migrate status` | Database `spkp_kai` & skema 13 model | **Menunggu verifikasi** *(jalankan setelah MySQL XAMPP aktif)* |
+| **Pemeriksaan Tipe TypeScript** | `.\node_modules\.bin\tsc --noEmit` | Seluruh modul proyek (`strict: true`) | **Menunggu verifikasi final** |
+| **Pemeriksaan Kualitas Kode (ESLint)** | `npm run lint` | Seluruh direktori `src/` | **Menunggu verifikasi final** |
+| **Unit & Integration Tests (Vitest)** | `npx vitest run` | **37 file test** di direktori `tests/` | **Menunggu verifikasi final** |
+| **Kompilasi Bundel Produksi** | `npm run build` | Seluruh rute App Router & Middleware | **Menunggu verifikasi final** |
+| **Uji Manual 3 Role di Browser** | Skenario Admin, PIC, dan Verifikator | Alur R1–R7 + cetak/unduh PDF & Excel | **Menunggu verifikasi final** |
 
 ---
 
-## 4. Bukti Kesiapan Kompilasi Produksi (Next.js Build)
+## 3. Inventaris File Test Suites (`tests/` — 37 File)
 
-Perintah `npm run build` dieksekusi dan menghasilkan bundel produksi yang valid:
+Pengujian otomatis di folder `tests/` dikelompokkan ke dalam cakupan modul berikut:
 
-```text
-Route (app)                              Size     First Load JS
-┌ ○ /                                    138 B          87.6 kB
-├ ○ /_not-found                          873 B          88.4 kB
-├ ƒ /api/auth/[...nextauth]              0 B                0 B
-├ ƒ /api/upload                          0 B                0 B
-├ ƒ /dashboard                           121 kB          223 kB
-└ ○ /login                               1.77 kB         104 kB
-+ First Load JS shared by all            87.5 kB
+1. **Autentikasi, RBAC & Manajemen User (7 file):**
+   - `tests/auth_rbac.test.ts` — Matriks hak akses RBAC lintas role.
+   - `tests/auth_must_change_password.test.ts` — Pemblokiran akses sebelum ganti password awal.
+   - `tests/change_password.test.ts` — Validasi & aksi ganti password mandiri.
+   - `tests/userRules.test.ts` — Validasi NIPP, aturan password, dan *self-protection* Admin.
+   - `tests/users_actions.test.ts` — Server Actions manajemen user & reset password.
+   - `tests/security_login_backup.test.ts` — Pengamanan *quick-fill* mode dev dan cakupan tabel `scripts/backup-db.ts` terhadap `prisma/schema.prisma`.
+   - `tests/e2e_security_release.test.ts` — Penegakan guard sesi, RBAC, penguncian hapus keluhan `TERVERIFIKASI`, dan penomoran keluhan.
 
-ƒ Middleware                             50.3 kB
-```
+2. **State Machine, Validasi, & Reopen (5 file):**
+   - `tests/backend_state_machine.test.ts` — Transisi status sah, larangan lompatan status, dan validasi input.
+   - `tests/fase4_rbac_reopen.test.ts` — *Ownership isolation* PIC, *Separation of Duties*, serta pencegahan *self-approval* dan konkurensi *reopen*.
+   - `tests/validation.test.ts` — Validasi input keluhan, penanganan PIC, verifikasi, dan reopen.
+   - `tests/complaintNumber.test.ts` — Penomoran tahunan atomik `CMP-YYYY-XXX`.
+   - `tests/verifikasi_menu_locking.test.ts` — Aturan penguncian edit/hapus setelah `TERVERIFIKASI`.
 
-- Kompilasi berhasil tanpa peringatan ESLint atau TypeScript compiler error.
-- Seluruh rute aman dan terproteksi middleware otentikasi NextAuth.js.
+3. **Master Data, Hari Libur, & Perhitungan SLA Hari Kerja (12 file):**
+   - `tests/masterDataRules.test.ts`, `tests/masterData_actions.test.ts`, `tests/masterLookup.test.ts` — Aturan & CRUD Master Data serta penguncian kategori default.
+   - `tests/holidayRules.test.ts`, `tests/holidayLookup.test.ts`, `tests/holidays_actions.test.ts` — Manajemen daftar hari libur.
+   - `tests/workingTime.test.ts`, `tests/slaSnapshot.test.ts`, `tests/slaExtension.test.ts`, `tests/slaStatus.test.ts`, `tests/verifyComplaint_sla.test.ts` — Perhitungan hari kerja (WIB, melewati akhir pekan & libur), snapshot SLA, perpanjangan penolakan Verifikator, dan status keterlambatan.
+   - `tests/complaint_source_and_counter_audit.test.ts` — Sinkronisasi sumber keluhan ke Master Data dan audit counter.
 
----
-
-## 5. Dokumentasi yang Diperbarui dan Dihapus
-
-1. **Dihapus:**
-   - `docs/aturan-sla.md`: Dihapus secara permanen dari repository karena fitur SLA telah dihapus menyeluruh.
-2. **Diperbarui:**
-   - `README.md`: Dihapus seluruh referensi SLA, diperbarui pohon struktur direktori, dan diselaraskan perintah seed.
-   - `PRD.md`: Dihapus klausul SLA pada modul PIC & ekspor, diganti dengan aturan pemisahan tugas PIC dan ekspor KAI seragam.
-   - `docs/aturan-bisnis.md`: Diperbarui menjadi 5 pilar keputusan bisnis, diselaraskan matriks keselarasan kode aktual, dan dituntaskan seluruh tindak lanjut.
-   - `docs/matriks-hak-akses.md`: Dihapus superuser override Admin pada penanganan PIC, ditegakkan *Four-Eyes Principle* dan *Self-Approval Prevention* pada reopen, serta dicantumkan ekspor Excel seragam.
-   - `docs/state-machine.md`: Diperbarui diagram FSM, diperketat guard transisi T-2 (khusus PIC), T-7 & T-8 (pencegahan self-approval Admin), dan penambahan larangan transisi ilegal.
-   - `docs/arsitektur-skema-database.md`: Dihapus model `SlaPolicy` dan kolom SLA, ditambahkan model counter atomik, dan didokumentasikan snapshot JSON dokumen.
-   - `docs/laporan-pengujian-akhir.md`: Laporan komprehensif regresi terkini (127/127 tests passing).
+4. **Impor/Ekspor Excel, Laporan, Kop Paten, Upload & UI (13 file):**
+   - `tests/import_user_excel.test.ts`, `tests/import_master_excel.test.ts`, `tests/masterData_import.test.ts` — Parsing, pratinjau, dan validasi impor Excel user & master data.
+   - `tests/export_admin_excel.test.ts`, `tests/export_excel_kai.test.ts` — Format spreadsheet resmi KAI dan pencegahan kebocoran data/SLA.
+   - `tests/documentTemplate.test.ts`, `tests/kai_header_constant.test.ts`, `tests/kai_document_print_pdf.test.ts` — Kop paten `FR.SM/TI/033.001/10-2020` (`002-2020`), cetak/PDF laporan, dan absennya SLA di dokumen resmi.
+   - `tests/pic_report.test.ts`, `tests/periodic_reports.test.ts` — Laporan PIC per status serta laporan bulanan/harian/mingguan.
+   - `tests/sourceGrouping.test.ts`, `tests/ui_dashboard_phase6.test.ts`, `tests/upload_proof_image.test.ts` — Grafik sumber dinamis, filter dashboard, dan validasi unggah foto bukti.
 
 ---
 
-## 6. Risiko Operasional & Rekomendasi Pengujian Manual
+## 4. Sinkronisasi Dokumentasi Proyek (Tahap 8.4)
+
+1. `PRD.md` — Disinkronkan dengan implementasi R1–R7, MySQL, NextAuth NIPP, serta penghapusan fitur penerbitan dokumen lama.
+2. `TODO.md` — Diperbarui dengan status penyelesaian Tahap 1–7 serta sub-tahap 8.1–8.4.
+3. `README.md` — Diselaraskan stack, struktur direktori, panduan `.env`, migrasi/backup MySQL, dan akun seed NIPP.
+4. `docs/audit-awal.md` — Dipertahankan utuh sebagai catatan historis awal proyek dengan catatan pengantar pembaruan.
+5. `docs/arsitektur-skema-database.md`, `docs/aturan-bisnis.md`, `docs/matriks-hak-akses.md`, `docs/state-machine.md`, dan `docs/laporan-pengujian-akhir.md` — Disinkronkan ke arsitektur 13 model Prisma, RBAC final, SLA hari kerja, dan laporan R5–R7.
+
+---
+
+## 5. Risiko Operasional & Mitigasi Produksi
 
 | Item Operasional | Risiko Potensial | Rekomendasi Mitigasi |
-|---|---|---|
-| **Konektivitas Cloudinary CDN** | Gagal unggah foto jika koneksi internet terputus saat di lapangan. | Pastikan jaringan internet di lokasi kerja staf stabil saat melampirkan foto bukti fisik perbaikan. |
-| **Cetak PDF pada Peramban Tertentu** | Perbedaan rendering dialog print bawaan browser (Chrome vs Firefox vs Safari). | Gunakan tombol "Unduh PDF" sebagai opsi utama jika dialog cetak peramban mengalami kendala layout. |
-| **Rotasi Admin Peninjau Reopen** | Jika sistem hanya memiliki 1 akun Admin aktif, permohonan reopen yang dibuat oleh Admin tersebut tidak dapat disetujui sendiri (*Self-Approval Prevention*). | Pastikan unit kerja memiliki minimal 2 staf Admin terdaftar agar alur *Four-Eyes Principle* pada permohonan reopen berjalan lancar. |
+|:---|:---|:---|
+| **Konektivitas Cloudinary CDN** | Gagal unggah foto bukti jika koneksi internet ke Cloudinary terganggu. | Pastikan koneksi jaringan stabil saat PIC mengunggah foto bukti sebelum submit verifikasi. |
+| **Penjadwalan Backup & Laporan Bulanan** | Backup atau arsip bulanan tidak berjalan bila *Windows Task Scheduler* belum dikonfigurasi. | Pastikan tugas terjadwal memanggil `scripts/backup-mysql.ps1` / `npm run db:backup` dan endpoint `/api/cron/monthly-reports` berjalan rutin; sistem juga memiliki *catch-up* arsip bulanan otomatis. |
+| **Rotasi Admin Peninjau Reopen** | Jika hanya ada 1 akun Admin aktif, pengajuan *reopen* oleh Admin tersebut tidak dapat disetujui sendiri. | Sediakan minimal 2 akun Admin aktif agar mekanisme *Four-Eyes Principle* tetap berjalan. |
 
 ---
 
-## 7. Kesimpulan Akhir
+## 6. Hasil Eksekusi Verifikasi Final *(Diisi Setelah Tahap 3)*
 
-Aplikasi **SPKP (Sistem Penanganan Keluhan Pelanggan) PT Kereta Api Indonesia (Persero)** telah sukses melewati seluruh tahapan audit akhir dan pengujian regresi. 
-
-Seluruh 127 pengujian otomatis lulus 100%, kompilasi TypeScript dan linting bersih tanpa error, bundel produksi ter-compile sempurna, dan seluruh dokumentasi teknis telah sinkron dengan implementasi aktual kode sumber. Sistem dinyatakan **SELESAI DAN SIAP DIGUNAKAN**.
+*Belum diisi — akan dilengkapi dengan hasil aktual `npx prisma migrate status`, `.\node_modules\.bin\tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build`, dan checklist uji manual 3 role setelah Anda menjalankannya pada Tahap 3.*

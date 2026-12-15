@@ -1,24 +1,24 @@
 # Spesifikasi Arsitektur Skema Database — SPKP
 **PT Kereta Api Indonesia (Persero)**
 
-> **Versi Dokumen:** 3.0.0-Final  
-> **Status:** Spesifikasi Skema Database Resmi (Disinkronkan)  
-> **Tanggal:** 2026-10-20  
-> **ORM & Database:** Prisma v5.22.0 / MySQL (InnoDB, `utf8mb4_unicode_ci`)
+> **Versi Dokumen:** 4.0.0-Final  
+> **Status:** Spesifikasi Skema Database Resmi (Disinkronkan dengan `prisma/schema.prisma` Tahap 8.3)  
+> **Tanggal:** 15 Desember 2026  
+> **ORM & Database:** Prisma v5.22.0 / MySQL (`spkp_kai`, InnoDB, `utf8mb4_unicode_ci`)
 
 ---
 
 ## 1. Ringkasan Desain Skema Database
 
-Skema basis data SPKP dirancang untuk mendukung operasional penanganan keluhan pelanggan KAI dengan kepatuhan audit yang ketat, integritas relasional, dan performa tinggi:
+Skema basis data SPKP terdiri dari **13 model aktif** yang dirancang untuk mendukung operasional penanganan keluhan pelanggan PT KAI secara akuntabel dan siap audit:
 
-1. **Penghapusan Menyeluruh Fitur SLA:** Model `SlaPolicy` dan seluruh bidang terkait SLA (`slaTargetHours`, `slaCalendarType`, `slaPolicyId`) telah dihapus secara menyeluruh dari skema basis data.
-2. **Pencatatan Timestamp Operasional Presisi:** Membedakan waktu pelaporan penumpang (`date`), pencatatan sistem (`createdAt`), penugasan PIC (`assignedAt`), pengajuan verifikasi oleh PIC (`submittedAt`), dan persetujuan resmi verifikator (`completedAt`).
-3. **Histori Siklus Verifikasi:** Pelacakan iterasi perbaikan (*rework round*) melalui bidang `cycle` pada model `Verification` jika terjadi penolakan.
-4. **Model Entitas Terpisah `ReopenRequest`:** Menyimpan histori pengajuan pembukaan kembali keluhan terverifikasi, alasan pemohon, peninjauan Admin, dan catatan keputusan.
-5. **Arsip Dokumen Kebal Ubah (*Immutable Snapshot*):** Model `Document` menyimpan salinan beku data keluhan dalam format JSON (`snapshotData`), nomor revisi (`revisionNumber`), dan relasi rantai revisi (`parentDocumentId`).
-6. **Model `AuditLog`:** Mencatat seluruh rekaman aktivitas mutasi operasional (*who, what, when, entity, details*) tanpa menyimpan data sensitif.
-7. **Penomoran Atomik Aman Konkurensi:** Model `ComplaintCounter` dan `DocumentCounter` untuk memastikan keunikan nomor registrasi keluhan (`CMP-YYYY-XXXX`) dan nomor dokumen audit KAI (`FR.SM/TI/033.001/MM-YYYY`) saat diakses banyak pengguna secara bersamaan.
+1. **Autentikasi Berbasis NIPP & Kebijakan Keamanan Akun:** Model `User` memakai `nipp` unik (menggantikan `email`), status `isActive` (nonaktif tanpa hapus permanen), `mustChangePassword`, serta proteksi *lockout* (`failedAttempts`, `lockedUntil`).
+2. **Master Data Dinamis:** Tabel `OperationalArea`, `ComplaintSource`, dan `ComplaintCategoryMaster` menyimpan daftar wilayah, saluran sumber, serta kategori keluhan beserta target `slaHours` yang dikelola Admin.
+3. **Snapshot & Perpanjangan SLA Hari Kerja:** Model `Complaint` menyimpan snapshot SLA (`slaHours`, `slaStartAt`, `slaDeadlineInitial`, `slaDeadline`), sedangkan setiap penolakan Verifikator mencatat perpanjangan hari kerja pada model `SlaExtension`. Hari libur nasional/cuti bersama dikelola melalui model `Holiday`.
+4. **Pencatatan Timestamp Operasional Presisi:** Membedakan waktu pelaporan penumpang (`date`), pencatatan sistem (`createdAt`), penugasan PIC (`assignedAt`), pengajuan verifikasi (`submittedAt`), dan persetujuan akhir Verifikator (`completedAt`).
+5. **Histori Siklus Verifikasi & Reopen:** Model `Verification` (dengan kolom `cycle`) dan `ReopenRequest` mencatat keputusan mutu serta permohonan pembukaan kembali keluhan `TERVERIFIKASI`.
+6. **Jejak Audit Sistem & Perubahan Keluhan:** Model `AuditLog` mencatat aksi transisi/mutasi sistem dan model `ComplaintAuditLog` mencatat rincian perubahan nilai sebelum-sesudah (`oldValue`, `newValue`) pada keluhan, master data, dan manajemen user (tanpa menyimpan password atau token).
+7. **Arsip Laporan Bulanan & Penomoran Atomik:** Model `MonthlyReport` menyimpan status dan metadata arsip laporan bulanan otomatis, sedangkan `ComplaintCounter` menjaga penomoran keluhan tahunan (`CMP-YYYY-XXX`) secara atomik. Model usang (`Document`, `DocumentCounter`, `DocumentStatus`, `ComplaintCategory`) telah dihapus pada Tahap 8.3.
 
 ---
 
@@ -28,18 +28,25 @@ Skema basis data SPKP dirancang untuk mendukung operasional penanganan keluhan p
 erDiagram
     User ||--o{ Complaint : "ditugaskan sebagai PIC"
     User ||--o{ Verification : "memverifikasi"
-    User ||--o{ Document : "menerbitkan dokumen"
     User ||--o{ ReopenRequest : "mengajukan reopen"
     User ||--o{ ReopenRequest : "meninjau reopen"
     User ||--o{ AuditLog : "melakukan aksi"
+    User ||--o{ ComplaintAuditLog : "aktor audit detail"
+
+    OperationalArea ||--o{ Complaint : "wilayah operasional"
+    ComplaintSource ||--o{ Complaint : "saluran sumber"
+    ComplaintCategoryMaster ||--o{ Complaint : "kategori & target SLA"
 
     Complaint ||--o{ Verification : "histori verifikasi"
+    Complaint ||--o{ SlaExtension : "perpanjangan SLA penolakan"
     Complaint ||--o{ ReopenRequest : "histori permohonan reopen"
     Complaint ||--o{ AuditLog : "rekaman jejak audit"
-    Complaint }o--o| Document : "tercatat dalam berkas"
+    Complaint ||--o{ ComplaintAuditLog : "detail perubahan"
 
-    Document ||--o{ Document : "rantai revisi dokumen"
+    Verification ||--o| SlaExtension : "memicu tambahan hari kerja"
 ```
+
+*(Model berdiri sendiri tanpa relasi FK langsung: `ComplaintCounter`, `Holiday`, dan `MonthlyReport` — di mana `MonthlyReport.generatedById` menyimpan ID pengguna secara opsional atau `null` bila dijalankan otomatis oleh sistem.)*
 
 ---
 
@@ -51,76 +58,84 @@ Menyimpan identitas staf internal KAI dengan kontrol peran tiga tingkat (*Three-
 | Kolom | Tipe Data | Constraint / Default | Keterangan |
 |:---|:---|:---|:---|
 | `id` | VARCHAR(191) | PRIMARY KEY, UUID | Pengenal unik pengguna |
+| `nipp` | VARCHAR(191) | UNIQUE, NOT NULL | Nomor Induk Pekerja Pegawai (8–18 digit angka) |
 | `name` | VARCHAR(191) | NOT NULL | Nama lengkap staf |
-| `email` | VARCHAR(191) | UNIQUE, NOT NULL | Alamat email resmi staf KAI |
-| `password` | VARCHAR(191) | NOT NULL | Hash password via bcryptjs (10 rounds) |
-| `role` | ENUM | DEFAULT 'PIC' | `ADMIN`, `PIC`, `VERIFIKATOR` |
+| `password` | VARCHAR(191) | NOT NULL | Hash password via `bcryptjs` (10 rounds) |
+| `role` | ENUM | DEFAULT `'PIC'` | `ADMIN`, `PIC`, `VERIFIKATOR` |
+| `isActive` | BOOLEAN | DEFAULT `true` | Status aktif akun (penonaktifan menggantikan hapus permanen) |
+| `mustChangePassword` | BOOLEAN | DEFAULT `false` | Wajib ganti password saat login pertama / setelah reset Admin |
+| `failedAttempts` | INT | DEFAULT `0` | Penghitung kegagalan login beruntun |
+| `lockedUntil` | DATETIME(3) | NULL | Batas waktu kunci akun sementara (5x gagal = 15 menit) |
 | `createdAt` | DATETIME(3) | DEFAULT CURRENT_TIMESTAMP | Waktu pendaftaran akun |
 
-*Indeks:* `User_email_key` (UNIQUE), `User_role_idx`.
+*Indeks:* `User_nipp_key` (UNIQUE), `User_role_idx`.
 
 ---
 
 ### 3.2 Model `Complaint` (Data Pokok Keluhan)
-Menyimpan seluruh data registrasi keluhan, penugasan PIC, tindakan perbaikan & pencegahan, URL foto bukti fisik, status siklus hidup, dan timestamp operasional.
+Menyimpan data registrasi keluhan, referensi master data, snapshot SLA, penugasan PIC, tindakan lapangan, bukti foto, dan timestamp operasional.
 
 | Kolom | Tipe Data | Constraint / Default | Keterangan |
 |:---|:---|:---|:---|
 | `id` | VARCHAR(191) | PRIMARY KEY, UUID | Pengenal unik keluhan |
-| `complaintNumber` | VARCHAR(191) | UNIQUE, NOT NULL | Format resmi KAI: `CMP-YYYY-XXXX` |
+| `complaintNumber` | VARCHAR(191) | UNIQUE, NOT NULL | Format standar: `CMP-YYYY-XXX` (3+ digit urutan) |
 | `date` | DATETIME(3) | NOT NULL | Tanggal/waktu pelaporan oleh penumpang |
-| `customerName` | VARCHAR(191) | NOT NULL | Nama personil / pelapor keluhan |
+| `customerName` | VARCHAR(191) | NOT NULL | Nama pelapor keluhan |
 | `customerContact` | VARCHAR(191) | NULL | Nomor kontak / WhatsApp pelapor |
-| `daopOrStation` | VARCHAR(191) | NULL | Stasiun atau wilayah Daop operasional KAI |
-| `source` | VARCHAR(191) | NOT NULL | Saluran masuk (Access by KAI, 121, dll.) |
-| `category` | ENUM | NULL | Kategori keluhan (opsional klasifikasi KAI) |
+| `daopOrStation` | VARCHAR(191) | NULL | Nama wilayah Daop/stasiun snapshot dari master data |
+| `source` | VARCHAR(191) | NOT NULL | Nama saluran masuk snapshot dari master data |
 | `description` | TEXT | NOT NULL | Uraian lengkap masalah dari pelapor |
-| `status` | ENUM | DEFAULT 'BELUM_DITANGANI' | `BELUM_DITANGANI`, `DALAM_PENANGANAN`, `MENUNGGU_VERIFIKASI`, `TERVERIFIKASI` |
-| `picId` | VARCHAR(191) | NULL, FK -> User | Petugas PIC yang ditugaskan (onDelete: SetNull) |
+| `status` | ENUM | DEFAULT `'BELUM_DITANGANI'` | `BELUM_DITANGANI`, `DALAM_PENANGANAN`, `MENUNGGU_VERIFIKASI`, `TERVERIFIKASI` |
+| `picId` | VARCHAR(191) | NULL, FK -> User | Petugas PIC yang ditugaskan (`onDelete: SetNull`) |
 | `assignedAt` | DATETIME(3) | NULL | Waktu penugasan PIC oleh Admin |
 | `submittedAt` | DATETIME(3) | NULL | Waktu pengajuan hasil verifikasi oleh PIC |
-| `completedAt` | DATETIME(3) | NULL | Waktu resmi disetujui verifikator |
-| `submissionCount`| INT | DEFAULT 0 | Jumlah putaran pengajuan oleh PIC |
-| `correctiveAction`| TEXT | NULL | Tindakan perbaikan di lapangan |
-| `preventiveAction`| TEXT | NULL | Tindakan pencegahan sistemik |
-| `proofImageUrl` | TEXT | NULL | URL foto bukti fisik lapangan di Cloudinary |
+| `completedAt` | DATETIME(3) | NULL | Waktu resmi disetujui Verifikator |
+| `submissionCount` | INT | DEFAULT `0` | Jumlah putaran pengajuan oleh PIC |
+| `correctiveAction` | TEXT | NULL | Tindakan perbaikan di lapangan |
+| `preventiveAction` | TEXT | NULL | Tindakan pencegahan |
+| `proofImageUrl` | TEXT | NULL | URL foto bukti fisik lapangan (Cloudinary) |
 | `notes` | TEXT | NULL | Catatan operasional |
-| `documentId` | VARCHAR(191) | NULL, FK -> Document | Berkas dokumen penerbitan (onDelete: SetNull) |
+| `areaId` | VARCHAR(191) | NULL, FK -> OperationalArea | Relasi ke master wilayah operasional |
+| `sourceId` | VARCHAR(191) | NULL, FK -> ComplaintSource | Relasi ke master sumber keluhan |
+| `categoryId` | VARCHAR(191) | NOT NULL, FK -> ComplaintCategoryMaster | Relasi wajib ke master kategori keluhan |
+| `slaHours` | INT | NULL | Snapshot target SLA kategori (dalam jam, kelipatan 24 jam/hari) |
+| `slaStartAt` | DATETIME(3) | NULL | Titik awal perhitungan SLA |
+| `slaDeadlineInitial` | DATETIME(3) | NULL | Tenggat SLA awal (tidak ikut bergeser oleh penolakan) |
+| `slaDeadline` | DATETIME(3) | NULL | Tenggat SLA efektif (diperbarui saat ganti kategori / penolakan) |
 | `createdAt` | DATETIME(3) | DEFAULT CURRENT_TIMESTAMP | Waktu pencatatan di sistem |
 | `updatedAt` | DATETIME(3) | ON UPDATE | Waktu perubahan terakhir |
 
-*Indeks:* `Complaint_complaintNumber_key` (UNIQUE), `Complaint_status_idx`, `Complaint_createdAt_idx`, `Complaint_category_idx`, `Complaint_status_picId_idx`.
+*Indeks:* `Complaint_complaintNumber_key` (UNIQUE), `Complaint_status_idx`, `Complaint_createdAt_idx`, `Complaint_status_picId_idx`, `Complaint_categoryId_idx`, `Complaint_areaId_idx`, `Complaint_sourceId_idx`, `Complaint_slaDeadline_idx`.
 
 ---
 
-### 3.3 Model `Verification` (Histori Keputusan Verifikasi)
-Merekam seluruh riwayat keputusan verifikator mutu secara *append-only*.
+### 3.3 Model Master Data (`OperationalArea`, `ComplaintSource`, `ComplaintCategoryMaster`) dan `Holiday`
 
-| Kolom | Tipe Data | Constraint / Default | Keterangan |
-|:---|:---|:---|:---|
-| `id` | VARCHAR(191) | PRIMARY KEY, UUID | Pengenal unik verifikasi |
-| `complaintId` | VARCHAR(191) | NOT NULL, FK -> Complaint | Keluhan terkait (onDelete: Cascade) |
-| `verifierId` | VARCHAR(191) | NOT NULL, FK -> User | Verifikator penilai (onDelete: Restrict) |
-| `result` | ENUM | NOT NULL | Keputusan: `APPROVED` atau `REJECTED` |
-| `feedback` | TEXT | NULL | Kesimpulan verifikasi atau alasan perbaikan wajib |
-| `cycle` | INT | DEFAULT 1 | Nomor putaran siklus pengajuan & verifikasi |
-| `verifiedAt` | DATETIME(3) | DEFAULT CURRENT_TIMESTAMP | Waktu keputusan verifikasi dibuat |
-
-*Indeks:* `Verification_complaintId_verifiedAt_idx`.
+1. **`OperationalArea`** (`id`, `name` UNIQUE, `isActive`, `createdAt`, `updatedAt`): daftar wilayah operasional/Daop/Divre.
+2. **`ComplaintSource`** (`id`, `name` UNIQUE, `isActive`, `createdAt`, `updatedAt`): daftar sumber saluran keluhan.
+3. **`ComplaintCategoryMaster`** (`id`, `name` UNIQUE, `slaHours` INT, `description` NULL, `isActive`, `createdAt`, `updatedAt`): daftar kategori keluhan beserta target SLA. Kategori bawaan `"Umum / Belum Dikategorikan"` dikunci agar tidak dinonaktifkan/dihapus.
+4. **`Holiday`** (`id`, `date` DATE UNIQUE, `name`, `createdAt`): kalender hari libur nasional dan cuti bersama yang dilewati dalam perhitungan SLA hari kerja.
 
 ---
 
-### 3.4 Model `ReopenRequest` (Permintaan Pembukaan Kembali)
-Mengelola siklus pembukaan kembali tiket `TERVERIFIKASI` melalui persetujuan Admin bebas *self-approval*.
+### 3.4 Model `Verification` & `SlaExtension`
+
+1. **`Verification`**: merekam riwayat keputusan Verifikator secara *append-only* (`id`, `complaintId` CASCADE, `verifierId` RESTRICT, `result` ENUM `APPROVED`/`REJECTED`, `feedback` TEXT, `cycle` INT default `1`, `verifiedAt`). Indeks: `Verification_complaintId_verifiedAt_idx`.
+2. **`SlaExtension`**: menyimpan catatan perpanjangan SLA setiap kali Verifikator menolak penanganan PIC (`id`, `complaintId` CASCADE, `verificationId` UNIQUE FK, `extraWorkingDays` INT 1–30, `rejectedAt`, `newDeadline`, `createdAt`). Indeks: `SlaExtension_complaintId_idx`.
+
+---
+
+### 3.5 Model `ReopenRequest` (Permintaan Pembukaan Kembali)
+Mengelola siklus pembukaan kembali keluhan `TERVERIFIKASI` melalui persetujuan Admin bebas *self-approval*.
 
 | Kolom | Tipe Data | Constraint / Default | Keterangan |
 |:---|:---|:---|:---|
 | `id` | VARCHAR(191) | PRIMARY KEY, UUID | Pengenal unik permohonan |
-| `complaintId` | VARCHAR(191) | NOT NULL, FK -> Complaint | Keluhan terkait (onDelete: Restrict) |
-| `requestedById` | VARCHAR(191) | NOT NULL, FK -> User | Pemohon buka kembali (onDelete: Restrict) |
+| `complaintId` | VARCHAR(191) | NOT NULL, FK -> Complaint | Keluhan terkait (`onDelete: Restrict`) |
+| `requestedById` | VARCHAR(191) | NOT NULL, FK -> User | Pemohon buka kembali (`onDelete: Restrict`) |
 | `reason` | TEXT | NOT NULL | Alasan rinci pembukaan kembali |
-| `status` | ENUM | DEFAULT 'PENDING' | Status permohonan: `PENDING`, `APPROVED`, `REJECTED` |
-| `reviewedById` | VARCHAR(191) | NULL, FK -> User | Admin peninjau (onDelete: SetNull) |
+| `status` | ENUM | DEFAULT `'PENDING'` | `PENDING`, `APPROVED`, `REJECTED` |
+| `reviewedById` | VARCHAR(191) | NULL, FK -> User | Admin peninjau (`onDelete: SetNull`) |
 | `adminNotes` | TEXT | NULL | Catatan pertimbangan / alasan penolakan Admin |
 | `requestedAt` | DATETIME(3) | DEFAULT CURRENT_TIMESTAMP | Waktu pengajuan permohonan |
 | `reviewedAt` | DATETIME(3) | NULL | Waktu keputusan Admin |
@@ -131,95 +146,41 @@ Mengelola siklus pembukaan kembali tiket `TERVERIFIKASI` melalui persetujuan Adm
 
 ---
 
-### 3.5 Model `Document` (Arsip Rekapitulasi FR.SM/TI/033.001)
-Menyimpan dokumen rekapitulasi audit mutu resmi KAI yang dikunci permanen (*immutable*).
+### 3.6 Model `AuditLog` & `ComplaintAuditLog`
 
-| Kolom | Tipe Data | Constraint / Default | Keterangan |
-|:---|:---|:---|:---|
-| `id` | VARCHAR(191) | PRIMARY KEY, UUID | Pengenal unik dokumen |
-| `documentNumber` | VARCHAR(191) | NOT NULL | Contoh: `FR.SM/TI/033.001/10-2026` |
-| `version` | VARCHAR(191) | DEFAULT '002-2020' | Nomor standar formulir |
-| `revisionNumber` | INT | DEFAULT 0 | Nomor revisi (0 = Master, 1 = Revisi 1, dst.) |
-| `parentDocumentId`| VARCHAR(191) | NULL, FK -> Document | ID dokumen sebelumnya jika dokumen revisi |
-| `revisionReason` | TEXT | NULL | Justifikasi jika melakukan revisi dokumen |
-| `status` | ENUM | DEFAULT 'PUBLISHED' | `DRAFT`, `PUBLISHED`, `ARCHIVED`, `SUPERSEDED` |
-| `documentDate` | DATETIME(3) | NOT NULL | Tanggal penetapan dokumen |
-| `publishedAt` | DATETIME(3) | DEFAULT CURRENT_TIMESTAMP | Waktu resmi diterbitkan |
-| `createdById` | VARCHAR(191) | NOT NULL, FK -> User | Admin pembuat dokumen (onDelete: Restrict) |
-| `managementRep` | VARCHAR(191) | NOT NULL | Nama Management Representative pengesah |
-| `snapshotData` | JSON | NULL | **Salinan Beku Seluruh Data Keluhan (Immutable)** |
-| `totalComplaints` | INT | DEFAULT 0 | Total baris keluhan dalam dokumen |
-| `createdAt` | DATETIME(3) | DEFAULT CURRENT_TIMESTAMP | Waktu pencatatan di database |
-| `updatedAt` | DATETIME(3) | ON UPDATE | Waktu pembaruan terakhir |
-
-*Indeks:* `Document_documentNumber_idx`, `Document_status_idx`, `Document_createdAt_idx`.
+1. **`AuditLog`**: mencatat aksi operasional utama (`CREATE_COMPLAINT`, `UPDATE_COMPLAINT`, `ASSIGN_PIC`, `SAVE_PROGRESS`, `SUBMIT_VERIFICATION`, `VERIFY_APPROVED`, `VERIFY_REJECTED`, `REQUEST_REOPEN`, `APPROVE_REOPEN`, `REJECT_REOPEN`, `DELETE_COMPLAINT`) beserta `complaintId` (`SetNull`), `userId` (`SetNull`), `entity`, `entityId`, `details` (JSON), `ipAddress`, `userAgent`, `createdAt`.
+2. **`ComplaintAuditLog`**: mencatat detail perubahan (`action` VARCHAR, `oldValue` JSON, `newValue` JSON, `complaintId` nullable `Restrict`, `actorId` nullable `Restrict`, `createdAt`) mencakup mutasi keluhan/SLA, master data, dan manajemen user (tanpa menyimpan password maupun hash).
 
 ---
 
-### 3.6 Model `AuditLog` (Jejak Rekaman Aktivitas Sistem)
-Mencatat seluruh aksi operasional penting untuk kepatuhan tata kelola TI (*IT Governance*).
+### 3.7 Model `ComplaintCounter` & `MonthlyReport`
 
-| Kolom | Tipe Data | Constraint / Default | Keterangan |
-|:---|:---|:---|:---|
-| `id` | VARCHAR(191) | PRIMARY KEY, UUID | Pengenal unik log aktivitas |
-| `complaintId` | VARCHAR(191) | NULL, FK -> Complaint | Keluhan terkait (onDelete: SetNull) |
-| `userId` | VARCHAR(191) | NULL, FK -> User | Pelaku aksi (onDelete: SetNull) |
-| `action` | ENUM | NOT NULL | Aksi (`CREATE_COMPLAINT`, `ASSIGN_PIC`, dll.) |
-| `entity` | VARCHAR(191) | DEFAULT 'Complaint' | Entitas target |
-| `entityId` | VARCHAR(191) | NOT NULL | ID rekaman yang dimutasi |
-| `details` | JSON | NULL | Metadata perubahan (tanpa password/kredensial) |
-| `ipAddress` | VARCHAR(191) | NULL | Alamat IP klien (opsional) |
-| `userAgent` | VARCHAR(191) | NULL | User agent peramban |
-| `createdAt` | DATETIME(3) | DEFAULT CURRENT_TIMESTAMP | Waktu eksekusi aksi |
-
-*Indeks:* `AuditLog_complaintId_createdAt_idx`, `AuditLog_userId_createdAt_idx`, `AuditLog_action_createdAt_idx`.
+1. **`ComplaintCounter`**: tabel pengunci nomor urut keluhan per tahun (`id`, `year` UNIQUE, `lastSequence`, `updatedAt`) untuk menjaga keunikan nomor `CMP-YYYY-XXX` secara atomik.
+2. **`MonthlyReport`**: mencatat metadata dan arsip laporan bulanan otomatis (`id`, `period` UNIQUE `YYYY-MM`, `storageKey`, `sha256`, `status` ENUM `PENDING`/`SUCCESS`/`FAILED`, `error` TEXT, `generatedAt`, `generatedById`, `createdAt`).
 
 ---
 
-### 3.7 Model Konkurensi: `ComplaintCounter` & `DocumentCounter`
-Tabel pengunci nomor berurutan atomik untuk mencegah duplikasi penomoran pada beban transaksi bersamaan.
+## 4. Siklus Timestamp Operasional
 
-```prisma
-model ComplaintCounter {
-  id           String   @id @default(uuid())
-  year         Int      @unique
-  lastSequence Int      @default(0)
-  updatedAt    DateTime @updatedAt
-}
-
-model DocumentCounter {
-  id           String   @id @default(uuid())
-  year         Int
-  month        Int
-  lastSequence Int      @default(0)
-  updatedAt    DateTime @updatedAt
-
-  @@unique([year, month])
-}
-```
-
----
-
-## 4. Siklus Timestamp Operasional & Audit Trail
-
-Sistem melacak kronologi penanganan keluhan melalui 5 titik waktu operasional:
+Sistem melacak kronologi penanganan keluhan melalui 5 titik waktu utama serta batas SLA efektif:
 
 ```text
 [date: Waktu Kejadian/Laporan Penumpang]
        │
        ▼
-[createdAt: Waktu Tiket Dicatat di Sistem oleh Admin]
+[createdAt: Waktu Keluhan Dicatat Admin] ──► [slaStartAt / slaDeadlineInitial / slaDeadline]
        │
        ▼ (Admin menugaskan staf PIC)
-[assignedAt: Waktu Tiket Mulai Ditugaskan ke PIC]
+[assignedAt: Waktu Keluhan Mulai Ditugaskan ke PIC]
        │
        ▼ (PIC selesai penanganan & unggah foto bukti)
-[submittedAt: Waktu Berkas Diserahkan ke Verifikator]
+[submittedAt: Waktu Pengajuan Verifikasi oleh PIC]
        │
-       ▼ (Verifikator menyetujui APPROVED)
+       ├──► (Jika REJECTED: catat SlaExtension + perbarui slaDeadline, kembali ke DALAM_PENANGANAN)
+       ▼ (Jika APPROVED Verifikator)
 [completedAt: Waktu Keluhan Resmi Selesai & Terverifikasi]
 ```
 
 Catatan:
-* Jika hasil verifikasi ditolak (`REJECTED`), tiket kembali ke `DALAM_PENANGANAN`, `submittedAt` di-update saat diajukan ulang, dan `cycle` bertambah.
-* Jika disetujui *reopen*, tiket kembali ke `DALAM_PENANGANAN` dan `completedAt` direset menjadi `null` hingga verifikasi ulang disetujui kembali.
+* Jika disetujui *reopen*, status keluhan kembali ke `DALAM_PENANGANAN` dan `completedAt` dikosongkan (`null`) hingga verifikasi ulang disetujui kembali.
+* Untuk menjaga integritas riwayat, master data dan akun pengguna yang sudah memiliki histori tidak dihapus permanen, melainkan dinonaktifkan (`isActive = false`).
