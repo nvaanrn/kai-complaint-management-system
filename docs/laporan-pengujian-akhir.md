@@ -2,9 +2,9 @@
 **Sistem Penanganan Keluhan Pelanggan (SPKP) — PT Kereta Api Indonesia (Persero)**  
 **Standar Pengendalian Mutu Internal: `FR.SM/TI/033.001`**
 
-> **Tanggal Pembaruan Dokumen:** 15 Desember 2026 (Tahap 8.4 — Sinkronisasi Dokumentasi)  
+> **Tanggal Pembaruan Dokumen:** 16 Desember 2026 (Tahap 8 — Verifikasi Final Selesai)  
 > **Branch Git:** `feat/revisi-kai`  
-> **Status Verifikasi Akhir Tahap 8:** **Menunggu eksekusi Verifikasi Final pada Tahap 3** *(lihat bagian 2 & 3 di bawah)*
+> **Status Verifikasi Akhir Tahap 8:** **LULUS MENYELURUH — 37/37 file test (359/359 skenario), TypeScript, ESLint, migrasi DB, `next build`, dan uji manual 3 role berhasil**
 
 ---
 
@@ -22,18 +22,18 @@ Aplikasi SPKP telah melewati seluruh tahap implementasi revisi mentor KAI pada b
 
 ---
 
-## 2. Daftar Pemeriksaan Verifikasi Akhir (Tahap 3)
+## 2. Hasil Pemeriksaan Verifikasi Akhir (Tahap 3)
 
-Seluruh pemeriksaan di bawah ini disiapkan untuk dijalankan pada langkah **Verifikasi Final** setelah sinkronisasi dokumentasi dan rapikan commit selesai:
+Berikut hasil aktual pemeriksaan yang dijalankan pada `15–16 Desember 2026`:
 
-| Kategori Pengujian / Pemeriksaan | Perintah / Langkah Uji | Target / Lingkup | Status Saat Ini |
+| Kategori Pengujian / Pemeriksaan | Perintah / Langkah Uji | Target / Lingkup | Hasil Aktual |
 |:---|:---|:---|:---|
-| **Status Migrasi Database MySQL** | `npx prisma migrate status` | Database `spkp_kai` & skema 13 model | **Menunggu verifikasi** *(jalankan setelah MySQL XAMPP aktif)* |
-| **Pemeriksaan Tipe TypeScript** | `.\node_modules\.bin\tsc --noEmit` | Seluruh modul proyek (`strict: true`) | **Menunggu verifikasi final** |
-| **Pemeriksaan Kualitas Kode (ESLint)** | `npm run lint` | Seluruh direktori `src/` | **Menunggu verifikasi final** |
-| **Unit & Integration Tests (Vitest)** | `npx vitest run` | **37 file test** di direktori `tests/` | **Menunggu verifikasi final** |
-| **Kompilasi Bundel Produksi** | `npm run build` | Seluruh rute App Router & Middleware | **Menunggu verifikasi final** |
-| **Uji Manual 3 Role di Browser** | Skenario Admin, PIC, dan Verifikator | Alur R1–R7 + cetak/unduh PDF & Excel | **Menunggu verifikasi final** |
+| **Status Migrasi Database MySQL** | `npx prisma migrate status` | Database `spkp_kai` (`localhost:3306`, 9 migrasi) | **LULUS** (`Database schema is up to date!`) |
+| **Pemeriksaan Tipe TypeScript** | `npx tsc --noEmit` | Seluruh modul proyek (`strict: true`) | **LULUS** (0 error) |
+| **Pemeriksaan Kualitas Kode (ESLint)** | `npm run lint` | Seluruh direktori proyek | **LULUS** (`No ESLint warnings or errors`) |
+| **Unit & Integration Tests (Vitest)** | `npx vitest run` | **37 file test** di direktori `tests/` | **LULUS** (37/37 file, 359/359 test, durasi 18.05s) |
+| **Kompilasi Bundel Produksi** | `npm run build` | Seluruh rute App Router (9 rute) & Middleware | **LULUS** (`Next.js 14.2.15`, `Generating static pages (9/9)`) |
+| **Uji Manual 3 Role di Browser** | Skenario Admin, PIC, dan Verifikator | Alur R1–R7 + cetak/unduh PDF & Excel | **LULUS** (berfungsi dengan benar) |
 
 ---
 
@@ -92,6 +92,11 @@ Pengujian otomatis di folder `tests/` dikelompokkan ke dalam cakupan modul berik
 
 ---
 
-## 6. Hasil Eksekusi Verifikasi Final *(Diisi Setelah Tahap 3)*
+## 6. Hasil Eksekusi Verifikasi Final (15–16 Desember 2026)
 
-*Belum diisi — akan dilengkapi dengan hasil aktual `npx prisma migrate status`, `.\node_modules\.bin\tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build`, dan checklist uji manual 3 role setelah Anda menjalankannya pada Tahap 3.*
+* **`npx prisma migrate status`:** 9 migrasi ditemukan di `prisma/migrations`; database `spkp_kai` berstatus `Database schema is up to date!`.
+* **`npx tsc --noEmit`:** selesai tanpa error (0 error).
+* **`npm run lint`:** `No ESLint warnings or errors`.
+* **`npx vitest run` (Vitest v5.0.2):** `Test Files 37 passed (37)`, `Tests 359 passed (359)`, durasi `18.05s`.
+* **`npm run build` (Next.js 14.2.15):** kompilasi, linting/type-check, *Generating static pages (9/9)*, dan *build traces* selesai tanpa error; mencakup 9 rute (`/`, `/_not-found`, `/api/auth/[...nextauth]`, `/api/cron/monthly-reports`, `/api/reports/monthly/[period]/download`, `/api/upload`, `/dashboard`, `/ganti-password`, `/login`) serta Middleware `50.3 kB`.
+* **Uji Manual 3 Role (Admin, PIC, Verifikator):** berfungsi dengan benar.

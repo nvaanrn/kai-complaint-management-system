@@ -2,7 +2,7 @@
 
 > **Daftar Tugas dan Rencana Pengembangan Sistem Penanganan Keluhan Pelanggan**  
 > **PT Kereta Api Indonesia (Persero)**  
-> Terakhir diperbarui: 15 Desember 2026 &bull; Status: **Tahap 8.4 selesai (menunggu Verifikasi Final)**
+> Terakhir diperbarui: 16 Desember 2026 &bull; Status: **Tahap 8 Selesai ✅ (Seluruh verifikasi akhir lulus)**
 
 **Stack final:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Prisma + MySQL (`spkp_kai`, XAMPP), NextAuth (login NIPP), `@react-pdf/renderer`, SheetJS.
 
@@ -39,12 +39,12 @@
   - [x] 8.4c `README.md`
   - [x] 8.4d folder `docs/` (arsitektur skema, aturan bisnis, matriks hak akses, state machine, laporan pengujian; `audit-awal.md` hanya diberi catatan historis)
   - [x] 8.4e Verifikasi akhir: cari sisa kata usang, lalu commit
-- [ ] **Pengujian Akhir Menyeluruh**
-  - [ ] `.\node_modules\.bin\tsc --noEmit`
-  - [ ] `npm run lint`
-  - [ ] `npx vitest run`
-  - [ ] `npm run build`
-  - [ ] Uji manual akhir tiga role (Admin, PIC, Verifikator)
+- [x] **Pengujian Akhir Menyeluruh**
+  - [x] `npx tsc --noEmit` / `.\node_modules\.bin\tsc --noEmit` (0 error)
+  - [x] `npm run lint` (0 ESLint warnings/errors)
+  - [x] `npx vitest run` (37 file test, 359 skenario lulus — 18.05s)
+  - [x] `npm run build` (Next.js 14.2.15, kompilasi produksi & 9/9 static pages berhasil)
+  - [x] Uji manual akhir tiga role (Admin, PIC, Verifikator) — berfungsi dengan benar
 
 ---
 
@@ -111,5 +111,10 @@ Arsitektur awal memakai Supabase Cloud (PostgreSQL, Supabase Auth, Storage, RLS)
 - **Penerbitan dokumen berbundel** (snapshot kebal ubah, rantai revisi, `DocumentCounter`) dihapus dari UI pada commit `07c2b41`, dan kode serta tabelnya dibersihkan pada Tahap 8.3. Cetak dan ekspor kini dilakukan langsung dari data keluhan.
 - **Kategori enum lama** (`Complaint.category`) diganti Master Data kategori (`categoryId`).
 
-### Hasil Pengujian Regresi Terakhir yang Tercatat Sebelum Tahap 8
-- 8 file test (127 skenario) lulus; `tsc --noEmit`, `npm run lint`, dan `npm run build` tanpa error. Angka terbaru akan dicatat pada pengujian akhir Tahap 8.
+### Hasil Pengujian Regresi Terbaru (Tahap 8 — 15–16 Desember 2026)
+- `npx prisma migrate status`: 9 migrasi ditemukan, skema `spkp_kai` mutakhir (*up to date*).
+- `npx tsc --noEmit`: lulus (0 error).
+- `npm run lint`: lulus (*No ESLint warnings or errors*).
+- `npx vitest run`: **37 file test (359 skenario) lulus** dalam 18.05 detik.
+- `npm run build`: **berhasil** (`Next.js 14.2.15`, *Generating static pages (9/9)*, Middleware `50.3 kB`, 0 error).
+- Uji manual 3 role (Admin, PIC, Verifikator): berfungsi dengan benar.
