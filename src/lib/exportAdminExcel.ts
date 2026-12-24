@@ -180,7 +180,7 @@ async function finalizeWorkbook(
 
 /**
  * Ekspor daftar pengguna ke Excel (.xlsx) TANPA kolom password, hash, maupun counter login.
- * Kolom NIPP disimpan dan diformat sebagai teks (@) agar nol di depan dan NIPP >15 digit tidak rusak.
+ * Kolom NIPP disimpan dan diformat sebagai teks (@) agar angka 0 di depan tidak hilang.
  */
 export async function exportUsersToExcel(
   users: readonly ExportableUserRow[],
@@ -188,10 +188,10 @@ export async function exportUsersToExcel(
 ): Promise<ExcelExportResult> {
   const now = options.now ?? new Date();
   const nowMs = now.getTime();
-  const filenamePrefix = options.filenamePrefix || "Data_User_SPKP";
+  const filenamePrefix = options.filenamePrefix || "Data_User_SIDOKPP";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
   workbook.created = now;
   workbook.modified = now;
 
@@ -231,10 +231,10 @@ export async function exportMasterDataToExcel(
   options: AdminExcelExportOptions = {}
 ): Promise<ExcelExportResult> {
   const now = options.now ?? new Date();
-  const filenamePrefix = options.filenamePrefix || "Master_Data_SPKP";
+  const filenamePrefix = options.filenamePrefix || "Master_Data_SIDOKPP";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
   workbook.created = now;
   workbook.modified = now;
 
@@ -305,16 +305,16 @@ export async function exportMasterDataToExcel(
 
 /**
  * Unduh template Excel (.xlsx) untuk impor user.
- * Kolom NIPP diformat sebagai teks (@) hingga 500 baris agar nol di depan dan NIPP >15 digit tidak rusak.
+ * Kolom NIPP diformat sebagai teks (@) hingga 500 baris agar angka 0 di depan tidak hilang.
  */
 export async function downloadUserImportTemplate(
   options: AdminExcelExportOptions = {}
 ): Promise<ExcelExportResult> {
   const now = options.now ?? new Date();
-  const filenamePrefix = options.filenamePrefix || "Template_Impor_User_SPKP";
+  const filenamePrefix = options.filenamePrefix || "Template_Impor_User_SIDOKPP";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
   workbook.created = now;
   workbook.modified = now;
 
@@ -343,7 +343,7 @@ export async function downloadUserImportTemplate(
       { header: "Contoh", width: 24, align: "left", numFmt: "@" },
     ],
     [
-      ["NIPP", "Wajib angka 8 sampai 18 digit. Pastikan sel berformat Teks (@) agar nol di depan tidak hilang.", "0087459010"],
+      ["NIPP", "Wajib angka 5 sampai 12 digit. Pastikan sel berformat Teks (@) agar nol di depan tidak hilang.", "0087459010"],
       ["Nama", "Nama lengkap pengguna, maksimal 100 karakter.", "Budi Santoso"],
       ["Role", "Isi salah satu: ADMIN, PIC, atau VERIFIKATOR.", "PIC"],
       ["Password", "Tidak perlu diisi. Password awal diambil dari konfigurasi server dan wajib diganti saat login pertama.", "(otomatis dari server)"],
@@ -360,10 +360,10 @@ export async function downloadMasterDataImportTemplate(
   options: AdminExcelExportOptions = {}
 ): Promise<ExcelExportResult> {
   const now = options.now ?? new Date();
-  const filenamePrefix = options.filenamePrefix || "Template_Impor_Master_Data_SPKP";
+  const filenamePrefix = options.filenamePrefix || "Template_Impor_Master_Data_SIDOKPP";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
   workbook.created = now;
   workbook.modified = now;
 

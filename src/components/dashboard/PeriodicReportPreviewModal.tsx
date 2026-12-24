@@ -173,14 +173,14 @@ export default function PeriodicReportPreviewModal({
                   htmlFor="preview-creator-signer"
                   className="block text-xs font-semibold text-kai-ink mb-1"
                 >
-                  Nama Petugas Pengelola SPKP (Admin)
+                  Nama Petugas Pengelola SIDOKPP (Admin)
                 </label>
                 <input
                   id="preview-creator-signer"
                   type="text"
                   value={creatorName}
                   onChange={(e) => setCreatorName(e.target.value)}
-                  placeholder="Contoh: Administrator SPKP"
+                  placeholder="Contoh: Administrator SIDOKPP"
                   className="w-full min-h-[38px] px-3 py-1.5 text-xs border border-kai-border rounded-lg bg-white text-kai-ink placeholder:text-kai-subtle focus:outline-none focus:ring-2 focus:ring-kai-navy"
                 />
               </div>

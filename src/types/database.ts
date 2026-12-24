@@ -1,5 +1,5 @@
 // ==============================================================================
-// Enums & Types untuk SPKP (Sistem Penanganan Keluhan Pelanggan - KAI)
+// Enums & Types untuk SIDOKPP (Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan - KAI)
 // Murni TypeScript (Decoupled dari Prisma ORM untuk Client & Server UI)
 // ==============================================================================
 

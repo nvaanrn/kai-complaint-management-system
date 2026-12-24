@@ -8,7 +8,7 @@ loadEnvConfig(process.cwd());
 const prisma = new PrismaClient();
 
 async function backupDatabase() {
-  console.log("Memulai proses pencadangan penuh seluruh tabel SPKP dari MySQL via Prisma...\n");
+  console.log("Memulai proses pencadangan penuh seluruh tabel SIDOKPP dari MySQL via Prisma...\n");
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
 

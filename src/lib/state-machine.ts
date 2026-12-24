@@ -7,7 +7,7 @@ export interface TransitionResult {
 }
 
 /**
- * Validator Transisi State Machine Siklus Hidup Keluhan SPKP KAI
+ * Validator Transisi State Machine Siklus Hidup Keluhan SIDOKPP KAI
  * Memastikan tidak ada loncatan status ilegal atau intervensi tanpa hak akses.
  */
 export function validateStateTransition(

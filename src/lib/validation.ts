@@ -1,5 +1,5 @@
 /**
- * Modul Validasi Standar Sistem Pengelolaan Keluhan Pelanggan (SPKP) PT KAI
+ * Modul Validasi Standar Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP) PT KAI
  * Mencegah data tidak valid, nilai string kosong/whitespace, dan input berbahaya.
  */
 

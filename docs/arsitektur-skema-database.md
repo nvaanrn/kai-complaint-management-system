@@ -1,4 +1,4 @@
-# Spesifikasi Arsitektur Skema Database — SPKP
+# Spesifikasi Arsitektur Skema Database — SIDOKPP
 **PT Kereta Api Indonesia (Persero)**
 
 > **Versi Dokumen:** 4.0.0-Final  
@@ -10,7 +10,7 @@
 
 ## 1. Ringkasan Desain Skema Database
 
-Skema basis data SPKP terdiri dari **13 model aktif** yang dirancang untuk mendukung operasional penanganan keluhan pelanggan PT KAI secara akuntabel dan siap audit:
+Skema basis data SIDOKPP terdiri dari **13 model aktif** yang dirancang untuk mendukung operasional penanganan keluhan pelanggan PT KAI secara akuntabel dan siap audit:
 
 1. **Autentikasi Berbasis NIPP & Kebijakan Keamanan Akun:** Model `User` memakai `nipp` unik (menggantikan `email`), status `isActive` (nonaktif tanpa hapus permanen), `mustChangePassword`, serta proteksi *lockout* (`failedAttempts`, `lockedUntil`).
 2. **Master Data Dinamis:** Tabel `OperationalArea`, `ComplaintSource`, dan `ComplaintCategoryMaster` menyimpan daftar wilayah, saluran sumber, serta kategori keluhan beserta target `slaHours` yang dikelola Admin.
@@ -58,7 +58,7 @@ Menyimpan identitas staf internal KAI dengan kontrol peran tiga tingkat (*Three-
 | Kolom | Tipe Data | Constraint / Default | Keterangan |
 |:---|:---|:---|:---|
 | `id` | VARCHAR(191) | PRIMARY KEY, UUID | Pengenal unik pengguna |
-| `nipp` | VARCHAR(191) | UNIQUE, NOT NULL | Nomor Induk Pekerja Pegawai (8–18 digit angka) |
+| `nipp` | VARCHAR(191) | UNIQUE, NOT NULL | Nomor Induk Pekerja Pegawai (5–12 digit angka) |
 | `name` | VARCHAR(191) | NOT NULL | Nama lengkap staf |
 | `password` | VARCHAR(191) | NOT NULL | Hash password via `bcryptjs` (10 rounds) |
 | `role` | ENUM | DEFAULT `'PIC'` | `ADMIN`, `PIC`, `VERIFIKATOR` |

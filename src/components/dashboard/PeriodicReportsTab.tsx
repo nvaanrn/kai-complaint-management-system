@@ -61,7 +61,7 @@ export default function PeriodicReportsTab({
 
   // Penandatangan dokumen yang dapat diedit oleh Admin sebelum dokumen dibuat/dicetak
   const [adminSignerName, setAdminSignerName] = useState(
-    currentUser.name || "Administrator SPKP"
+    currentUser.name || "Administrator SIDOKPP"
   );
   const [managementRepName, setManagementRepName] = useState("Ir. Bambang Triyono (MR)");
 
@@ -208,8 +208,8 @@ export default function PeriodicReportsTab({
       complaints: manualReport.complaints,
       documentDate: formatWibLongDate(),
       creatorName: isAdmin
-        ? adminSignerName.trim() || currentUser.name || "Administrator SPKP"
-        : currentUser.name || "Petugas SPKP",
+        ? adminSignerName.trim() || currentUser.name || "Administrator SIDOKPP"
+        : currentUser.name || "Petugas SIDOKPP",
       managementRep: isAdmin
         ? managementRepName.trim() || "Ir. Bambang Triyono (MR)"
         : "Ir. Bambang Triyono (MR)",
@@ -230,8 +230,8 @@ export default function PeriodicReportsTab({
       await exportComplaintsToExcel(manualReport.complaints, {
         documentDate: formatWibLongDate(),
         creatorName: isAdmin
-          ? adminSignerName.trim() || currentUser.name || "Administrator SPKP"
-          : currentUser.name || "Petugas SPKP",
+          ? adminSignerName.trim() || currentUser.name || "Administrator SIDOKPP"
+          : currentUser.name || "Petugas SIDOKPP",
         managementRep: isAdmin
           ? managementRepName.trim() || "Ir. Bambang Triyono (MR)"
           : "Ir. Bambang Triyono (MR)",
@@ -319,14 +319,14 @@ export default function PeriodicReportsTab({
                 htmlFor="periodic-admin-signer"
                 className="block text-xs font-semibold text-kai-ink mb-1"
               >
-                Nama Petugas Admin (Pelaksana SPKP)
+                Nama Petugas Admin (Pelaksana SIDOKPP)
               </label>
               <input
                 id="periodic-admin-signer"
                 type="text"
                 value={adminSignerName}
                 onChange={(e) => setAdminSignerName(e.target.value)}
-                placeholder="Contoh: Administrator SPKP"
+                placeholder="Contoh: Administrator SIDOKPP"
                 className="w-full min-h-[38px] px-3 py-1.5 text-xs border border-kai-border rounded-lg bg-white text-kai-ink placeholder:text-kai-subtle focus:outline-none focus:ring-2 focus:ring-kai-navy"
               />
             </div>

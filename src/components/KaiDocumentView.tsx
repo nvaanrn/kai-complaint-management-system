@@ -17,7 +17,7 @@ export default function KaiDocumentView({
   complaints,
   documentDate = "12 Oktober 2020",
   managementRep = "Ir. Bambang Triyono (MR)",
-  creatorName = "Petugas SPKP KAI",
+  creatorName = "Petugas SIDOKPP KAI",
   pageInfo = "1 dari 1",
   isPublished = false,
 }: KaiDocumentViewProps) {
@@ -328,8 +328,8 @@ export default function KaiDocumentView({
       {/* 3. TANDA TANGAN RESMI KAI */}
       <div className="kai-signature-block kai-keep-together mt-6 pt-2 grid grid-cols-2 gap-8 text-center text-xs print:text-[10px] break-inside-avoid">
         <div>
-          <p className="text-slate-700 mb-1">Dibuat Oleh (Pelaksana SPKP):</p>
-          <p className="font-bold text-black">Petugas Pengelola SPKP</p>
+          <p className="text-slate-700 mb-1">Dibuat Oleh (Pelaksana SIDOKPP):</p>
+          <p className="font-bold text-black">Petugas Pengelola SIDOKPP</p>
           <div className="h-14 flex items-end justify-center">
             <p className="font-bold text-black underline underline-offset-4">
               {creatorName}

@@ -12,13 +12,13 @@ async function buildWorkbookBuffer(
 }
 
 describe("Impor Excel User: pembacaan & validasi per baris (Tahap 5.6)", () => {
-  it("1. Membaca NIPP sebagai TEKS (menjaga nol di depan dan presisi 18 digit) serta menormalkan role", async () => {
+  it("1. Membaca NIPP sebagai TEKS (menjaga nol di depan dan panjang 5-12 digit) serta menormalkan role", async () => {
     const buffer = await buildWorkbookBuffer((wb) => {
       const ws = wb.addWorksheet("Data User");
       ws.addRow(["NIPP", "Nama", "Role"]);
       ws.addRow(["0012345678", "Budi   Santoso", "pic"]);
-      ws.addRow(["998745900112345678", "Siti Aminah", "Verifikator"]);
-      ws.addRow(["9987459009", "Agus Admin", "ADMIN"]);
+      ws.addRow(["998745900112", "Siti Aminah", "Verifikator"]);
+      ws.addRow(["12345", "Agus Admin", "ADMIN"]);
     });
 
     const result = await parseUserImportWorkbook(buffer);
@@ -39,14 +39,14 @@ describe("Impor Excel User: pembacaan & validasi per baris (Tahap 5.6)", () => {
     });
     expect(result.rows[1]).toMatchObject({
       rowNumber: 3,
-      nipp: "998745900112345678",
+      nipp: "998745900112",
       name: "Siti Aminah",
       role: "VERIFIKATOR",
       valid: true,
     });
     expect(result.rows[2]).toMatchObject({
       rowNumber: 4,
-      nipp: "9987459009",
+      nipp: "12345",
       name: "Agus Admin",
       role: "ADMIN",
       valid: true,
@@ -178,7 +178,7 @@ describe("Impor Excel User: pembacaan & validasi per baris (Tahap 5.6)", () => {
     const template = await downloadUserImportTemplate({
       now: new Date("2026-12-03T05:00:00.000Z"),
     });
-    expect(template.fileName).toBe("Template_Impor_User_SPKP_20261203.xlsx");
+    expect(template.fileName).toBe("Template_Impor_User_SIDOKPP_20261203.xlsx");
 
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(template.buffer);

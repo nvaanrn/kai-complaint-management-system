@@ -90,7 +90,7 @@ export default function ChangePasswordForm({ nipp, name, role }: ChangePasswordF
         {/* Info Banner */}
         <div className="bg-status-new-bg border border-status-new-border text-status-new-text text-xs p-3.5 rounded-xl leading-relaxed">
           Demi keamanan akun, pengguna baru atau pengguna yang baru direset kata sandinya wajib
-          membuat kata sandi baru sebelum mengakses dasbor SPKP.
+          membuat kata sandi baru sebelum mengakses dasbor SIDOKPP.
         </div>
 
         {/* Error Alert */}

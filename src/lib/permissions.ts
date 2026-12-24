@@ -15,7 +15,7 @@ export interface ComplaintSummary {
 }
 
 /**
- * Matriks Hak Akses & Kewenangan SPKP KAI (RBAC)
+ * Matriks Hak Akses & Kewenangan SIDOKPP KAI (RBAC)
  * Berdasarkan Prinsip Separation of Duties dan Four-Eyes Principle (SOP KAI)
  */
 export const Permissions = {

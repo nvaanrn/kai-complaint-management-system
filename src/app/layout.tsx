@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SPKP - Sistem Penanganan Keluhan Pelanggan',
-  description: 'Sistem Informasi Penanganan & Verifikasi Keluhan Pelanggan',
+  title: 'SIDOKPP - Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan',
+  description: 'Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan PT Kereta Api Indonesia (Persero)',
 };
 
 export default function RootLayout({

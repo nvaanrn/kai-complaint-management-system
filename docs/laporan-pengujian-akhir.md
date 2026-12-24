@@ -1,5 +1,5 @@
-# LAPORAN PENGUJIAN AKHIR, REGRESI, DAN KESIAPAN SISTEM SPKP KAI
-**Sistem Penanganan Keluhan Pelanggan (SPKP) — PT Kereta Api Indonesia (Persero)**  
+# LAPORAN PENGUJIAN AKHIR, REGRESI, DAN KESIAPAN SISTEM SIDOKPP KAI
+**Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP) — PT Kereta Api Indonesia (Persero)**  
 **Standar Pengendalian Mutu Internal: `FR.SM/TI/033.001`**
 
 > **Tanggal Pembaruan Dokumen:** 16 Desember 2026 (Tahap 8 — Verifikasi Final Selesai)  
@@ -10,9 +10,9 @@
 
 ## 1. Ringkasan Implementasi yang Diuji (R1–R7 & Tahap 8.1–8.3)
 
-Aplikasi SPKP telah melewati seluruh tahap implementasi revisi mentor KAI pada branch `feat/revisi-kai`:
+Aplikasi SIDOKPP telah melewati seluruh tahap implementasi revisi mentor KAI pada branch `feat/revisi-kai`:
 
-1. **R1 — Autentikasi NIPP & Keamanan Akun:** Login berbasis NIPP angka (`8–18` digit), lockout `5x` gagal = `15 menit`, dan pengecekan `isActive` & `mustChangePassword` per request di `getCurrentUser()`.
+1. **R1 — Autentikasi NIPP & Keamanan Akun:** Login berbasis NIPP angka (`5–12` digit), lockout `5x` gagal = `15 menit`, dan pengecekan `isActive` & `mustChangePassword` per request di `getCurrentUser()`.
 2. **R2 & Tahap 5 — Manajemen User & Impor/Ekspor Excel:** CRUD akun, nonaktif tanpa hapus permanen, reset password dari konfigurasi server (`.env`), wajib ganti password saat login pertama (`/ganti-password`), serta impor/ekspor Excel user (kolom NIPP dibaca sebagai teks) dan master data.
 3. **R3 — Master Data Dinamis:** CRUD Wilayah Operasional, Kategori Keluhan (beserta target SLA; kategori default dikunci), Sumber Keluhan, dan Hari Libur, tersambung ke dropdown, filter, dan grafik dashboard.
 4. **R4 — SLA Hari Kerja & Perpanjangan Penolakan:** Snapshot SLA saat buat keluhan, hitung ulang saat ganti kategori, serta perpanjangan wajib `1–30` hari kerja (`SlaExtension`) saat Verifikator menolak penanganan PIC; keterangan SLA tidak ikut tercetak pada dokumen resmi `FR.SM/TI/033.001`.

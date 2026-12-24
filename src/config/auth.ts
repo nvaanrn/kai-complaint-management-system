@@ -1,10 +1,9 @@
 /**
- * Konfigurasi autentikasi SPKP (login dengan NIPP).
- * Format NIPP: hanya angka. Panjang pastinya belum dikonfirmasi KAI,
- * ubah NIPP_MIN_LENGTH dan NIPP_MAX_LENGTH di sini jika sudah diketahui.
+ * Konfigurasi autentikasi SIDOKPP (login dengan NIPP).
+ * Format NIPP KAI: hanya angka, minimal 5 digit dan maksimal 12 digit.
  */
-export const NIPP_MIN_LENGTH = 8;
-export const NIPP_MAX_LENGTH = 18;
+export const NIPP_MIN_LENGTH = 5;
+export const NIPP_MAX_LENGTH = 12;
 
 export const NIPP_REGEX = new RegExp(`^\\d{${NIPP_MIN_LENGTH},${NIPP_MAX_LENGTH}}$`);
 

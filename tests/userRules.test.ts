@@ -23,10 +23,12 @@ describe("validasi nama, NIPP, role", () => {
     expect(validateUserName("a".repeat(100)).valid).toBe(true);
   });
 
-  it("NIPP hanya angka 8-18 digit dan di-trim", () => {
+  it("NIPP hanya angka 5-12 digit dan di-trim", () => {
     expect(validateUserNipp(" 9987459001 ")).toEqual({ valid: true, value: "9987459001" });
-    expect(validateUserNipp("1234567").valid).toBe(false);
-    expect(validateUserNipp("1".repeat(19)).valid).toBe(false);
+    expect(validateUserNipp("12345")).toEqual({ valid: true, value: "12345" });
+    expect(validateUserNipp("1".repeat(12))).toEqual({ valid: true, value: "1".repeat(12) });
+    expect(validateUserNipp("1234").valid).toBe(false);
+    expect(validateUserNipp("1".repeat(13)).valid).toBe(false);
     expect(validateUserNipp("99874590AB").valid).toBe(false);
     expect(validateUserNipp(9987459001).valid).toBe(false);
     expect(validateUserNipp("").valid).toBe(false);

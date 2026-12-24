@@ -179,7 +179,7 @@ export default function UserImportModal({
             </p>
             <p>
               <strong className="font-semibold">Penting untuk NIPP:</strong> format kolom NIPP di Excel sebagai{" "}
-              <strong className="font-semibold">Teks (@)</strong> agar angka 0 di depan tidak hilang dan NIPP lebih dari 15 digit tidak rusak.
+              <strong className="font-semibold">Teks (@)</strong> agar angka 0 di depan tidak hilang.
             </p>
             <p>
               <strong className="font-semibold">Password awal:</strong> selalu diambil dari konfigurasi server (bukan dari file Excel)

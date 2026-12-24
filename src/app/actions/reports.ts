@@ -300,7 +300,7 @@ export async function getMonthlyReportPreviewAction(
         period,
         periodLabel: formatPeriodLabel(period),
         generatedAtLabel: formatPicDateTimeWib(record.generatedAt ?? snapshot?.generatedAt),
-        creatorName: snapshot?.creatorName?.trim() || "Sistem SPKP (Otomatis)",
+        creatorName: snapshot?.creatorName?.trim() || "Sistem SIDOKPP (Otomatis)",
         managementRep: snapshot?.managementRep?.trim() || "Ir. Bambang Triyono (MR)",
         complaints,
       },

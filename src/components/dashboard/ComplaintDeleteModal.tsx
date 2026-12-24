@@ -66,7 +66,7 @@ export default function ComplaintDeleteModal({
               Hapus Keluhan Pelanggan?
             </h2>
             <p className="text-xs text-kai-muted mt-1 leading-relaxed">
-              Tindakan ini permanen. Seluruh riwayat penanganan, verifikasi, dan bukti fisik terkait akan dihapus dari sistem SPKP.
+              Tindakan ini permanen. Seluruh riwayat penanganan, verifikasi, dan bukti fisik terkait akan dihapus dari sistem SIDOKPP.
             </p>
           </div>
 

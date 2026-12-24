@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Skrip backup otomatis database MySQL SPKP (XAMPP / server Windows).
+  Skrip backup otomatis database MySQL SIDOKPP (XAMPP / server Windows).
 .DESCRIPTION
   Membaca DATABASE_URL dari file .env di root repo, menjalankan mysqldump ke folder backups/,
   serta menghapus file backup yang lebih tua dari 30 hari.

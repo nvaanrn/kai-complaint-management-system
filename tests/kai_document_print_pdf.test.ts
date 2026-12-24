@@ -298,7 +298,7 @@ describe("KAI Document Print and PDF Parity & Integrity Tests", () => {
         complaints: sampleComplaints,
         documentDate: "12 Oktober 2026",
         managementRep: "Ir. Bambang Triyono (MR)",
-        creatorName: "Petugas SPKP KAI",
+        creatorName: "Petugas SIDOKPP KAI",
       };
 
       expect(pdfPayload.complaints.length).toBe(2);

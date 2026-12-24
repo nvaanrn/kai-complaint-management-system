@@ -422,12 +422,12 @@ describe("Server action user: importUsers", () => {
     mocks.user.findMany.mockResolvedValue([]);
     mocks.tx.user.create
       .mockResolvedValueOnce(makeUserRow({ id: "u-1", nipp: "0012345678", name: "Dewi Lestari", role: Role.PIC }))
-      .mockResolvedValueOnce(makeUserRow({ id: "u-2", nipp: "998745900112345678", name: "Andi Verif", role: Role.VERIFIKATOR }));
+      .mockResolvedValueOnce(makeUserRow({ id: "u-2", nipp: "998745900112", name: "Andi Verif", role: Role.VERIFIKATOR }));
     mocks.tx.complaintAuditLog.create.mockResolvedValue({ id: "log-import" });
 
     const payload = [
       { rowNumber: 2, nipp: "0012345678", name: "Dewi   Lestari", role: "pic", password: "ignoredPassword" },
-      { rowNumber: 3, nipp: "998745900112345678", name: "Andi Verif", role: "VERIFIKATOR" },
+      { rowNumber: 3, nipp: "998745900112", name: "Andi Verif", role: "VERIFIKATOR" },
     ] as unknown as Array<{ rowNumber?: number; nipp: string; name: string; role: string }>;
 
     const res = await importUsers(payload);

@@ -17,7 +17,7 @@ import {
   validateReopenReviewInput,
 } from "@/lib/validation";
 
-describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SPKP", () => {
+describe("FASE 7 — Pengujian Integrasi, Keamanan, dan Arsip Dokumen SIDOKPP", () => {
   // Test Actor Sessions
   const adminUser: UserSession = {
     id: "user-admin-01",

@@ -1,4 +1,4 @@
-# Spesifikasi Aturan Bisnis — SPKP (Sistem Penanganan Keluhan Pelanggan)
+# Spesifikasi Aturan Bisnis — SIDOKPP (Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan)
 **PT Kereta Api Indonesia (Persero)**
 
 > **Versi Dokumen:** 4.0.0-Final  
@@ -10,7 +10,7 @@
 
 ## 1. Latar Belakang & Ruang Lingkup
 
-Sistem Penanganan Keluhan Pelanggan (SPKP) adalah aplikasi operasional internal PT Kereta Api Indonesia (Persero) untuk mencatat, menugaskan, menindaklanjuti, memverifikasi, memantau kepatuhan waktu penyelesaian (SLA), dan melaporkan seluruh keluhan penumpang dari berbagai saluran layanan (Access by KAI, Contact Center 121, Media Sosial, Loket/Stasiun, Email, maupun saluran master data lainnya).
+Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP) adalah aplikasi operasional internal PT Kereta Api Indonesia (Persero) untuk mencatat, menugaskan, menindaklanjuti, memverifikasi, memantau kepatuhan waktu penyelesaian (SLA), dan melaporkan seluruh keluhan penumpang dari berbagai saluran layanan (Access by KAI, Contact Center 121, Media Sosial, Loket/Stasiun, Email, maupun saluran master data lainnya).
 
 Sistem memfokuskan pengelolaan pada akuntabilitas peran tiga tingkat, validitas data master terpusat, pengendalian tenggat SLA berbasis hari kerja, serta standarisasi output laporan berkop paten `FR.SM/TI/033.001`.
 
@@ -38,7 +38,7 @@ Sistem memfokuskan pengelolaan pada akuntabilitas peran tiga tingkat, validitas 
 
 | Kode | Aspek Bisnis | Status | Mekanisme Penegakan |
 |:---|:---|:---|:---|
-| **R1** | **Autentikasi NIPP & Lockout** | Selesai | Login memakai NIPP angka (`8–18` digit), tanpa kolom email. Gagal login `5x` berturut-turut mengunci akun `15 menit`; user nonaktif (`isActive = false`) langsung ditolak di setiap request. |
+| **R1** | **Autentikasi NIPP & Lockout** | Selesai | Login memakai NIPP angka (`5–12` digit), tanpa kolom email. Gagal login `5x` berturut-turut mengunci akun `15 menit`; user nonaktif (`isActive = false`) langsung ditolak di setiap request. |
 | **R2** | **Manajemen User & Password Awal** | Selesai | Admin mengelola user, reset password, dan impor/ekspor Excel user (NIPP dibaca sebagai teks). Password awal dibaca dari konfigurasi server (`.env`), wajib diganti saat login pertama (`mustChangePassword = true`), tanpa hapus permanen akun. |
 | **R3** | **Master Data Dinamis** | Selesai | Admin mengelola Wilayah Operasional, Kategori Keluhan (+ target SLA), Sumber Keluhan, dan Hari Libur, termasuk impor/ekspor Excel. Kategori bawaan `"Umum / Belum Dikategorikan"` dikunci. |
 | **R4** | **SLA Hari Kerja & Perpanjangan** | Selesai | Snapshot SLA disimpan pada keluhan; perubahan kategori menghitung ulang tenggat; penolakan Verifikator wajib menambah `1–30` hari kerja (`SlaExtension`). |
@@ -51,7 +51,7 @@ Sistem memfokuskan pengelolaan pada akuntabilitas peran tiga tingkat, validitas 
 ## 4. Spesifikasi Aturan Alur Operasional
 
 ### 4.1 Autentikasi, Akun, & Keamanan Sesi
-* **Identitas Login:** NIPP numerik `8–18` digit (`src/config/auth.ts`) dan password tanpa spasi awal/akhir (`bcrypt` 10 rounds).
+* **Identitas Login:** NIPP numerik `5–12` digit (`src/config/auth.ts`) dan password tanpa spasi awal/akhir (`bcrypt` 10 rounds).
 * **Kewajiban Ganti Password Awal:** Pengguna baru maupun pengguna yang password-nya di-reset oleh Admin berstatus `mustChangePassword = true`. Selama status ini aktif, akses ke dashboard dan seluruh API/Server Action diblokir dan pengguna dialihkan ke `/ganti-password`.
 * **Proteksi Self-Change Admin:** Admin boleh mengoreksi NIPP/data user lain maupun Admin lain, tetapi **dilarang** menonaktifkan atau menurunkan role akunnya sendiri.
 * **Quick-Fill Login:** Tombol pengisian cepat akun uji di `/login` hanya aktif saat `NODE_ENV === "development"`.

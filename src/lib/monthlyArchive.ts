@@ -174,7 +174,7 @@ async function generateAndPersistMonthlyArchive(
 
   await fs.mkdir(path.dirname(paths.xlsxPath), { recursive: true });
 
-  const resolvedCreator = creatorName?.trim() || "Sistem SPKP (Otomatis)";
+  const resolvedCreator = creatorName?.trim() || "Sistem SIDOKPP (Otomatis)";
   const resolvedMr = managementRep?.trim() || "Ir. Bambang Triyono (MR)";
 
   // Dokumen resmi KAI (FR.SM/TI/033.001) — tanpa ringkasan SLA.
