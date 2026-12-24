@@ -1,4 +1,4 @@
-# Spesifikasi Arsitektur Skema Database — SIDOKPP
+# Spesifikasi Arsitektur Skema Database — SPKP
 **PT Kereta Api Indonesia (Persero)**
 
 > **Versi Dokumen:** 4.0.0-Final  
@@ -10,7 +10,7 @@
 
 ## 1. Ringkasan Desain Skema Database
 
-Skema basis data SIDOKPP terdiri dari **13 model aktif** yang dirancang untuk mendukung operasional penanganan keluhan pelanggan PT KAI secara akuntabel dan siap audit:
+Skema basis data SPKP terdiri dari **13 model aktif** yang dirancang untuk mendukung operasional penanganan keluhan pelanggan PT KAI secara akuntabel dan siap audit:
 
 1. **Autentikasi Berbasis NIPP & Kebijakan Keamanan Akun:** Model `User` memakai `nipp` unik (menggantikan `email`), status `isActive` (nonaktif tanpa hapus permanen), `mustChangePassword`, serta proteksi *lockout* (`failedAttempts`, `lockedUntil`).
 2. **Master Data Dinamis:** Tabel `OperationalArea`, `ComplaintSource`, dan `ComplaintCategoryMaster` menyimpan daftar wilayah, saluran sumber, serta kategori keluhan beserta target `slaHours` yang dikelola Admin.

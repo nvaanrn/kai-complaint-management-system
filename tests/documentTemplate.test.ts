@@ -21,7 +21,7 @@ describe("Unit Test: Konfigurasi Dokumen Template KAI (documentTemplate)", () =>
 
   it("harus memuat atribut kop statis KAI yang valid", () => {
     expect(DOCUMENT_HEADER.COMPANY_NAME).toBe("PT KERETA API INDONESIA (PERSERO)");
-    expect(DOCUMENT_HEADER.SUBTITLE).toContain("Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP)");
+    expect(DOCUMENT_HEADER.SUBTITLE).toContain("Sistem Penanganan Keluhan Pelanggan (SPKP)");
     expect(DOCUMENT_HEADER.FORM_TITLE).toBe("Daftar Rekapitulasi Tindak Lanjut Keluhan Pelanggan");
     expect(DOCUMENT_HEADER.FOOTER_TEXT).toContain("FR.SM/TI/033.001");
   });

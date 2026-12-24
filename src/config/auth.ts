@@ -1,5 +1,5 @@
 /**
- * Konfigurasi autentikasi SIDOKPP (login dengan NIPP).
+ * Konfigurasi autentikasi SPKP (login dengan NIPP).
  * Format NIPP KAI: hanya angka, minimal 5 digit dan maksimal 12 digit.
  */
 export const NIPP_MIN_LENGTH = 5;

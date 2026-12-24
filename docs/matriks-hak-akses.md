@@ -1,4 +1,4 @@
-# Matriks Hak Akses & Kewenangan (RBAC Matrix) — SIDOKPP
+# Matriks Hak Akses & Kewenangan (RBAC Matrix) — SPKP
 **PT Kereta Api Indonesia (Persero)**
 
 > **Versi Dokumen:** 4.0.0-Final  

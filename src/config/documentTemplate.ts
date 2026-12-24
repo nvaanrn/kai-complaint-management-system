@@ -10,7 +10,7 @@ export const DOCUMENT_HEADER = {
   VERSION: "002-2020",
   VERSION_TEXT: "Edisi: 002-2020",
   COMPANY_NAME: "PT KERETA API INDONESIA (PERSERO)",
-  SUBTITLE: "Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP) • Pengendalian Mutu Layanan",
+  SUBTITLE: "Sistem Penanganan Keluhan Pelanggan (SPKP) • Pengendalian Mutu Layanan",
   FORM_TITLE: "Daftar Rekapitulasi Tindak Lanjut Keluhan Pelanggan",
   FORM_SUBTITLE: "Dokumen resmi penanganan dan verifikasi mutu keluhan pelanggan kereta api",
   FOOTER_TEXT: "Formulir Pengendalian Mutu FR.SM/TI/033.001 • PT Kereta Api Indonesia (Persero)",

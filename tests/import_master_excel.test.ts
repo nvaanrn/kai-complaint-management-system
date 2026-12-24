@@ -172,7 +172,7 @@ describe("Impor Excel Master Data: pembacaan & validasi per baris (Tahap 5.7)", 
     const template = await downloadMasterDataImportTemplate({
       now: new Date("2026-12-04T05:00:00.000Z"),
     });
-    expect(template.fileName).toBe("Template_Impor_Master_Data_SIDOKPP_20261204.xlsx");
+    expect(template.fileName).toBe("Template_Impor_Master_Data_SPKP_20261204.xlsx");
 
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(template.buffer);

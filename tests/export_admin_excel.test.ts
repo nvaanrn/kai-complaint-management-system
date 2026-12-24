@@ -35,7 +35,7 @@ describe("Ekspor Excel User & Master Data (Tahap 5.5)", () => {
     ] as unknown as ExportableUserRow[];
 
     const result = await exportUsersToExcel(usersWithExtraSecret, { now: fixedNow });
-    expect(result.fileName).toBe("Data_User_SIDOKPP_20261203.xlsx");
+    expect(result.fileName).toBe("Data_User_SPKP_20261203.xlsx");
     expect(result.buffer.byteLength).toBeGreaterThan(1000);
 
     const reloaded = new ExcelJS.Workbook();
@@ -117,7 +117,7 @@ describe("Ekspor Excel User & Master Data (Tahap 5.5)", () => {
     const holidays: HolidayItem[] = [{ id: "h1", date: "2026-12-25", name: "Hari Raya Natal" }];
 
     const result = await exportMasterDataToExcel(masterData, holidays, { now: fixedNow });
-    expect(result.fileName).toBe("Master_Data_SIDOKPP_20261204.xlsx");
+    expect(result.fileName).toBe("Master_Data_SPKP_20261204.xlsx");
 
     const reloaded = new ExcelJS.Workbook();
     await reloaded.xlsx.load(result.buffer);

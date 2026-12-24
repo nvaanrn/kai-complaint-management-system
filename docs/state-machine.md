@@ -1,4 +1,4 @@
-# Spesifikasi Finite State Machine (FSM) Keluhan SIDOKPP
+# Spesifikasi Finite State Machine (FSM) Keluhan SPKP
 **PT Kereta Api Indonesia (Persero)**
 
 > **Versi Dokumen:** 4.0.0-Final  

@@ -70,10 +70,10 @@ export default function LoginPage() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-kai-ink tracking-tight">
-              SIDOKPP
+              Sistem Penanganan Keluhan (SPKP)
             </h1>
             <p className="text-xs text-kai-muted mt-1 leading-relaxed">
-              Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan
+              Portal Internal Formulir Dokumentasi Layanan Pelanggan KAI
             </p>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default function LoginPage() {
             disabled={isLoading}
             className="w-full min-h-[44px] bg-kai-navy hover:bg-kai-navy-hover text-white font-semibold py-2.5 px-4 rounded-xl transition duration-150 text-sm shadow-card disabled:opacity-50 mt-2"
           >
-            {isLoading ? "Memverifikasi..." : "Masuk ke Sistem SIDOKPP"}
+            {isLoading ? "Memverifikasi..." : "Masuk ke Sistem SPKP"}
           </button>
         </form>
 

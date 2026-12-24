@@ -333,7 +333,7 @@ export default function ComplaintActionModal({
                   <span>Keluhan Terverifikasi &amp; Terkunci (Mode Baca Saja)</span>
                 </div>
                 <p className="text-xs text-kai-ink leading-relaxed">
-                  Data registrasi dan penugasan telah disahkan secara resmi oleh Verifikator. Sesuai tata kelola data SIDOKPP KAI, keluhan yang telah berstatus Terverifikasi tidak dapat diubah melalui mekanisme edit biasa.
+                  Data registrasi dan penugasan telah disahkan secara resmi oleh Verifikator. Sesuai tata kelola data SPKP KAI, keluhan yang telah berstatus Terverifikasi tidak dapat diubah melalui mekanisme edit biasa.
                 </p>
                 <div className="pt-2 text-kai-ink space-y-1 border-t border-status-verified-border text-xs">
                   <p><strong>Pelapor:</strong> {complaint.customerName} {complaint.customerContact ? `(${complaint.customerContact})` : ""}</p>

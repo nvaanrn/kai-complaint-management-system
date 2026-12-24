@@ -178,7 +178,7 @@ describe("Impor Excel User: pembacaan & validasi per baris (Tahap 5.6)", () => {
     const template = await downloadUserImportTemplate({
       now: new Date("2026-12-03T05:00:00.000Z"),
     });
-    expect(template.fileName).toBe("Template_Impor_User_SIDOKPP_20261203.xlsx");
+    expect(template.fileName).toBe("Template_Impor_User_SPKP_20261203.xlsx");
 
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(template.buffer);

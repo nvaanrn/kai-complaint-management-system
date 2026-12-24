@@ -1,5 +1,5 @@
 /**
- * Aturan murni (tanpa database) untuk manajemen user SIDOKPP:
+ * Aturan murni (tanpa database) untuk manajemen user SPKP:
  * validasi NIPP, nama, dan role; password awal per role; kebijakan password baru;
  * dan perlindungan akun Admin yang sedang login.
  */

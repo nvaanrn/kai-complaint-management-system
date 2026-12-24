@@ -1,4 +1,4 @@
-# SIDOKPP - Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan
+# SPKP - Sistem Penanganan Keluhan Pelanggan
 **PT Kereta Api Indonesia (Persero)**
 
 > **Sistem Informasi Pengendalian Mutu & Dokumentasi Tindak Lanjut Keluhan Pelanggan**  
@@ -8,7 +8,7 @@
 
 ## 📌 Ringkasan Proyek
 
-**SIDOKPP (Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan)** adalah aplikasi web internal PT Kereta Api Indonesia (Persero) yang dirancang untuk mendokumentasikan keluhan pelanggan, mengoordinasikan penugasan PIC operasional, mencatat tindakan perbaikan/pencegahan beserta bukti foto lapangan, dan memverifikasi mutu penyelesaian keluhan dari berbagai saluran resmi KAI.
+**SPKP (Sistem Penanganan Keluhan Pelanggan)** adalah aplikasi web internal PT Kereta Api Indonesia (Persero) yang dirancang untuk mendokumentasikan keluhan pelanggan, mengoordinasikan penugasan PIC operasional, mencatat tindakan perbaikan/pencegahan beserta bukti foto lapangan, dan memverifikasi mutu penyelesaian keluhan dari berbagai saluran resmi KAI.
 
 Sistem ini menerapkan:
 

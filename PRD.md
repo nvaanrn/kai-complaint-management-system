@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD)
 
-## Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP)
+## Sistem Penanganan Keluhan Pelanggan (SPKP)
 **Dokumen Standar Pengendalian Mutu Layanan: `FR.SM/TI/033.001`**  
 **Versi Dokumen:** 2.0.0 &bull; **Tanggal:** 14 Desember 2026 &bull; **Status:** Aktif (disinkronkan dengan implementasi final)
 
@@ -10,7 +10,7 @@
 
 PT Kereta Api Indonesia (Persero) senantiasa berkomitmen menjaga mutu dan kepuasan pengguna jasa transportasi perkeretaapian. Selama operasional harian, keluhan pelanggan diterima dari beragam saluran (telepon layanan pelanggan, email resmi, survei kepuasan, hingga laporan tatap muka di stasiun).
 
-Untuk menjamin setiap keluhan tercatat, ditindaklanjuti secara nyata di lapangan, serta diverifikasi mutunya sebelum dilaporkan kepada manajemen, diperlukan **Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP)** berbasis web yang terpusat dan akuntabel.
+Untuk menjamin setiap keluhan tercatat, ditindaklanjuti secara nyata di lapangan, serta diverifikasi mutunya sebelum dilaporkan kepada manajemen, diperlukan **Sistem Penanganan Keluhan Pelanggan (SPKP)** berbasis web yang terpusat dan akuntabel.
 
 ### 1.1 Tujuan Proyek (*Goals*)
 1. **Dokumentasi Terstruktur:** Menyediakan satu portal tunggal terstandardisasi untuk mendokumentasikan keluhan pelanggan dari berbagai sumber.
@@ -153,7 +153,7 @@ Untuk menjamin setiap keluhan tercatat, ditindaklanjuti secara nyata di lapangan
 1. **Kop Surat Resmi:** Logo PT Kereta Api Indonesia (Persero) dan judul *"DAFTAR REKAPITULASI KELUHAN PELANGGAN"*.
 2. **Metadata Kendali Mutu:** Nomor formulir `FR.SM/TI/033.001`, nomor dokumen kop `FR.SM/TI/033.001/10-2020`, dan versi kop. **Seluruhnya paten, tidak boleh diubah.**
 3. **Tabel Rincian Rekapitulasi:** No. urut & nomor keluhan, tanggal laporan, nama pelanggan, sumber laporan, uraian keluhan, tindakan penanganan (perbaikan & pencegahan), status mutu, dan nama PIC. **Tanpa kolom/keterangan SLA.**
-4. **Blok Otorisasi & Tanda Tangan:** Kolom Pelaksana (Petugas SIDOKPP) dan Mengetahui (*Management Representative*).
+4. **Blok Otorisasi & Tanda Tangan:** Kolom Pelaksana (Petugas SPKP) dan Mengetahui (*Management Representative*).
 
 ---
 

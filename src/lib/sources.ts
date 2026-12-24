@@ -1,6 +1,6 @@
 /**
  * Sumber Kebenaran Tunggal (Single Source of Truth) untuk Saluran Pelaporan Keluhan KAI
- * Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP) PT Kereta Api Indonesia (Persero)
+ * Sistem Penanganan Keluhan Pelanggan (SPKP) PT Kereta Api Indonesia (Persero)
  */
 
 export const VALID_SOURCES = [

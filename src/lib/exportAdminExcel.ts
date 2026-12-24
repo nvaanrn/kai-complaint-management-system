@@ -188,10 +188,10 @@ export async function exportUsersToExcel(
 ): Promise<ExcelExportResult> {
   const now = options.now ?? new Date();
   const nowMs = now.getTime();
-  const filenamePrefix = options.filenamePrefix || "Data_User_SIDOKPP";
+  const filenamePrefix = options.filenamePrefix || "Data_User_SPKP";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
   workbook.created = now;
   workbook.modified = now;
 
@@ -231,10 +231,10 @@ export async function exportMasterDataToExcel(
   options: AdminExcelExportOptions = {}
 ): Promise<ExcelExportResult> {
   const now = options.now ?? new Date();
-  const filenamePrefix = options.filenamePrefix || "Master_Data_SIDOKPP";
+  const filenamePrefix = options.filenamePrefix || "Master_Data_SPKP";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
   workbook.created = now;
   workbook.modified = now;
 
@@ -311,10 +311,10 @@ export async function downloadUserImportTemplate(
   options: AdminExcelExportOptions = {}
 ): Promise<ExcelExportResult> {
   const now = options.now ?? new Date();
-  const filenamePrefix = options.filenamePrefix || "Template_Impor_User_SIDOKPP";
+  const filenamePrefix = options.filenamePrefix || "Template_Impor_User_SPKP";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
   workbook.created = now;
   workbook.modified = now;
 
@@ -360,10 +360,10 @@ export async function downloadMasterDataImportTemplate(
   options: AdminExcelExportOptions = {}
 ): Promise<ExcelExportResult> {
   const now = options.now ?? new Date();
-  const filenamePrefix = options.filenamePrefix || "Template_Impor_Master_Data_SIDOKPP";
+  const filenamePrefix = options.filenamePrefix || "Template_Impor_Master_Data_SPKP";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
   workbook.created = now;
   workbook.modified = now;
 

@@ -1,5 +1,5 @@
 /**
- * Aturan murni (tanpa database) untuk pengelolaan data master SIDOKPP:
+ * Aturan murni (tanpa database) untuk pengelolaan data master SPKP:
  * wilayah operasional, kategori keluhan, dan sumber keluhan.
  */
 

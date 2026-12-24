@@ -87,7 +87,7 @@ export default function DashboardSidebar({
 
       {/* Sidebar Panel */}
       <aside
-        aria-label="Navigasi utama SIDOKPP"
+        aria-label="Navigasi utama SPKP"
         className={`fixed top-0 bottom-0 left-0 z-40 w-64 bg-kai-sidebar text-slate-100 flex flex-col border-r border-kai-sidebar-border transition-transform duration-200 lg:translate-x-0 print:hidden ${
           isOpenMobile ? "translate-x-0" : "-translate-x-full"
         }`}
@@ -107,7 +107,7 @@ export default function DashboardSidebar({
             </div>
             <div className="min-w-0">
               <span className="text-xs font-bold tracking-tight text-white block truncate">
-                SIDOKPP KAI PERSERO
+                SPKP KAI PERSERO
               </span>
               <span className="text-[11px] text-slate-400 block truncate">
                 Dokumentasi Keluhan
@@ -381,7 +381,7 @@ export default function DashboardSidebar({
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-white truncate">
-                {currentUser.name || "Petugas SIDOKPP"}
+                {currentUser.name || "Petugas SPKP"}
               </p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span

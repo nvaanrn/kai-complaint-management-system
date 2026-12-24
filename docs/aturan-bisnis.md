@@ -1,4 +1,4 @@
-# Spesifikasi Aturan Bisnis — SIDOKPP (Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan)
+# Spesifikasi Aturan Bisnis — SPKP (Sistem Penanganan Keluhan Pelanggan)
 **PT Kereta Api Indonesia (Persero)**
 
 > **Versi Dokumen:** 4.0.0-Final  
@@ -10,7 +10,7 @@
 
 ## 1. Latar Belakang & Ruang Lingkup
 
-Sistem Dokumentasi Penanganan dan Pengelolaan Keluhan Pelanggan (SIDOKPP) adalah aplikasi operasional internal PT Kereta Api Indonesia (Persero) untuk mencatat, menugaskan, menindaklanjuti, memverifikasi, memantau kepatuhan waktu penyelesaian (SLA), dan melaporkan seluruh keluhan penumpang dari berbagai saluran layanan (Access by KAI, Contact Center 121, Media Sosial, Loket/Stasiun, Email, maupun saluran master data lainnya).
+Sistem Penanganan Keluhan Pelanggan (SPKP) adalah aplikasi operasional internal PT Kereta Api Indonesia (Persero) untuk mencatat, menugaskan, menindaklanjuti, memverifikasi, memantau kepatuhan waktu penyelesaian (SLA), dan melaporkan seluruh keluhan penumpang dari berbagai saluran layanan (Access by KAI, Contact Center 121, Media Sosial, Loket/Stasiun, Email, maupun saluran master data lainnya).
 
 Sistem memfokuskan pengelolaan pada akuntabilitas peran tiga tingkat, validitas data master terpusat, pengendalian tenggat SLA berbasis hari kerja, serta standarisasi output laporan berkop paten `FR.SM/TI/033.001`.
 

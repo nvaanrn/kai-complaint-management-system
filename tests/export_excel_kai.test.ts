@@ -4,7 +4,7 @@ import { ComplaintData } from "@/components/DashboardClient";
 import { ComplaintStatus, Role, VerificationResult } from "@/types/database";
 import { DOCUMENT_HEADER } from "@/config/documentTemplate";
 
-describe("Revisi Ekspor Excel SIDOKPP Sesuai Referensi Visual PDF Dokumen Resmi KAI", () => {
+describe("Revisi Ekspor Excel SPKP Sesuai Referensi Visual PDF Dokumen Resmi KAI", () => {
   const dummyComplaints: ComplaintData[] = [
     {
       id: "c-001",
@@ -72,7 +72,7 @@ describe("Revisi Ekspor Excel SIDOKPP Sesuai Referensi Visual PDF Dokumen Resmi 
   it("1. Harus menyematkan logo resmi KAI dan seluruh elemen identitas baku PDF", async () => {
     const result = await exportComplaintsToExcel(dummyComplaints, {
       documentDate: "26 Oktober 2026",
-      creatorName: "Administrator SIDOKPP",
+      creatorName: "Administrator SPKP",
       managementRep: "Ir. Bambang Triyono (MR)",
       pageInfo: "1 dari 1",
     });
@@ -181,7 +181,7 @@ describe("Revisi Ekspor Excel SIDOKPP Sesuai Referensi Visual PDF Dokumen Resmi 
 
   it("4. Bagian tanda tangan dan footer sejajar proporsional persis PDF", async () => {
     const result = await exportComplaintsToExcel(dummyComplaints, {
-      creatorName: "Administrator SIDOKPP",
+      creatorName: "Administrator SPKP",
       managementRep: "Ir. Bambang Triyono (MR)",
       documentDate: "26 Oktober 2026",
     });
@@ -196,8 +196,8 @@ describe("Revisi Ekspor Excel SIDOKPP Sesuai Referensi Visual PDF Dokumen Resmi 
 
     ws.eachRow((row) => {
       const textRow = row.values ? JSON.stringify(row.values) : "";
-      if (textRow.includes("Dibuat Oleh (Pelaksana SIDOKPP):")) foundCreatorRole = true;
-      if (textRow.includes("Administrator SIDOKPP")) foundCreatorName = true;
+      if (textRow.includes("Dibuat Oleh (Pelaksana SPKP):")) foundCreatorRole = true;
+      if (textRow.includes("Administrator SPKP")) foundCreatorName = true;
       if (textRow.includes("Management Representative (MR)")) foundMRRole = true;
       if (textRow.includes("Ir. Bambang Triyono (MR)")) foundMRName = true;
       // Footer teks di bawah tanda tangan telah dihapus sesuai permintaan;
@@ -235,7 +235,7 @@ describe("Revisi Ekspor Excel SIDOKPP Sesuai Referensi Visual PDF Dokumen Resmi 
     const path = await import("path");
     const result = await exportComplaintsToExcel(dummyComplaints, {
       documentDate: "26 Oktober 2026",
-      creatorName: "Administrator SIDOKPP",
+      creatorName: "Administrator SPKP",
       managementRep: "Ir. Bambang Triyono (MR)",
       pageInfo: "1 dari 1",
     });

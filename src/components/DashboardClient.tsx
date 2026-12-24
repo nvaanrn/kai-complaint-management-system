@@ -196,7 +196,7 @@ export default function DashboardClient({
         return;
       }
 
-      showToast("Keluhan baru berhasil diregistrasi ke sistem SIDOKPP!");
+      showToast("Keluhan baru berhasil diregistrasi ke sistem SPKP!");
       setIsCreateModalOpen(false);
       startTransition(() => {
         router.refresh();
@@ -432,7 +432,7 @@ export default function DashboardClient({
                   PT Kereta Api Indonesia (Persero) &bull; Formulir Dokumentasi Keluhan
                 </p>
                 <h1 className="text-lg sm:text-xl font-bold tracking-tight text-kai-ink">
-                  Selamat Datang, {currentUser.name || "Petugas SIDOKPP"}
+                  Selamat Datang, {currentUser.name || "Petugas SPKP"}
                 </h1>
                 <p className="text-xs sm:text-sm text-kai-muted max-w-3xl leading-relaxed">
                   {currentUser.role === Role.ADMIN &&
@@ -618,7 +618,7 @@ export default function DashboardClient({
                 ? async () => {
                     const { exportComplaintsToExcel } = await import("@/lib/exportExcel");
                     exportComplaintsToExcel(displayedComplaints, {
-                      creatorName: currentUser.name || "Administrator SIDOKPP",
+                      creatorName: currentUser.name || "Administrator SPKP",
                       filenamePrefix: "FR_SM_TI_033_001_Keluhan_Pelanggan_KAI",
                     });
                     showToast("Rekapitulasi keluhan berhasil diekspor ke Excel (.xlsx)!");

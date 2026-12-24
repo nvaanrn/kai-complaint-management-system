@@ -3,7 +3,7 @@ import { PrismaClient, ComplaintStatus, VerificationResult } from '@prisma/clien
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🚀 Memulai penambahan 15 data keluhan uji coba SIDOKPP...');
+  console.log('🚀 Memulai penambahan 15 data keluhan uji coba SPKP...');
 
   // 1. Ambil user PIC dan Verifikator yang sudah ada
   const pic = await prisma.user.findFirst({

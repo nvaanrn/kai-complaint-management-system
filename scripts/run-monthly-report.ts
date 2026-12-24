@@ -7,7 +7,7 @@ loadEnvConfig(process.cwd());
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("📅 Menjalankan penjadwal / catch-up arsip laporan bulanan SIDOKPP (WIB)...");
+  console.log("📅 Menjalankan penjadwal / catch-up arsip laporan bulanan SPKP (WIB)...");
   try {
     const result = await ensureMonthlyReportsCatchUp({
       now: new Date(),

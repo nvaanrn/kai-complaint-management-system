@@ -74,13 +74,13 @@ export async function exportComplaintsToExcel(
       year: "numeric",
     });
   const docVersion = DOCUMENT_HEADER.VERSION;
-  const creatorName = opts.creatorName || "Administrator SIDOKPP";
+  const creatorName = opts.creatorName || "Administrator SPKP";
   const managementRep = opts.managementRep || "Ir. Bambang Triyono (MR)";
   const pageInfo = opts.pageInfo || "1 dari 1";
   const filenamePrefix = opts.filenamePrefix || "FR_SM_TI_033_001_Keluhan_Pelanggan_KAI";
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PT Kereta Api Indonesia (Persero) - SIDOKPP";
+  workbook.creator = "PT Kereta Api Indonesia (Persero) - SPKP";
   workbook.lastModifiedBy = creatorName;
   workbook.created = new Date();
   workbook.modified = new Date();
@@ -485,7 +485,7 @@ export async function exportComplaintsToExcel(
   const sigRow1 = currentRow;
   ws.mergeCells(`B${sigRow1}:D${sigRow1}`);
   const cellSigL1 = ws.getCell(`B${sigRow1}`);
-  cellSigL1.value = "Dibuat Oleh (Pelaksana SIDOKPP):";
+  cellSigL1.value = "Dibuat Oleh (Pelaksana SPKP):";
   cellSigL1.font = { name: "Arial", size: 8, color: { argb: "FF475569" } };
   cellSigL1.alignment = { horizontal: "center", vertical: "middle" };
 
@@ -499,7 +499,7 @@ export async function exportComplaintsToExcel(
   const sigRow2 = sigRow1 + 1;
   ws.mergeCells(`B${sigRow2}:D${sigRow2}`);
   const cellSigL2 = ws.getCell(`B${sigRow2}`);
-  cellSigL2.value = "Petugas Pengelola SIDOKPP";
+  cellSigL2.value = "Petugas Pengelola SPKP";
   cellSigL2.font = { name: "Arial", size: 8.5, bold: true, color: { argb: "FF000000" } };
   cellSigL2.alignment = { horizontal: "center", vertical: "middle" };
 

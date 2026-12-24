@@ -4,7 +4,7 @@ import { validateStateTransition } from "@/lib/state-machine";
 import { Permissions, UserSession, ComplaintSummary } from "@/lib/permissions";
 
 /**
- * FASE 4 — Pengujian Penguatan Hak Akses PIC dan Persetujuan Reopen SIDOKPP
+ * FASE 4 — Pengujian Penguatan Hak Akses PIC dan Persetujuan Reopen SPKP
  *
  * Cakupan:
  * 1. PIC mengubah keluhan yang ditugaskan kepadanya (diizinkan)

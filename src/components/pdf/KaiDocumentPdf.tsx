@@ -244,7 +244,7 @@ export function KaiDocumentPdf({
   complaints,
   documentDate = "12 Oktober 2020",
   managementRep = "Ir. Bambang Triyono (MR)",
-  creatorName = "Petugas SIDOKPP KAI",
+  creatorName = "Petugas SPKP KAI",
   logoUrl,
 }: KaiDocumentPdfProps) {
   // Lebar kolom persis proporsional standar KAI (disesuaikan agar Hasil Verifikasi tidak meluber)
@@ -486,9 +486,9 @@ export function KaiDocumentPdf({
         {/* 3. TANDA TANGAN RESMI KAI */}
         <View style={styles.signatureSection} wrap={false}>
           <View style={styles.signatureBox}>
-            <Text style={styles.signatureRole}>Dibuat Oleh (Pelaksana SIDOKPP):</Text>
-            <Text style={styles.signatureSubRole}>Petugas Pengelola SIDOKPP</Text>
-            <Text style={styles.signatureName}>{creatorName || "Petugas SIDOKPP KAI"}</Text>
+            <Text style={styles.signatureRole}>Dibuat Oleh (Pelaksana SPKP):</Text>
+            <Text style={styles.signatureSubRole}>Petugas Pengelola SPKP</Text>
+            <Text style={styles.signatureName}>{creatorName || "Petugas SPKP KAI"}</Text>
             <Text style={styles.signatureDate}>Tanggal: {documentDate}</Text>
           </View>
 
